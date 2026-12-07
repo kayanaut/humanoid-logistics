@@ -1,0 +1,73 @@
+# Runbook: development environment
+
+Everything runs in one pinned container; the host needs only Docker, the NVIDIA container toolkit and an X11 session. `scripts/dev.sh` wraps every step, from building the image to the simulator tests.
+
+The container shares the host's network and display, but keeps ROS 2 and Gazebo traffic on the loopback interface. The host's own ROS installations therefore cannot interfere, and nothing reaches the network.
+
+## 1. Four commands take a fresh checkout to a running simulation
+
+```bash
+scripts/dev.sh image        # build the dev image (about 6 GB)
+scripts/dev.sh build        # colcon build inside the container
+scripts/dev.sh sim          # headless simulation with the Foxglove bridge
+scripts/dev.sh shell        # a second terminal in the same container
+```
+
+`scripts/dev.sh sim` runs `ros2 launch hl_bringup sim.launch.py headless:=true`, and extra arguments pass through, for example `scripts/dev.sh sim camera:=false`. For the Gazebo window, run `scripts/dev.sh sim headless:=false`; the last value of an argument wins. VS Code users can also reopen the folder in the dev container (`.devcontainer/`).
+
+The pinned robot holds its pose and does not move by itself. To watch it move, run `scripts/dev.sh run "ros2 run hl_experiments arm_demo.py --cycles 0"` in a second terminal, before or after the simulation: the arms reach, spread and wave until Ctrl-C. Closing the Gazebo window stops the simulation and the demo; a segmentation fault that Gazebo's GUI may print on exit does no harm.
+
+## 2. Two test commands split fast checks from simulator runs
+
+| Command                                | What runs                                                                     | Time                      |
+| -------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
+| `scripts/dev.sh test`                | unit tests and linters of all packages, as in CI                              | under 1 min after a build |
+| `scripts/dev.sh sim-test hl_bringup` | the three simulator tests: PD step response, joint ownership, MCAP round trip | about 10 min              |
+| `scripts/dev.sh ci`                  | the CI job on a clean copy of the working tree, in the `ci` image           | about 3 min               |
+
+Simulator tests write their evidence to `build/hl_bringup/evidence/`. Each test runs in its own ROS domain (61–63) and Gazebo partition, so a simulation left open in another terminal does not disturb it.
+
+## 3. A trial is recorded with one argument and replayed in Foxglove
+
+```bash
+scripts/dev.sh sim record:=true record_label:=my_trial
+```
+
+The recording lands in `data/bags/<UTC time>_<label>/` as one MCAP file, at about 20 MB per simulated second with camera and LiDAR on. Open the file directly in the Foxglove app to replay it with the full layout. `data/` is excluded from git.
+
+## 4. Foxglove shows the live simulation
+
+1. Install the app once from the `.deb` package; the snap is deprecated, and it gets no WebGL on this laptop. Download [the package](https://get.foxglove.dev/desktop/latest/foxglove-studio-latest-linux-amd64.deb), then run `sudo apt install ./foxglove-studio-latest-linux-amd64.deb`. The app asks you to sign in with a free Foxglove account.
+2. Start the simulation: `scripts/dev.sh sim`. For moving arms, also run the arm demo (§1).
+3. Start the app with `foxglove-studio`, choose **Open connection**, then **Foxglove WebSocket**, and enter `ws://127.0.0.1:8765`.
+4. In the layout menu at the top right, choose **Import from file** and select `src/hl_monitoring/layouts/engineering_v0.json`.
+5. Check that the 3D panel shows the robot and the point cloud, and that both image panels show the table and the box.
+
+If the robot's legs stick out from the hips, the app is loading meshes Y-up. Import the layout again, or set **Scene → Mesh up axis** in the 3D panel settings to **Z-up**.
+
+`ros2 run hl_monitoring check_foxglove_bridge.py` checks the same data without the app, from a second terminal.
+
+## 5. Isolation settings keep the container off the network
+
+| Setting                           | Value         | Where                                       | Why                                                        |
+| --------------------------------- | ------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| `ROS_DOMAIN_ID`                 | 42            | `docker/compose.yaml`, image              | The host runs native ROS 2 Jazzy and Kilted installations. |
+| `ROS_AUTOMATIC_DISCOVERY_RANGE` | `LOCALHOST` | image                                       | DDS discovery stays on this machine.                       |
+| `GZ_IP`                         | `127.0.0.1` | image                                       | gz-transport discovery uses loopback; see section 6.       |
+| Foxglove bridge address           | `127.0.0.1` | `hl_monitoring/launch/foxglove.launch.py` | The bridge accepts local clients only.                     |
+
+## 6. Known problems have known fixes
+
+| Symptom                                                  | Cause                                                                                                     | Fix                                                                                          |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| The spawn waits forever; `gz service -l` lists nothing | gz-transport multicasts on the default route's interface, which is a VPN here                             | `GZ_IP=127.0.0.1`, already set in the image; set it in any other shell that runs `gz`    |
+| A Gazebo server keeps running after Ctrl-C               | Older launch files start Gazebo through `ros_gz_sim`'s shell wrapper, which does not forward the signal | `hl_bringup` starts `gz sim` directly. To clean up: `pkill -f '[g]z sim'`              |
+| The build runs out of memory                             | Compiling against Gazebo and `ros2_control` takes about 1 GB per job                                    | `colcon_defaults.yaml` limits the build to 2 packages in parallel; `MAKEFLAGS=-j4` in CI |
+| Foxglove shows no robot meshes                           | The bridge's default asset allowlist rejects the upper-case `.STL` extension                            | `foxglove.launch.py` extends the allowlist                                                 |
+| `ros2 topic hz` reports about 8 Hz for the camera      | The Python subscriber cannot keep up with 640 × 480 images                                               | Count with `perf_baseline.py`, or check the rate in the MCAP file, which shows 15 Hz       |
+| The Gazebo window does not open                          | The container cannot reach the X server                                                                   | Run `xhost +si:localuser:$USER` on the host; check that `XAUTHORITY` is set              |
+| Launch error "malformed launch argument"                 | A launch argument was given as `name=value`                                                             | Use `name:=value`                                                                          |
+
+## 7. The reference laptop has room for P1
+
+With camera and LiDAR on, the P0 simulation runs at a real-time factor of 0.99. It uses about 2.4 CPU cores, 1.2 GB of RAM and less than 0.4 GB of GPU memory. Foxglove and recording add about one core ([performance baseline](../performance/p0_baseline.md)).

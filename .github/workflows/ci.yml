@@ -1,0 +1,52 @@
+# CI for every push and pull request: pinned image, colcon build, unit and lint tests.
+# Simulation tests (ctest label 'simulator') need a GPU and run locally: scripts/dev.sh sim-test.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the pinned CI image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: ci
+          tags: humanoid-logistics/ci:jazzy
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and test (no simulator)
+        run: >
+          docker run --rm
+          -v "${GITHUB_WORKSPACE}:/workspaces/humanoid-logistics"
+          -e GITHUB_ACTIONS=true
+          humanoid-logistics/ci:jazzy
+          scripts/ci/build_and_test.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            build/*/test_results/**/*.xml
+          if-no-files-found: ignore

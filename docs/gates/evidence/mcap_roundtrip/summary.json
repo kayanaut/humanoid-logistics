@@ -1,0 +1,59 @@
+{
+ "bag": "/tmp/hl_mcap_1biyhldo/20261207T161836Z_mcap_roundtrip",
+ "custom_data": {
+  "git_sha": "uncommitted",
+  "git_dirty": "true",
+  "locomotion_mode": "pinned",
+  "seed": "0",
+  "label": "mcap_roundtrip",
+  "profile": "p0"
+ },
+ "recorded": {
+  "/tf_static": 4,
+  "/robot_description": 1,
+  "/head_camera/color/camera_info": 159,
+  "/controller_manager/activity": 1,
+  "/head_camera/color/image_raw": 159,
+  "/imu/data": 2626,
+  "/head_camera/depth/camera_info": 159,
+  "/head_camera/depth/image_raw": 159,
+  "/lidar/points": 106,
+  "/joint_states": 2635,
+  "/diagnostics": 22,
+  "/rosout": 56,
+  "/hl/hal/stats": 11,
+  "/tf": 509
+ },
+ "read_back": {
+  "/tf_static": 4,
+  "/robot_description": 1,
+  "/imu/data": 2626,
+  "/head_camera/color/camera_info": 159,
+  "/head_camera/depth/camera_info": 159,
+  "/controller_manager/activity": 1,
+  "/joint_states": 2635,
+  "/rosout": 56,
+  "/tf": 509,
+  "/head_camera/depth/image_raw": 159,
+  "/head_camera/color/image_raw": 159,
+  "/lidar/points": 106,
+  "/diagnostics": 22,
+  "/hl/hal/stats": 11
+ },
+ "replayed_received": {
+  "/tf": 509,
+  "/tf_static": 4,
+  "/robot_description": 1,
+  "/joint_states": 2607,
+  "/imu/data": 2597,
+  "/diagnostics": 22,
+  "/hl/hal/stats": 11,
+  "/head_camera/color/image_raw": 154,
+  "/head_camera/color/camera_info": 158,
+  "/head_camera/depth/image_raw": 152,
+  "/head_camera/depth/camera_info": 158,
+  "/lidar/points": 106
+ },
+ "duration_s": 10.59,
+ "bytes": 195889438
+}

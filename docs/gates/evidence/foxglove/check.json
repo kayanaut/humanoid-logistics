@@ -1,0 +1,67 @@
+{
+  "asset": {
+    "bytes": 1060884,
+    "error": "",
+    "ok": true,
+    "uri": "package://hl_description/third_party/unitree_g1/meshes/pelvis.STL"
+  },
+  "channels": {
+    "/arms_freeze_controller/transition_event": "lifecycle_msgs/msg/TransitionEvent",
+    "/arms_trajectory_controller/controller_state": "control_msgs/msg/JointTrajectoryControllerState",
+    "/arms_trajectory_controller/joint_trajectory": "trajectory_msgs/msg/JointTrajectory",
+    "/arms_trajectory_controller/transition_event": "lifecycle_msgs/msg/TransitionEvent",
+    "/clock": "rosgraph_msgs/msg/Clock",
+    "/controller_manager/activity": "controller_manager_msgs/msg/ControllerManagerActivity",
+    "/controller_manager/introspection_data/full": "pal_statistics_msgs/msg/Statistics",
+    "/controller_manager/introspection_data/names": "pal_statistics_msgs/msg/StatisticsNames",
+    "/controller_manager/introspection_data/values": "pal_statistics_msgs/msg/StatisticsValues",
+    "/controller_manager/statistics/full": "pal_statistics_msgs/msg/Statistics",
+    "/controller_manager/statistics/names": "pal_statistics_msgs/msg/StatisticsNames",
+    "/controller_manager/statistics/values": "pal_statistics_msgs/msg/StatisticsValues",
+    "/diagnostics": "diagnostic_msgs/msg/DiagnosticArray",
+    "/foxglove_bridge/sysinfo": "foxglove.SystemInfo",
+    "/head_camera/color/camera_info": "sensor_msgs/msg/CameraInfo",
+    "/head_camera/color/image_raw": "sensor_msgs/msg/Image",
+    "/head_camera/depth/camera_info": "sensor_msgs/msg/CameraInfo",
+    "/head_camera/depth/image_raw": "sensor_msgs/msg/Image",
+    "/hl/hal/stats": "diagnostic_msgs/msg/DiagnosticArray",
+    "/imu/data": "sensor_msgs/msg/Imu",
+    "/imu_sensor_broadcaster/transition_event": "lifecycle_msgs/msg/TransitionEvent",
+    "/joint_state_broadcaster/transition_event": "lifecycle_msgs/msg/TransitionEvent",
+    "/joint_states": "sensor_msgs/msg/JointState",
+    "/legs_freeze_controller/transition_event": "lifecycle_msgs/msg/TransitionEvent",
+    "/lidar/points": "sensor_msgs/msg/PointCloud2",
+    "/parameter_events": "rcl_interfaces/msg/ParameterEvent",
+    "/robot_description": "std_msgs/msg/String",
+    "/rosout": "rcl_interfaces/msg/Log",
+    "/tf": "tf2_msgs/msg/TFMessage",
+    "/tf_static": "tf2_msgs/msg/TFMessage",
+    "/waist_yaw_freeze_controller/transition_event": "lifecycle_msgs/msg/TransitionEvent"
+  },
+  "messages": {
+    "/diagnostics": 1,
+    "/head_camera/color/image_raw": 8,
+    "/head_camera/depth/image_raw": 8,
+    "/joint_states": 140,
+    "/lidar/points": 5,
+    "/robot_description": 1,
+    "/tf": 27,
+    "/tf_static": 4
+  },
+  "passed": true,
+  "problems": [],
+  "server": {
+    "capabilities": [
+      "clientPublish",
+      "connectionGraph",
+      "parameters",
+      "parametersSubscribe",
+      "time",
+      "services",
+      "assets"
+    ],
+    "name": ""
+  },
+  "subprotocol": "foxglove.sdk.v1",
+  "url": "ws://127.0.0.1:8765"
+}

@@ -1,0 +1,11 @@
+<library path="hl_control">
+  <class
+    name="hl_control/FreezeController"
+    type="hl_control::FreezeController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Holds its joints at the activation pose (or ramps to a target posture): the owner of every
+      joint that no skill or policy drives.
+    </description>
+  </class>
+</library>

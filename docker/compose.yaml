@@ -1,0 +1,88 @@
+# Humanoid Logistics Simulation: container services.
+#
+#   docker compose -f docker/compose.yaml build dev
+#   docker compose -f docker/compose.yaml up -d dev && docker compose -f docker/compose.yaml exec dev bash
+#   docker compose -f docker/compose.yaml run --rm sim ros2 launch hl_bringup sim.launch.py headless:=true
+#
+# scripts/dev.sh wraps these commands and exports HOST_UID/HOST_GID.
+name: humanoid-logistics
+
+x-ros-env: &ros-env
+  ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  GZ_IP: ${GZ_IP:-127.0.0.1}
+  HL_WS: /workspaces/humanoid-logistics
+  COLCON_DEFAULTS_FILE: /workspaces/humanoid-logistics/colcon_defaults.yaml
+
+x-gpu-env: &gpu-env
+  NVIDIA_VISIBLE_DEVICES: all
+  NVIDIA_DRIVER_CAPABILITIES: all
+
+x-gpu: &gpu
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [gpu]
+
+x-dev-build: &dev-build
+  context: ..
+  dockerfile: docker/Dockerfile
+  target: dev
+  args:
+    USER_UID: ${HOST_UID:-1000}
+    USER_GID: ${HOST_GID:-1000}
+
+services:
+  # Interactive development: GPU, X11 GUI (Gazebo client, RViz), host networking for Foxglove.
+  dev:
+    image: humanoid-logistics/dev:jazzy
+    build: *dev-build
+    network_mode: host
+    ipc: host
+    init: true  # reap the processes of finished launches
+    environment:
+      <<: [*ros-env, *gpu-env]
+      DISPLAY: ${DISPLAY:-:0}
+      XAUTHORITY: /tmp/.hl-xauthority
+      QT_X11_NO_MITSHM: "1"
+      # Hybrid laptops: render GLX clients on the NVIDIA GPU.
+      __NV_PRIME_RENDER_OFFLOAD: "1"
+      __GLX_VENDOR_LIBRARY_NAME: nvidia
+    volumes:
+      - ..:/workspaces/humanoid-logistics
+      - ccache:/home/dev/.ccache
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY:-~/.Xauthority}:/tmp/.hl-xauthority:ro
+    deploy: *gpu
+    command: sleep infinity
+
+  # Headless simulation and experiments: GPU (EGL) sensor rendering, no display.
+  sim:
+    image: humanoid-logistics/dev:jazzy
+    build: *dev-build
+    network_mode: host
+    ipc: host
+    init: true
+    environment:
+      <<: [*ros-env, *gpu-env]
+    volumes:
+      - ..:/workspaces/humanoid-logistics
+      - ccache:/home/dev/.ccache
+    deploy: *gpu
+
+  # Same image and script as GitHub Actions; no GPU.
+  ci:
+    image: humanoid-logistics/ci:jazzy
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: ci
+    environment:
+      <<: *ros-env
+    volumes:
+      - ..:/workspaces/humanoid-logistics
+
+volumes:
+  ccache:

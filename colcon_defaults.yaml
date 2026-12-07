@@ -1,0 +1,15 @@
+# colcon defaults for this workspace (picked up through COLCON_DEFAULTS_FILE in the container).
+# The parallelism is limited because the reference laptop has 16 GB RAM and compiling against
+# Gazebo and ros2_control headers takes about 1 GB per job.
+build:
+  symlink-install: true
+  parallel-workers: 2
+  cmake-args:
+    - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    - -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    # Packages without C++ do not use the line above; do not warn about it.
+    - --no-warn-unused-cli
+test:
+  parallel-workers: 2
+  event-handlers:
+    - console_direct+

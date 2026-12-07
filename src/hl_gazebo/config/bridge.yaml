@@ -1,0 +1,40 @@
+# ros_gz_bridge: Gazebo -> ROS topics of the simulation (architecture §7.1).
+# Joint states, the IMU and joint commands do not pass through here: they go through
+# gz_ros2_control (the HAL) and its broadcasters. The robot's sensors are defined in
+# hl_description/urdf/g1_sensors.gazebo.xacro.
+
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+
+# Head RGB-D camera (frame camera_color_optical_frame). Depth is 32FC1 in metres, aligned to
+# the colour image, so both share one camera_info.
+- ros_topic_name: /head_camera/color/image_raw
+  gz_topic_name: /head_camera/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+- ros_topic_name: /head_camera/color/camera_info
+  gz_topic_name: /head_camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+- ros_topic_name: /head_camera/depth/image_raw
+  gz_topic_name: /head_camera/depth_image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+- ros_topic_name: /head_camera/depth/camera_info
+  gz_topic_name: /head_camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+
+# MID-360 LiDAR (frame mid360_link).
+- ros_topic_name: /lidar/points
+  gz_topic_name: /lidar/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS

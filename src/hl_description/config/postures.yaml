@@ -1,0 +1,29 @@
+# Named whole-body postures of the G1 29-DoF [rad]. Joints that are not listed are 0.
+# hl_description uses 'stand' as the spawn posture (ros2_control initial_value) and the freeze
+# controllers hold it (hl_control). MoveIt named postures arrive in P1 (hl_moveit_config).
+
+postures:
+  stand:
+    # Legs: the default standing pose of the WBC-AGILE velocity policy (init_state of
+    # G1_29DOF_DELAYED_DC_MOTOR), so a P3 policy can start from the held pose without a jump.
+    left_hip_pitch_joint: -0.1
+    right_hip_pitch_joint: -0.1
+    left_knee_joint: 0.3
+    right_knee_joint: 0.3
+    left_ankle_pitch_joint: -0.2
+    right_ankle_pitch_joint: -0.2
+    # Arms: the "ready" pose of the unitree_rl_lab G1 29-DoF configuration; hands in front of
+    # the hips at about (0.13, +-0.22, -0.05) m in the pelvis frame.
+    left_shoulder_pitch_joint: 0.2
+    right_shoulder_pitch_joint: 0.2
+    left_shoulder_roll_joint: 0.2
+    right_shoulder_roll_joint: -0.2
+    left_elbow_joint: 0.6
+    right_elbow_joint: 0.6
+
+pinned:
+  # Height of the pelvis above the floor in the L0 'pinned' variant: the foot contact spheres
+  # are 5 mm above the floor in the 'stand' posture, so the welded robot does not load its
+  # contacts. test_description.py recomputes it from the URDF.
+  pelvis_height: 0.7892
+  foot_clearance: 0.005

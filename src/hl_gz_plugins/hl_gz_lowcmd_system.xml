@@ -1,0 +1,11 @@
+<library path="hl_gz_lowcmd_system">
+  <class
+    name="hl_gz_plugins/LowCmdSystem"
+    type="hl_gz_plugins::LowCmdSystem"
+    base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>
+      Motor-level PD hardware abstraction for Gazebo: emulates Unitree rt/lowcmd (q, dq, tau, kp,
+      kd per joint) and evaluates the PD law at every physics step.
+    </description>
+  </class>
+</library>

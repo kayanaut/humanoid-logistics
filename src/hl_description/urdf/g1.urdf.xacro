@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<!--
+  Unitree G1 29-DoF (rev 1.0, passive rubber hands) for the humanoid logistics simulation.
+
+  Arguments
+    variant           pinned | floating     locomotion-mode variant (architecture §5.1);
+                                            planar (L1) arrives in P2 (WP2.2)
+    world_attachment  true | false          weld the pinned pelvis to the Gazebo world. Only the
+                                            copy spawned in Gazebo sets this: the TF chain
+                                            odom -> base_footprint -> pelvis belongs to
+                                            hl_state_estimation (architecture §7.2)
+    pelvis_height     [m]                   height of the weld; empty: config/postures.yaml
+                                            (feet 5 mm above the floor). The PD step test lifts
+                                            the robot so that stepped ankles cannot touch it.
+    armature          true | false          add rotor armature to the link inertias
+    sim               true | false          Gazebo sensors, ros2_control and gz_ros2_control
+    camera, lidar     true | false          enable the head RGB-D camera / the MID-360 LiDAR
+    camera_rate, lidar_rate, imu_rate       sensor update rates [Hz]
+    posture           initial posture from config/postures.yaml
+    controllers_file  controller_manager parameters (required when sim:=true)
+    controllers_overrides  optional second parameter file, loaded after controllers_file
+                      (hl_bringup uses it for the controller_manager rate)
+-->
+<robot name="g1_29dof" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="variant" default="pinned"/>
+  <xacro:arg name="world_attachment" default="false"/>
+  <xacro:arg name="pelvis_height" default=""/>
+  <xacro:arg name="armature" default="true"/>
+  <xacro:arg name="sim" default="true"/>
+  <xacro:arg name="camera" default="true"/>
+  <xacro:arg name="lidar" default="true"/>
+  <xacro:arg name="camera_rate" default="15"/>
+  <xacro:arg name="lidar_rate" default="10"/>
+  <xacro:arg name="imu_rate" default="500"/>
+  <xacro:arg name="posture" default="stand"/>
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:arg name="controllers_overrides" default=""/>
+
+  <xacro:property name="variant" value="$(arg variant)"/>
+  <xacro:property name="postures_cfg"
+    value="${xacro.load_yaml('$(find hl_description)/config/postures.yaml')}"/>
+  <xacro:property name="pelvis_height_arg" value="$(arg pelvis_height)"/>
+  <xacro:property name="pelvis_height" value="${float(pelvis_height_arg) if str(pelvis_height_arg)
+    else postures_cfg['pinned']['pelvis_height']}"/>
+
+  <xacro:if value="${variant not in ('pinned', 'floating')}">
+    <xacro:property name="unsupported_variant"
+      value="${xacro.fatal('variant ' + variant + ' is not available: use pinned or floating (planar arrives in P2, WP2.2)')}"
+      lazy_eval="false"/>
+  </xacro:if>
+
+  <!-- Links and joints generated from the vendored Unitree URDF. -->
+  <xacro:include filename="$(find hl_description)/urdf/g1_body.xacro"/>
+  <xacro:g1_body armature="$(arg armature)"/>
+
+  <!-- Camera optical frame (REP 103: z forward, x right, y down). The depth image is aligned to
+       the colour image, so both use this frame. -->
+  <link name="camera_color_optical_frame"/>
+  <joint name="camera_color_optical_joint" type="fixed">
+    <parent link="d435_link"/>
+    <child link="camera_color_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- L0 pinned: the pelvis is welded to the world at standing height. -->
+  <xacro:if value="${variant == 'pinned' and '$(arg world_attachment)' == 'true'}">
+    <link name="world"/>
+    <joint name="world_to_pelvis" type="fixed">
+      <parent link="world"/>
+      <child link="pelvis"/>
+      <origin xyz="0 0 ${pelvis_height}" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:if value="$(arg sim)">
+    <xacro:include filename="$(find hl_description)/urdf/g1_sensors.gazebo.xacro"/>
+    <xacro:g1_sensors camera="$(arg camera)" lidar="$(arg lidar)"
+      camera_rate="$(arg camera_rate)" lidar_rate="$(arg lidar_rate)" imu_rate="$(arg imu_rate)"/>
+
+    <xacro:include filename="$(find hl_description)/urdf/g1_ros2_control.xacro"/>
+    <xacro:g1_ros2_control posture="$(arg posture)" controllers_file="$(arg controllers_file)"
+      controllers_overrides="$(arg controllers_overrides)"/>
+  </xacro:if>
+</robot>

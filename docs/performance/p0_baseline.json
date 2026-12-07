@@ -1,0 +1,246 @@
+{
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "cores": 20,
+  "ram_gb": 15.3,
+  "kernel": "7.0.0-44-generic",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04, 6141"
+ },
+ "results": [
+  {
+   "name": "none_500",
+   "config": {
+    "camera": false,
+    "lidar": false,
+    "cm_rate": 500,
+    "headless": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.05292306000047,
+   "rtf": 0.9991331609143683,
+   "rtf_min_1s": 0.992852,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 0.0,
+    "/head_camera/depth/image_raw": 0.0,
+    "/lidar/points": 0.0,
+    "/joint_states": 255.45901639344265,
+    "/imu/data": 253.5409836065574
+   },
+   "cpu_percent": 158.79180327868852,
+   "gz_cpu_percent": 134.88032786885248,
+   "rss_gb": 0.5067291259765625,
+   "gz_rss_gb": 0.2915534973144531,
+   "gpu_util_percent": 21.60655737704918,
+   "gpu_mem_mb": 176.0
+  },
+  {
+   "name": "camera_500",
+   "config": {
+    "camera": true,
+    "lidar": false,
+    "cm_rate": 500,
+    "headless": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.324984170998505,
+   "rtf": 0.9947006236464354,
+   "rtf_min_1s": 0.948877,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.000000000000002,
+    "/head_camera/depth/image_raw": 15.000000000000002,
+    "/lidar/points": 0.0,
+    "/joint_states": 254.6065573770492,
+    "/imu/data": 256.1967213114754
+   },
+   "cpu_percent": 207.32295081967214,
+   "gz_cpu_percent": 174.63442622950822,
+   "rss_gb": 1.1908912658691406,
+   "gz_rss_gb": 0.9554290771484375,
+   "gpu_util_percent": 30.278688524590162,
+   "gpu_mem_mb": 374.0
+  },
+  {
+   "name": "lidar_500",
+   "config": {
+    "camera": false,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.10749294099878,
+   "rtf": 0.9982409204530355,
+   "rtf_min_1s": 0.986111,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 0.0,
+    "/head_camera/depth/image_raw": 0.0,
+    "/lidar/points": 10.000000000000002,
+    "/joint_states": 257.8852459016394,
+    "/imu/data": 256.2131147540984
+   },
+   "cpu_percent": 196.6754098360656,
+   "gz_cpu_percent": 166.54426229508198,
+   "rss_gb": 1.1833610534667969,
+   "gz_rss_gb": 0.9624710083007812,
+   "gpu_util_percent": 38.85245901639344,
+   "gpu_mem_mb": 332.0
+  },
+  {
+   "name": "camera_lidar_500",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": true
+   },
+   "sim_s": 60.018,
+   "wall_s": 60.45032191200153,
+   "rtf": 0.9928483108389254,
+   "rtf_min_1s": 0.965866,
+   "hal_write_hz": 1000.0000496499999,
+   "hal_read_hz": 500.00003308333334,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 14.995501349595122,
+    "/head_camera/depth/image_raw": 14.995501349595122,
+    "/lidar/points": 9.99700089973008,
+    "/joint_states": 243.69355859908694,
+    "/imu/data": 245.30974041120996
+   },
+   "cpu_percent": 243.4116666666667,
+   "gz_cpu_percent": 198.91333333333333,
+   "rss_gb": 1.2110671997070312,
+   "gz_rss_gb": 0.9773712158203125,
+   "gpu_util_percent": 32.65,
+   "gpu_mem_mb": 360.0
+  },
+  {
+   "name": "none_1000",
+   "config": {
+    "camera": false,
+    "lidar": false,
+    "cm_rate": 1000,
+    "headless": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.09212307599955,
+   "rtf": 0.9984920629475431,
+   "rtf_min_1s": 0.992176,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 1000.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 0.0,
+    "/head_camera/depth/image_raw": 0.0,
+    "/lidar/points": 0.0,
+    "/joint_states": 246.4098360655738,
+    "/imu/data": 246.62295081967216
+   },
+   "cpu_percent": 185.84426229508196,
+   "gz_cpu_percent": 156.2409836065574,
+   "rss_gb": 0.5115089416503906,
+   "gz_rss_gb": 0.29225921630859375,
+   "gpu_util_percent": 37.967213114754095,
+   "gpu_mem_mb": 176.0
+  },
+  {
+   "name": "camera_lidar_1000",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 1000,
+    "headless": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.57420851200004,
+   "rtf": 0.9906745287373342,
+   "rtf_min_1s": 0.971231,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 1000.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.000000000000002,
+    "/head_camera/depth/image_raw": 15.000000000000002,
+    "/lidar/points": 10.000000000000002,
+    "/joint_states": 242.06557377049182,
+    "/imu/data": 241.78688524590166
+   },
+   "cpu_percent": 233.38032786885248,
+   "gz_cpu_percent": 195.6295081967213,
+   "rss_gb": 1.2182846069335938,
+   "gz_rss_gb": 0.9814453125,
+   "gpu_util_percent": 33.81967213114754,
+   "gpu_mem_mb": 360.0
+  },
+  {
+   "name": "camera_lidar_500_observed",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": true,
+    "foxglove": true,
+    "record": true
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 62.65744063999955,
+   "rtf": 0.9735475847230589,
+   "rtf_min_1s": 0.924857,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.000000000000002,
+    "/head_camera/depth/image_raw": 15.000000000000002,
+    "/lidar/points": 10.000000000000002,
+    "/joint_states": 242.6393442622951,
+    "/imu/data": 253.08196721311478
+   },
+   "cpu_percent": 358.43225806451613,
+   "gz_cpu_percent": 212.66451612903228,
+   "rss_gb": 1.48370361328125,
+   "gz_rss_gb": 0.9809837341308594,
+   "gpu_util_percent": 31.774193548387096,
+   "gpu_mem_mb": 360.0,
+   "bag_mb_per_sim_s": 20.43585345784172
+  },
+  {
+   "name": "camera_lidar_500_gui",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": false
+   },
+   "sim_s": 60.0,
+   "wall_s": 62.525394816999324,
+   "rtf": 0.9596100940363399,
+   "rtf_min_1s": 0.494894,
+   "hal_write_hz": 1007.6,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.0,
+    "/head_camera/depth/image_raw": 15.0,
+    "/lidar/points": 10.0,
+    "/joint_states": 241.56666666666666,
+    "/imu/data": 242.5
+   },
+   "cpu_percent": 301.8048387096774,
+   "gz_cpu_percent": 253.63870967741937,
+   "rss_gb": 2.3711585998535156,
+   "gz_rss_gb": 1.1025390625,
+   "gpu_util_percent": 32.88709677419355,
+   "gpu_mem_mb": 759.0
+  }
+ ]
+}

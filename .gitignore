@@ -1,0 +1,23 @@
+# colcon
+/build/
+/install/
+/log/
+/build_*/
+/install_*/
+/log_*/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Recordings and experiment output (large; kept out of git)
+/data/
+*.mcap
+*.db3
+
+# Editors / tools
+.vscode/
+.idea/
+.cache/
+compile_commands.json

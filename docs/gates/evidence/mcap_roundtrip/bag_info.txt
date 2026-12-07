@@ -1,0 +1,25 @@
+
+Files:             20261207T161836Z_mcap_roundtrip_0.mcap
+Bag size:          186.8 MiB
+Storage id:        mcap
+ROS Distro:        jazzy
+Duration:          10.590000000s
+Start:             Jan  1 1970 00:00:10.532000000 (10.532000000)
+End:               Jan  1 1970 00:00:21.122000000 (21.122000000)
+Messages:          6607
+Topic information: Topic: /controller_manager/activity | Type: controller_manager_msgs/msg/ControllerManagerActivity | Count: 1 | Serialization Format: cdr
+                   Topic: /diagnostics | Type: diagnostic_msgs/msg/DiagnosticArray | Count: 22 | Serialization Format: cdr
+                   Topic: /head_camera/color/camera_info | Type: sensor_msgs/msg/CameraInfo | Count: 159 | Serialization Format: cdr
+                   Topic: /head_camera/color/image_raw | Type: sensor_msgs/msg/Image | Count: 159 | Serialization Format: cdr
+                   Topic: /head_camera/depth/camera_info | Type: sensor_msgs/msg/CameraInfo | Count: 159 | Serialization Format: cdr
+                   Topic: /head_camera/depth/image_raw | Type: sensor_msgs/msg/Image | Count: 159 | Serialization Format: cdr
+                   Topic: /hl/hal/stats | Type: diagnostic_msgs/msg/DiagnosticArray | Count: 11 | Serialization Format: cdr
+                   Topic: /imu/data | Type: sensor_msgs/msg/Imu | Count: 2626 | Serialization Format: cdr
+                   Topic: /joint_states | Type: sensor_msgs/msg/JointState | Count: 2635 | Serialization Format: cdr
+                   Topic: /lidar/points | Type: sensor_msgs/msg/PointCloud2 | Count: 106 | Serialization Format: cdr
+                   Topic: /robot_description | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /rosout | Type: rcl_interfaces/msg/Log | Count: 56 | Serialization Format: cdr
+                   Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 509 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 4 | Serialization Format: cdr
+Service:           0
+Service information: 

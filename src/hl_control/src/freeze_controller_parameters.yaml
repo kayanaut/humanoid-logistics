@@ -1,0 +1,54 @@
+hl_freeze_controller:
+  joints:
+    type: string_array
+    default_value: []
+    description: >
+      Joints this controller owns. It claims their position and velocity command interfaces,
+      and their kp and kd interfaces when gains are given.
+    read_only: true
+    validation:
+      not_empty<>: []
+      unique<>: []
+  kp:
+    type: double_array
+    default_value: []
+    description: >
+      Hold stiffness per joint [N m/rad]. Leave empty to use the hardware's default gains (kp/kd
+      are then not claimed). If given, kd must be given too, both with one value per joint.
+    read_only: true
+    validation:
+      lower_element_bounds<>: [0.0]
+  kd:
+    type: double_array
+    default_value: []
+    description: Hold damping per joint [N m s/rad]; see kp.
+    read_only: true
+    validation:
+      lower_element_bounds<>: [0.0]
+  target_positions:
+    type: double_array
+    default_value: []
+    description: >
+      Optional posture to move to after activation [rad], one value per joint. Empty holds the
+      pose the joints have at activation (freeze).
+    read_only: true
+  ramp_time:
+    type: double
+    default_value: 2.0
+    description: Duration of the smooth move from the activation pose to target_positions [s].
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]
+  bumpless_max_offset:
+    type: double
+    default_value: 0.1
+    description: >
+      Bumpless transfer [rad]. On activation, a joint starts from the position command that is
+      already on its interface (from the hardware's boot hold or the previous owner) when that
+      command is within this distance of the measured position; otherwise from the measured
+      position. Starting from the previous reference stops gravity sag from accumulating over
+      controller swaps, while a diverged previous owner is not followed. 0 always uses the
+      measured position.
+    read_only: true
+    validation:
+      gt_eq<>: [0.0]

@@ -1,0 +1,288 @@
+{
+ "states_after_bringup": {
+  "arms_trajectory_controller": "inactive",
+  "arms_freeze_controller": "active",
+  "waist_yaw_freeze_controller": "active",
+  "legs_freeze_controller": "active",
+  "imu_sensor_broadcaster": "active",
+  "joint_state_broadcaster": "active"
+ },
+ "owners_after_bringup": {
+  "left_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_yaw_joint": [
+   "waist_yaw_freeze_controller"
+  ],
+  "waist_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_shoulder_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_shoulder_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_shoulder_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_elbow_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_elbow_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_yaw_joint": [
+   "arms_freeze_controller"
+  ]
+ },
+ "jump_to_trajectory": 1.3825108705414757e-09,
+ "owners_arms_acquired": {
+  "left_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_yaw_joint": [
+   "waist_yaw_freeze_controller"
+  ],
+  "waist_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_shoulder_pitch_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_shoulder_roll_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_shoulder_yaw_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_elbow_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_wrist_roll_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_wrist_pitch_joint": [
+   "arms_trajectory_controller"
+  ],
+  "left_wrist_yaw_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_shoulder_pitch_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_shoulder_roll_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_shoulder_yaw_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_elbow_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_wrist_roll_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_wrist_pitch_joint": [
+   "arms_trajectory_controller"
+  ],
+  "right_wrist_yaw_joint": [
+   "arms_trajectory_controller"
+  ]
+ },
+ "trajectory": {
+  "error_code": 0,
+  "peak_excursion": {
+   "left_elbow_joint": 0.2969970120926875,
+   "right_elbow_joint": 0.29699706146910243,
+   "left_shoulder_pitch_joint": 0.19299969661029193,
+   "right_shoulder_pitch_joint": 0.1930000521727146
+  }
+ },
+ "jump_to_freeze": 1.476565397080104e-06,
+ "owners_after_swap_back": {
+  "left_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_hip_yaw_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_knee_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "right_ankle_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_yaw_joint": [
+   "waist_yaw_freeze_controller"
+  ],
+  "waist_roll_joint": [
+   "legs_freeze_controller"
+  ],
+  "waist_pitch_joint": [
+   "legs_freeze_controller"
+  ],
+  "left_shoulder_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_shoulder_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_shoulder_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_elbow_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "left_wrist_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_shoulder_yaw_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_elbow_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_roll_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_pitch_joint": [
+   "arms_freeze_controller"
+  ],
+  "right_wrist_yaw_joint": [
+   "arms_freeze_controller"
+  ]
+ }
+}

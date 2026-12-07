@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<!--
+  Simulated G1 head sensors for Gazebo Harmonic (architecture §7.1, finding A9).
+
+  head_camera  rgbd_camera on d435_link (Intel RealSense D435i class): 640x480, 69 deg horizontal
+               FOV (D435 colour), depth 0.2-10 m. Gazebo topics head_camera/{image,depth_image,
+               camera_info,points}; ros_gz_bridge maps them to /head_camera/... (hl_gazebo).
+  mid360       gpu_lidar on mid360_link (Livox MID-360 class): 360 deg x (-7..52) deg in the sensor
+               frame; the sensor is mounted upside down on the G1, so in the world it covers the
+               ground around the robot. Approximated as 360 x 32 rays; 0.1-40 m. Topic lidar/points.
+  imu          imu on imu_in_pelvis. Read by the PD HAL (hl_gz_lowcmd_system) and published as
+               /imu/data by imu_sensor_broadcaster, like the real robot's low-state IMU.
+
+  Rates are arguments; WP0.7 (docs/performance/p0_baseline.md) fixed the defaults.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="g1_sensors" params="camera lidar camera_rate lidar_rate imu_rate">
+
+    <xacro:if value="${camera}">
+      <gazebo reference="d435_link">
+        <sensor name="head_camera" type="rgbd_camera">
+          <always_on>true</always_on>
+          <update_rate>${camera_rate}</update_rate>
+          <visualize>false</visualize>
+          <topic>head_camera</topic>
+          <gz_frame_id>camera_color_optical_frame</gz_frame_id>
+          <camera name="d435">
+            <horizontal_fov>1.2043</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.05</near>
+              <far>10.0</far>
+            </clip>
+            <depth_camera>
+              <clip>
+                <near>0.2</near>
+                <far>10.0</far>
+              </clip>
+            </depth_camera>
+          </camera>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+
+    <xacro:if value="${lidar}">
+      <gazebo reference="mid360_link">
+        <sensor name="mid360" type="gpu_lidar">
+          <always_on>true</always_on>
+          <update_rate>${lidar_rate}</update_rate>
+          <visualize>false</visualize>
+          <topic>lidar</topic>
+          <gz_frame_id>mid360_link</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>360</samples>
+                <resolution>1</resolution>
+                <min_angle>${-pi}</min_angle>
+                <max_angle>${pi}</max_angle>
+              </horizontal>
+              <vertical>
+                <samples>32</samples>
+                <resolution>1</resolution>
+                <min_angle>${radians(-7)}</min_angle>
+                <max_angle>${radians(52)}</max_angle>
+              </vertical>
+            </scan>
+            <range>
+              <min>0.1</min>
+              <max>40.0</max>
+              <resolution>0.01</resolution>
+            </range>
+          </lidar>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+
+    <gazebo reference="imu_in_pelvis">
+      <sensor name="imu_in_pelvis" type="imu">
+        <always_on>true</always_on>
+        <update_rate>${imu_rate}</update_rate>
+        <visualize>false</visualize>
+        <topic>imu_in_pelvis</topic>
+        <gz_frame_id>imu_in_pelvis</gz_frame_id>
+      </sensor>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

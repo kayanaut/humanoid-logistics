@@ -1,0 +1,23 @@
+# MCAP recording profile of P0 (scripts/record_trial.py --profile p0).
+# Every trial records the robot state, the sensors and the diagnostics, with provenance in the
+# bag's custom_data (git SHA, locomotion mode, seed). /clock is not recorded: 'ros2 bag play
+# --clock' regenerates it from the message timestamps.
+
+storage: mcap
+storage_preset_profile: zstd_fast
+use_sim_time: true
+topics:
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+  - /imu/data
+  - /diagnostics
+  - /hl/hal/stats
+  - /controller_manager/activity
+  - /head_camera/color/image_raw
+  - /head_camera/color/camera_info
+  - /head_camera/depth/image_raw
+  - /head_camera/depth/camera_info
+  - /lidar/points
+  - /rosout

@@ -1,0 +1,26 @@
+{
+  // VS Code Dev Container: attaches to the 'dev' service of docker/compose.yaml.
+  // The default build args map the container user to UID/GID 1000; for another host UID run
+  // `scripts/dev.sh image` once (it exports HOST_UID/HOST_GID) before reopening in the container.
+  "name": "humanoid-logistics (ROS 2 Jazzy + Gazebo Harmonic)",
+  "dockerComposeFile": ["../docker/compose.yaml"],
+  "service": "dev",
+  "runServices": ["dev"],
+  "workspaceFolder": "/workspaces/humanoid-logistics",
+  "remoteUser": "dev",
+  "shutdownAction": "none",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-python.python",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "python.analysis.extraPaths": ["/opt/ros/jazzy/lib/python3.12/site-packages"]
+      }
+    }
+  }
+}

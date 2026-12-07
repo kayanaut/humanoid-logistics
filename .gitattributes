@@ -1,0 +1,11 @@
+# Robot meshes and binary assets
+*.STL binary
+*.stl binary
+*.dae binary
+*.png binary
+*.onnx binary
+*.mcap binary
+
+# Scripts must keep LF endings inside the Linux containers
+*.sh text eol=lf
+*.py text eol=lf

@@ -1,0 +1,341 @@
+{
+  "configById": {
+    "3D!hl_scene": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 3.2,
+        "phi": 62,
+        "thetaOffset": 140,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "followTf": "pelvis",
+      "scene": {
+        "backgroundColor": "#2b2b2b",
+        "enableStats": false,
+        "meshUpAxis": "z_up",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.4
+        }
+      },
+      "transforms": {
+        "frame:camera_color_optical_frame": {
+          "visible": true
+        }
+      },
+      "topics": {
+        "/lidar/points": {
+          "visible": true,
+          "pointSize": 3,
+          "colorField": "z",
+          "colorMode": "colormap",
+          "colorMap": "turbo"
+        },
+        "/head_camera/color/image_raw": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "hl-grid": {
+          "layerId": "foxglove.Grid",
+          "visible": true,
+          "frameId": "map",
+          "size": 10,
+          "divisions": 20,
+          "lineWidth": 1,
+          "color": "#9e9e9e40",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        },
+        "hl-urdf": {
+          "layerId": "foxglove.Urdf",
+          "visible": true,
+          "label": "G1 (/robot_description)",
+          "instanceId": "hl-urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description",
+          "displayMode": "visual",
+          "fallbackColor": "#ffffff",
+          "order": 2
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26
+      },
+      "imageMode": {}
+    },
+    "Image!hl_color": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 45,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point"
+      },
+      "imageMode": {
+        "imageTopic": "/head_camera/color/image_raw",
+        "calibrationTopic": "/head_camera/color/camera_info"
+      }
+    },
+    "Image!hl_depth": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 45,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point"
+      },
+      "imageMode": {
+        "imageTopic": "/head_camera/depth/image_raw",
+        "calibrationTopic": "/head_camera/depth/camera_info",
+        "colorMode": "colormap",
+        "colorMap": "turbo",
+        "minValue": 0.2,
+        "maxValue": 4.0
+      }
+    },
+    "Plot!hl_position": {
+      "title": "Joint position [rad]",
+      "paths": [
+        {
+          "value": "/joint_states.position[0]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_hip_pitch",
+          "color": "#4e98e2"
+        },
+        {
+          "value": "/joint_states.position[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_knee",
+          "color": "#f5774d"
+        },
+        {
+          "value": "/joint_states.position[4]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_ankle_pitch",
+          "color": "#61cbff"
+        },
+        {
+          "value": "/joint_states.position[15]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_shoulder_pitch",
+          "color": "#b6e880"
+        },
+        {
+          "value": "/joint_states.position[18]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_elbow",
+          "color": "#e9c46a"
+        },
+        {
+          "value": "/joint_states.position[20]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_wrist_pitch",
+          "color": "#d46eff"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240
+    },
+    "Plot!hl_effort": {
+      "title": "Motor torque [N m]",
+      "paths": [
+        {
+          "value": "/joint_states.effort[0]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_hip_pitch",
+          "color": "#4e98e2"
+        },
+        {
+          "value": "/joint_states.effort[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_knee",
+          "color": "#f5774d"
+        },
+        {
+          "value": "/joint_states.effort[4]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_ankle_pitch",
+          "color": "#61cbff"
+        },
+        {
+          "value": "/joint_states.effort[15]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_shoulder_pitch",
+          "color": "#b6e880"
+        },
+        {
+          "value": "/joint_states.effort[18]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_elbow",
+          "color": "#e9c46a"
+        },
+        {
+          "value": "/joint_states.effort[20]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left_wrist_pitch",
+          "color": "#d46eff"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240
+    },
+    "DiagnosticSummary!hl_diagnostics": {
+      "minLevel": 0,
+      "pinnedIds": [],
+      "hardwareIdFilter": "",
+      "topicToRender": "/diagnostics",
+      "sortByLevel": true
+    },
+    "RawMessages!hl_hal": {
+      "topicPath": "/hl/hal/stats.status[0].values",
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "expansion": "all"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "first": "3D!hl_scene",
+    "second": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": "Image!hl_color",
+        "second": "Image!hl_depth",
+        "splitPercentage": 50
+      },
+      "second": {
+        "direction": "row",
+        "first": {
+          "direction": "column",
+          "first": "Plot!hl_position",
+          "second": "Plot!hl_effort",
+          "splitPercentage": 50
+        },
+        "second": {
+          "direction": "column",
+          "first": "DiagnosticSummary!hl_diagnostics",
+          "second": "RawMessages!hl_hal",
+          "splitPercentage": 45
+        },
+        "splitPercentage": 60
+      },
+      "splitPercentage": 45
+    },
+    "splitPercentage": 45
+  }
+}

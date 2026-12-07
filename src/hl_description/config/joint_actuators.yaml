@@ -1,0 +1,48 @@
+# Per-joint actuator parameters of the Unitree G1 29-DoF (rev 1.0) as simulated by the PD HAL.
+#
+#   kp, kd    Default motor PD gains [N m/rad, N m s/rad]. The HAL uses them whenever a controller
+#             claims a joint's position/velocity but not its kp/kd command interfaces.
+#             Source: WBC-AGILE G1_29DOF_DELAYED_DC_MOTOR, the actuator model the candidate
+#             velocity policy was trained with (agile/rl_env/assets/robots/unitree_g1.py).
+#   armature  Rotor inertia reflected at the joint [kg m^2]. SDF has no armature element, so
+#             hl_description adds it to the child link as a rotor disk (see build_body_xacro.py).
+#             Source: unitree_rl_lab motor classes (ARMATURE_7520_14 = 0.010177520,
+#             ARMATURE_7520_22 = 0.025101925, ARMATURE_5020 = 0.003609725,
+#             ARMATURE_4010 = 0.00425; ankle and waist roll/pitch use 2 x 5020, a parallel linkage).
+#             Note: WBC-AGILE trained with a uniform 0.02; aligning this is WP3.3 (sim2sim).
+#   motor     Armature class as named in unitree_rl_lab. Unitree's motor_info.md names different
+#             motors for some joints (shoulder pitch and waist roll/pitch 6010-32, wrist pitch/yaw
+#             5010-16, ankle 5019-16); reconciling the two sources is an open item for WP3.3.
+#
+# Effort and velocity limits are not repeated here: the HAL takes them from the URDF <limit>.
+
+joints:
+  left_hip_pitch_joint:       {kp: 100.0, kd: 2.5, armature: 0.010177520, motor: N7520-14.3}
+  left_hip_roll_joint:        {kp: 100.0, kd: 2.5, armature: 0.025101925, motor: N7520-22.5}
+  left_hip_yaw_joint:         {kp: 100.0, kd: 2.5, armature: 0.010177520, motor: N7520-14.3}
+  left_knee_joint:            {kp: 200.0, kd: 5.0, armature: 0.025101925, motor: N7520-22.5}
+  left_ankle_pitch_joint:     {kp: 20.0, kd: 0.2, armature: 0.007219450, motor: 2xN5020-16}
+  left_ankle_roll_joint:      {kp: 20.0, kd: 0.1, armature: 0.007219450, motor: 2xN5020-16}
+  right_hip_pitch_joint:      {kp: 100.0, kd: 2.5, armature: 0.010177520, motor: N7520-14.3}
+  right_hip_roll_joint:       {kp: 100.0, kd: 2.5, armature: 0.025101925, motor: N7520-22.5}
+  right_hip_yaw_joint:        {kp: 100.0, kd: 2.5, armature: 0.010177520, motor: N7520-14.3}
+  right_knee_joint:           {kp: 200.0, kd: 5.0, armature: 0.025101925, motor: N7520-22.5}
+  right_ankle_pitch_joint:    {kp: 20.0, kd: 0.2, armature: 0.007219450, motor: 2xN5020-16}
+  right_ankle_roll_joint:     {kp: 20.0, kd: 0.1, armature: 0.007219450, motor: 2xN5020-16}
+  waist_yaw_joint:            {kp: 300.0, kd: 5.0, armature: 0.010177520, motor: N7520-14.3}
+  waist_roll_joint:           {kp: 300.0, kd: 5.0, armature: 0.007219450, motor: 2xN5020-16}
+  waist_pitch_joint:          {kp: 300.0, kd: 5.0, armature: 0.007219450, motor: 2xN5020-16}
+  left_shoulder_pitch_joint:  {kp: 90.0, kd: 2.0, armature: 0.003609725, motor: N5020-16}
+  left_shoulder_roll_joint:   {kp: 60.0, kd: 1.0, armature: 0.003609725, motor: N5020-16}
+  left_shoulder_yaw_joint:    {kp: 20.0, kd: 0.4, armature: 0.003609725, motor: N5020-16}
+  left_elbow_joint:           {kp: 60.0, kd: 1.0, armature: 0.003609725, motor: N5020-16}
+  left_wrist_roll_joint:      {kp: 4.0, kd: 0.2, armature: 0.003609725, motor: N5020-16}
+  left_wrist_pitch_joint:     {kp: 4.0, kd: 0.2, armature: 0.004250000, motor: W4010-25}
+  left_wrist_yaw_joint:       {kp: 4.0, kd: 0.2, armature: 0.004250000, motor: W4010-25}
+  right_shoulder_pitch_joint: {kp: 90.0, kd: 2.0, armature: 0.003609725, motor: N5020-16}
+  right_shoulder_roll_joint:  {kp: 60.0, kd: 1.0, armature: 0.003609725, motor: N5020-16}
+  right_shoulder_yaw_joint:   {kp: 20.0, kd: 0.4, armature: 0.003609725, motor: N5020-16}
+  right_elbow_joint:          {kp: 60.0, kd: 1.0, armature: 0.003609725, motor: N5020-16}
+  right_wrist_roll_joint:     {kp: 4.0, kd: 0.2, armature: 0.003609725, motor: N5020-16}
+  right_wrist_pitch_joint:    {kp: 4.0, kd: 0.2, armature: 0.004250000, motor: W4010-25}
+  right_wrist_yaw_joint:      {kp: 4.0, kd: 0.2, armature: 0.004250000, motor: W4010-25}
