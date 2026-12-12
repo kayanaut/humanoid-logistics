@@ -4,7 +4,7 @@ project(hl_monitoring)
 find_package(ament_cmake REQUIRED)
 
 install(DIRECTORY config launch layouts DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/check_foxglove_bridge.py scripts/record_trial.py
+install(PROGRAMS scripts/check_foxglove_bridge.py scripts/record_trial.py scripts/kpi_logger.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)

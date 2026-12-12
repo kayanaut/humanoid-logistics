@@ -1,0 +1,10 @@
+# Use the host GPU selected by Slurm, including on nodes where device 0 is busy.
+services:
+  sim:
+    deploy:
+      resources:
+        reservations:
+          devices: !override
+            - driver: nvidia
+              device_ids: ["${P1_GPU_DEVICES:?missing Slurm GPU allocation}"]
+              capabilities: [gpu]

@@ -1,0 +1,19 @@
+# Box catalogue of the P1 cell (architecture §6.1). Sizes are [x, y, z] in the box frame [m]:
+# x is the depth seen from the robot at yaw 0, y the width across the robot (the palms squeeze
+# the two y faces), z the height. Mass and friction are sampled per scenario (p1_cell.yaml).
+
+types:
+  tote_300: {size: [0.20, 0.30, 0.20], colour: [0.75, 0.55, 0.30]}
+  tote_260: {size: [0.20, 0.26, 0.20], colour: [0.70, 0.50, 0.28]}
+  flat_300: {size: [0.20, 0.30, 0.16], colour: [0.80, 0.62, 0.36]}
+
+# ArUco markers on five faces of every box (the bottom face is never seen). Marker ids of the box
+# with index b: 5 b + face index, faces in the order below. The black square is `size` wide; the
+# texture adds a white quiet zone of one cell on each side.
+markers:
+  dictionary: DICT_4X4_50
+  count: 10            # two boxes; raise when scenes hold more boxes
+  cells: 6              # 4 data cells + 2 border cells per side
+  pixels_per_cell: 20
+  size: 0.10            # m, black square
+  faces: [top, x_plus, x_minus, y_plus, y_minus]

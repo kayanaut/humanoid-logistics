@@ -3,6 +3,9 @@ project(hl_safety)
 
 find_package(ament_cmake REQUIRED)
 
+install(PROGRAMS scripts/safety_supervisor.py
+  DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()

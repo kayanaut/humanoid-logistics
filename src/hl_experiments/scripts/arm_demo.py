@@ -20,12 +20,14 @@ Move the arms of the running simulation, so that there is something to watch.
 Start it before or after the simulation: it waits up to --wait seconds for the arm controllers,
 and it ends when the simulation stops, for example when its Gazebo window closes.
 
-The robot is pinned in P0 and its legs are held, so only the arms can move. The arms change
-owner in one STRICT switch, from arms_freeze_controller to arms_trajectory_controller, which
-plays the motion: both arms reach forward and spread to the sides, the right hand waves, and the
-arms return to the stand posture. At the end, or on Ctrl-C, the freeze controller takes the arms
-back. Forward kinematics of the URDF keeps the hands at least 0.3 m above the table and 0.15 m
-away from the head in every pose.
+The robot is pinned and its legs are held, so only the arms move. The upper body changes owner
+in one STRICT switch, from arms_freeze_controller and waist_yaw_freeze_controller to
+upper_body_trajectory_controller, which plays the motion as a goal for the arm joints only:
+both arms spread to the sides with the forearms upright, the right hand waves, and the arms
+return to the pose they started from. At the end, or on Ctrl-C, the freeze controllers take the
+upper body back. In the P1 cell (spawn posture 'home'), every pose and the straight joint paths
+between them keep the arms 4 cm or more from table, shelf, box and body (test/test_arm_demo.py).
+A forward reach would sweep the arms through the box, so the motion has none.
 """
 
 import argparse
@@ -40,24 +42,20 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.signals import SignalHandlerOptions
 from rclpy.utilities import remove_ros_args
+from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectoryPoint
 import yaml
 
-FREEZE = 'arms_freeze_controller'
-TRAJECTORY = 'arms_trajectory_controller'
+FREEZE = ['arms_freeze_controller', 'waist_yaw_freeze_controller']
+TRAJECTORY = 'upper_body_trajectory_controller'
 
-# Arm poses [rad]. Arm joints that a pose does not name keep their 'stand' value.
-REACH = {
-    'left_shoulder_pitch_joint': -1.3, 'left_shoulder_roll_joint': 0.1,
-    'left_elbow_joint': 1.3,
-    'right_shoulder_pitch_joint': -1.3, 'right_shoulder_roll_joint': -0.1,
-    'right_elbow_joint': 1.3,
-}
+# Arm poses [rad]. Arm joints that a pose does not name keep their start value.
+# Upper arms out to the sides, forearms upright: clear of the shelf's back wall.
 SPREAD = {
-    'left_shoulder_pitch_joint': 0.0, 'left_shoulder_roll_joint': 1.5,
-    'left_elbow_joint': 1.4,
-    'right_shoulder_pitch_joint': 0.0, 'right_shoulder_roll_joint': -1.5,
-    'right_elbow_joint': 1.4,
+    'left_shoulder_pitch_joint': 0.0, 'left_shoulder_roll_joint': 1.3,
+    'left_shoulder_yaw_joint': 1.5, 'left_elbow_joint': 0.0,
+    'right_shoulder_pitch_joint': 0.0, 'right_shoulder_roll_joint': -1.3,
+    'right_shoulder_yaw_joint': -1.5, 'right_elbow_joint': 0.0,
 }
 # Right upper arm out to the side and forearm upright: the elbow then swings the hand sideways.
 WAVE = {
@@ -68,7 +66,7 @@ WAVE_OUT = {**WAVE, 'right_elbow_joint': 0.5}
 WAVE_IN = {**WAVE, 'right_elbow_joint': -0.5}
 # (duration of the segment [s], pose at its end); the arms stop briefly at every pose.
 MOTION = [
-    (2.0, REACH), (2.0, SPREAD), (2.0, WAVE),
+    (2.5, SPREAD), (2.0, WAVE),
     (0.6, WAVE_OUT), (0.6, WAVE_IN), (0.6, WAVE_OUT), (0.6, WAVE_IN), (0.6, WAVE),
     (2.0, {}),
 ]
@@ -99,9 +97,8 @@ class ArmDemo:
         self.action = ActionClient(
             node, FollowJointTrajectory, f'/{TRAJECTORY}/follow_joint_trajectory')
         controllers = load_yaml('hl_control', 'config/controllers_pinned.yaml')
-        self.joints = controllers[TRAJECTORY]['ros__parameters']['joints']
-        stand = load_yaml('hl_description', 'config/postures.yaml')['postures']['stand']
-        self.stand = {joint: stand.get(joint, 0.0) for joint in self.joints}
+        self.joints = [j for j in controllers[TRAJECTORY]['ros__parameters']['joints']
+                       if j != 'waist_yaw_joint']
         self.handle = None
 
     def call(self, client, request, timeout=10.0):
@@ -133,8 +130,8 @@ class ArmDemo:
                 states = self.states(timeout=2.0)
             except RuntimeError:
                 states = {}
-            if (FREEZE in states and TRAJECTORY in states and
-                    'active' in (states[FREEZE], states[TRAJECTORY])):
+            if (FREEZE[0] in states and TRAJECTORY in states and
+                    'active' in (states[FREEZE[0]], states[TRAJECTORY])):
                 return states
             if time.monotonic() > deadline:
                 raise RuntimeError(
@@ -147,33 +144,47 @@ class ArmDemo:
 
     def switch(self, activate, deactivate):
         request = SwitchController.Request()
-        request.activate_controllers = [activate]
-        request.deactivate_controllers = [deactivate]
+        request.activate_controllers = list(activate)
+        request.deactivate_controllers = list(deactivate)
         request.strictness = SwitchController.Request.STRICT
         request.timeout = duration(5.0)
         if not self.call(self.switch_client, request).ok:
             raise RuntimeError(f'controller_manager refused the switch {deactivate} -> {activate}')
-        print(f'arms: {deactivate} -> {activate}', flush=True)
+        print(f"upper body: {', '.join(deactivate)} -> {', '.join(activate)}", flush=True)
 
-    def goal(self):
+    def start_pose(self, timeout=10.0):
+        """Return the current arm joint positions, from one /joint_states message."""
+        received = []
+        subscription = self.node.create_subscription(
+            JointState, '/joint_states', received.append, 10)
+        deadline = time.monotonic() + timeout
+        while not received and time.monotonic() < deadline:
+            rclpy.spin_once(self.node, timeout_sec=0.5)
+        self.node.destroy_subscription(subscription)
+        if not received:
+            raise RuntimeError('no /joint_states message; is the simulation running?')
+        positions = dict(zip(received[-1].name, received[-1].position))
+        return {joint: positions[joint] for joint in self.joints}
+
+    def goal(self, start):
         goal = FollowJointTrajectory.Goal()
         goal.trajectory.joint_names = list(self.joints)
         elapsed = 0.0
         for seconds, pose in MOTION:
             elapsed += seconds
             point = JointTrajectoryPoint()
-            point.positions = [pose.get(joint, self.stand[joint]) for joint in self.joints]
+            point.positions = [pose.get(joint, start[joint]) for joint in self.joints]
             point.velocities = [0.0] * len(self.joints)
             point.time_from_start = duration(elapsed)
             goal.trajectory.points.append(point)
         return goal
 
-    def play(self):
+    def play(self, start):
         if not self.action.wait_for_server(timeout_sec=10.0):
             if not self.simulation_running():
                 raise SimulationStopped()
             raise RuntimeError(f'{TRAJECTORY} offers no trajectory action')
-        sent = self.action.send_goal_async(self.goal())
+        sent = self.action.send_goal_async(self.goal(start))
         rclpy.spin_until_future_complete(self.node, sent, timeout_sec=10.0)
         if not sent.done() or not sent.result().accepted:
             raise RuntimeError(f'{TRAJECTORY} rejected the motion')
@@ -215,15 +226,16 @@ def main():
     code = 0
     try:
         states = demo.wait_until_ready(args.wait)
+        start = demo.start_pose()
         if states[TRAJECTORY] != 'active':
-            demo.switch(activate=TRAJECTORY, deactivate=FREEZE)
+            demo.switch(activate=[TRAJECTORY], deactivate=FREEZE)
             switched = True
         cycle = 0
         while args.cycles <= 0 or cycle < args.cycles:
             cycle += 1
             total = f'/{args.cycles}' if args.cycles > 0 else ''
-            print(f'motion {cycle}{total}: reach, spread, wave, stand', flush=True)
-            demo.play()
+            print(f'motion {cycle}{total}: spread, wave, back', flush=True)
+            demo.play(start)
     except KeyboardInterrupt:
         print('interrupted', flush=True)
         demo.cancel()
@@ -236,7 +248,7 @@ def main():
     finally:
         if switched:
             try:
-                demo.switch(activate=FREEZE, deactivate=TRAJECTORY)
+                demo.switch(activate=FREEZE, deactivate=[TRAJECTORY])
             except (RuntimeError, KeyboardInterrupt) as error:
                 print(f'arm_demo: the arms stay with {TRAJECTORY}: {error}', file=sys.stderr)
                 code = 1

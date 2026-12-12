@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "case_type": "ik_clearance",
+  "outcome": "pending",
+  "stage": "place_retreat",
+  "targets": {
+    "left": {
+      "translation": [
+        0.41405253327381686,
+        0.20502963094034324,
+        0.07728272392712641
+      ],
+      "rotation": [
+        [
+          0.8376062729360801,
+          0.37746085803405427,
+          -0.3948911649940073
+        ],
+        [
+          -0.35860933609872364,
+          -0.16537333938367393,
+          -0.9187224840417941
+        ],
+        [
+          -0.41208624776976177,
+          0.9111393742305772,
+          -0.00315675874130579
+        ]
+      ]
+    },
+    "right": {
+      "translation": [
+        0.3706415179122034,
+        -0.2108876073440296,
+        0.09735376319829125
+      ],
+      "rotation": [
+        [
+          0.935803005511421,
+          -0.3362658992601437,
+          -0.10582050779767734
+        ],
+        [
+          0.1142650349844463,
+          0.005363850754029953,
+          0.9934358212210248
+        ],
+        [
+          -0.3334909843695848,
+          -0.9417518113069154,
+          0.043442942399772505
+        ]
+      ]
+    }
+  },
+  "start_q": [
+    -0.1899901523367573,
+    -0.620475350792376,
+    0.5216623491005169,
+    -0.3929962674158624,
+    1.1270307280882892,
+    -0.730577488870074,
+    -0.27283066084862045,
+    -0.08977481593907652,
+    -0.6830425371619493,
+    -0.2227259217204451,
+    0.5079483552838429,
+    0.9168683550858925,
+    0.6372990161584012,
+    -0.2312551158985764,
+    -0.2877860862592027
+  ],
+  "nominal_q": [
+    -0.1899901523367573,
+    -0.620475350792376,
+    0.4,
+    0.8,
+    -0.3,
+    -0.730577488870074,
+    -0.27283066084862045,
+    -0.08977481593907652,
+    -0.6830425371619493,
+    -0.4,
+    -0.8,
+    -0.3,
+    0.6372990161584012,
+    -0.2312551158985764,
+    -0.2877860862592027
+  ],
+  "use_waist": true,
+  "free_normal_roll": false,
+  "max_reseeds": 180,
+  "seed": 42,
+  "preferred_clearance_m": 0.005,
+  "minimum_joint_margins_rad": {},
+  "allowed_obstacle_links": [],
+  "disabled_collisions": [
+    [
+      "head_link",
+      "torso_link"
+    ],
+    [
+      "left_ankle_pitch_link",
+      "left_knee_link"
+    ],
+    [
+      "left_elbow_link",
+      "left_shoulder_yaw_link"
+    ],
+    [
+      "left_elbow_link",
+      "left_wrist_pitch_link"
+    ],
+    [
+      "left_elbow_link",
+      "left_wrist_roll_link"
+    ],
+    [
+      "left_hip_pitch_link",
+      "left_hip_roll_link"
+    ],
+    [
+      "left_hip_pitch_link",
+      "pelvis_contour_link"
+    ],
+    [
+      "left_hip_roll_link",
+      "left_hip_yaw_link"
+    ],
+    [
+      "left_hip_roll_link",
+      "pelvis_contour_link"
+    ],
+    [
+      "left_hip_yaw_link",
+      "left_knee_link"
+    ],
+    [
+      "left_rubber_hand",
+      "left_wrist_pitch_link"
+    ],
+    [
+      "left_rubber_hand",
+      "left_wrist_yaw_link"
+    ],
+    [
+      "left_shoulder_pitch_link",
+      "left_shoulder_roll_link"
+    ],
+    [
+      "left_shoulder_pitch_link",
+      "torso_link"
+    ],
+    [
+      "left_shoulder_roll_link",
+      "left_shoulder_yaw_link"
+    ],
+    [
+      "left_shoulder_roll_link",
+      "torso_link"
+    ],
+    [
+      "left_shoulder_yaw_link",
+      "torso_link"
+    ],
+    [
+      "left_wrist_pitch_link",
+      "left_wrist_roll_link"
+    ],
+    [
+      "left_wrist_pitch_link",
+      "left_wrist_yaw_link"
+    ],
+    [
+      "left_wrist_roll_link",
+      "left_wrist_yaw_link"
+    ],
+    [
+      "pelvis",
+      "waist_yaw_link"
+    ],
+    [
+      "pelvis_contour_link",
+      "right_hip_pitch_link"
+    ],
+    [
+      "pelvis_contour_link",
+      "right_hip_roll_link"
+    ],
+    [
+      "right_ankle_pitch_link",
+      "right_knee_link"
+    ],
+    [
+      "right_elbow_link",
+      "right_shoulder_yaw_link"
+    ],
+    [
+      "right_elbow_link",
+      "right_wrist_pitch_link"
+    ],
+    [
+      "right_elbow_link",
+      "right_wrist_roll_link"
+    ],
+    [
+      "right_hip_pitch_link",
+      "right_hip_roll_link"
+    ],
+    [
+      "right_hip_roll_link",
+      "right_hip_yaw_link"
+    ],
+    [
+      "right_hip_yaw_link",
+      "right_knee_link"
+    ],
+    [
+      "right_rubber_hand",
+      "right_wrist_pitch_link"
+    ],
+    [
+      "right_rubber_hand",
+      "right_wrist_yaw_link"
+    ],
+    [
+      "right_shoulder_pitch_link",
+      "right_shoulder_roll_link"
+    ],
+    [
+      "right_shoulder_pitch_link",
+      "torso_link"
+    ],
+    [
+      "right_shoulder_roll_link",
+      "right_shoulder_yaw_link"
+    ],
+    [
+      "right_shoulder_roll_link",
+      "torso_link"
+    ],
+    [
+      "right_shoulder_yaw_link",
+      "torso_link"
+    ],
+    [
+      "right_wrist_pitch_link",
+      "right_wrist_roll_link"
+    ],
+    [
+      "right_wrist_pitch_link",
+      "right_wrist_yaw_link"
+    ],
+    [
+      "right_wrist_roll_link",
+      "right_wrist_yaw_link"
+    ],
+    [
+      "torso_link",
+      "waist_yaw_link"
+    ]
+  ],
+  "collision_obstacles": [],
+  "source_snapshot_id": "ea33190a534ca11434c5726519cd085e25c4eaf70877cc40a561d8f7a5415a01",
+  "derived_from": "retreat.json",
+  "change": "Open each palm laterally by 40 mm and retract by 10 mm."
+}

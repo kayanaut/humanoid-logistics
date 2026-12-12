@@ -19,7 +19,8 @@ Performance baseline of the simulation (WP0.7, gate G0: RTF >= 0.8 with camera a
         [--configs NAME ...] [--json results.json] [--report docs/performance/p0_baseline.md]
 
 Runs hl_bringup/sim.launch.py once per configuration (sensors x controller_manager rate x
-headless/GUI x observability), each in its own ROS domain and Gazebo partition, and measures
+headless/GUI x observability x world: the P0 cell or a seeded P1 scenario), each in its own ROS
+domain and Gazebo partition, and measures
 over `duration` seconds of simulation time after `warmup` seconds:
 
 * real-time factor: simulation time advanced per wall-clock second, from the HAL statistics
@@ -44,6 +45,7 @@ import subprocess
 import sys
 import time
 
+from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticArray
 import psutil
 import rclpy
@@ -69,11 +71,21 @@ CONFIGS = {
     'camera_lidar_500_observed': {'camera': True, 'lidar': True, 'cm_rate': 500,
                                   'headless': True, 'foxglove': True, 'record': True},
     'camera_lidar_500_gui': {'camera': True, 'lidar': True, 'cm_rate': 500, 'headless': False},
+    # P1 (WP1.1): the seeded pick-and-place cell instead of the P0 cell.
+    'p1_camera_lidar_500': {'camera': True, 'lidar': True, 'cm_rate': 500, 'headless': True,
+                            'scenario': 'p1_cell', 'seed': 7},
+    'p1_camera_lidar_500_observed': {'camera': True, 'lidar': True, 'cm_rate': 500,
+                                     'headless': True, 'foxglove': True, 'record': True,
+                                     'scenario': 'p1_cell', 'seed': 7},
 }
+P0_WORLD = 'cell.sdf'  # hl_gazebo/worlds: the world of the P0 baseline
 
 
 def launch_arguments(config):
     args = {'foxglove': False, 'record': False, **config}
+    if 'scenario' not in args:
+        world = pathlib.Path(get_package_share_directory('hl_gazebo')) / 'worlds' / P0_WORLD
+        args['world'] = str(world)
     return [f'{k}:={str(v).lower() if isinstance(v, bool) else v}' for k, v in args.items()]
 
 

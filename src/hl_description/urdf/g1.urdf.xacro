@@ -35,6 +35,7 @@
   <xacro:arg name="posture" default="stand"/>
   <xacro:arg name="controllers_file" default=""/>
   <xacro:arg name="controllers_overrides" default=""/>
+  <xacro:arg name="gain_overrides" default=""/>
 
   <xacro:property name="variant" value="$(arg variant)"/>
   <xacro:property name="postures_cfg"
@@ -79,6 +80,6 @@
 
     <xacro:include filename="$(find hl_description)/urdf/g1_ros2_control.xacro"/>
     <xacro:g1_ros2_control posture="$(arg posture)" controllers_file="$(arg controllers_file)"
-      controllers_overrides="$(arg controllers_overrides)"/>
+      controllers_overrides="$(arg controllers_overrides)" gain_overrides="$(arg gain_overrides)"/>
   </xacro:if>
 </robot>

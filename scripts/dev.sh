@@ -23,6 +23,8 @@
 #   scripts/dev.sh test [colcon args]    unit + lint tests (no simulator), like CI
 #   scripts/dev.sh sim-test [pkgs...]    simulator-labelled tests (headless, GPU)
 #   scripts/dev.sh run <command...>      run a command in the dev container
+#   scripts/dev.sh cpu-run <command...>  run without requesting a GPU
+#   scripts/dev.sh sim-run <command...>  run an isolated GPU container
 #   scripts/dev.sh sim [launch args]     headless simulation: ros2 launch hl_bringup sim.launch.py
 #   scripts/dev.sh ci                    the CI job on a clean copy (scripts/ci/run_local.sh)
 
@@ -58,6 +60,18 @@ case "${cmd}" in
     if [[ $# -gt 0 ]]; then sel="--packages-select $*"; else sel=""; fi
     in_dev "colcon test ${sel} --ctest-args -L simulator && colcon test-result --verbose" ;;
   run) in_dev "$*" ;;
+  cpu-run)
+    export P1_JOB_START_EPOCH="$(date +%s.%N)"
+    export P1_CPU_QUOTA="${P1_CPU_QUOTA:-4}"
+    "${COMPOSE[@]}" run --rm --no-deps -T planning bash -c "$*" ;;
+  sim-run)
+    if [[ -n "${SLURM_JOB_ID:-}" ]]; then
+      COMPOSE+=(-f "${ROOT}/docker/slurm-gpu.yaml")
+    fi
+    export P1_JOB_START_EPOCH="$(date +%s.%N)"
+    export P1_IMAGE_ID="$(docker image inspect --format '{{.Id}}' humanoid-logistics/dev:jazzy)"
+    export P1_CPU_QUOTA="${P1_CPU_QUOTA:-8}"
+    "${COMPOSE[@]}" run --rm --no-deps -T sim bash -c "$*" ;;
   sim) in_dev "ros2 launch hl_bringup sim.launch.py headless:=true $*" ;;
   ci) "${ROOT}/scripts/ci/run_local.sh" "$@" ;;
   help|*) sed -n '16,27p' "${BASH_SOURCE[0]}" ;;

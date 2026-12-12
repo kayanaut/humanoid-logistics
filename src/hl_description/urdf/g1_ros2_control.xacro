@@ -9,11 +9,13 @@
   claim them (config/joint_actuators.yaml). A joint that no controller claims is unpowered.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:=''">
+  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:='' gain_overrides:=''">
     <xacro:property name="actuators"
       value="${xacro.load_yaml('$(find hl_description)/config/joint_actuators.yaml')['joints']}"/>
     <xacro:property name="initial"
       value="${xacro.load_yaml('$(find hl_description)/config/postures.yaml')['postures'][posture]}"/>
+    <xacro:property name="gains"
+      value="${xacro.load_yaml(gain_overrides)['joints'] if gain_overrides else dict()}"/>
 
     <xacro:macro name="g1_lowcmd_joint" params="name">
       <joint name="${name}">
@@ -27,8 +29,8 @@
         </state_interface>
         <state_interface name="velocity"/>
         <state_interface name="effort"/>
-        <param name="kp">${actuators[name]['kp']}</param>
-        <param name="kd">${actuators[name]['kd']}</param>
+        <param name="kp">${gains.get(name, actuators[name])['kp']}</param>
+        <param name="kd">${gains.get(name, actuators[name])['kd']}</param>
       </joint>
     </xacro:macro>
 

@@ -1,0 +1,42 @@
+{
+  "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+  "generated_utc": "2026-12-12T12:12:41.845883+00:00",
+  "repository_head": "c08a57125a33456ac999642f7e782879425c3dee",
+  "workspace_dirty": true,
+  "source_tree_sha256": "b122476528f4418739b2b0e6925fe641548f89211f3cc68c7ae828fd9c1f9638",
+  "source_archive": "build/p1_work/g1a/snapshot/p1_source_snapshot.tar.gz",
+  "source_archive_sha256": "7abd09f45c7cd591faef2da391bfd72c1aebcdeb4272aaba150dbd6febe84bad",
+  "container": {
+    "tag": "humanoid-logistics/dev:jazzy",
+    "image_id": "sha256:90c2a32f8bbf762e334a3998c59ad2edf6713418b13ccff49ed7d31cdc38f490",
+    "repo_digests": [
+      "humanoid-logistics/dev@sha256:90c2a32f8bbf762e334a3998c59ad2edf6713418b13ccff49ed7d31cdc38f490"
+    ]
+  },
+  "scenario": {
+    "path": "src/hl_gazebo/config/p1_cell.yaml",
+    "sha256": "8d962ec68ae8477c263abd904516675f43fba8783a72a3385e3d0710f6477018"
+  },
+  "settings": {
+    "seeds": "0-49",
+    "grasp_mode": "assisted",
+    "grasp_only": false,
+    "object_source": "fiducial",
+    "headless": true,
+    "camera": true,
+    "lidar": true,
+    "record_mcap": true,
+    "groot2": false,
+    "action_feedback": false,
+    "serial": true,
+    "domain_base": 60,
+    "workers": 1,
+    "ik_seed": 42,
+    "ik_seed_pick_lift": -1,
+    "ik_seed_place_carry": -1,
+    "cpu_quota": 8.0,
+    "startup_timeout_s": 180.0,
+    "mission_timeout_s": 300.0,
+    "shutdown_grace_s": 2.0
+  }
+}

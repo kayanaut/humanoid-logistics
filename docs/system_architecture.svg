@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="2230" viewBox="0 0 3200 2230">
+<defs>
+  <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#293740" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L12,6 L0,12 z" fill="#293740"/>
+  </marker>
+  <marker id="arrowData" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L12,6 L0,12 z" fill="#3D7A8C"/>
+  </marker>
+  <marker id="arrowSafety" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L12,6 L0,12 z" fill="#B0475C"/>
+  </marker>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; }
+    .title { font-size: 48px; font-weight: 700; fill: #131313; }
+    .subtitle { font-size: 24px; fill: #485F66; }
+    .layer-id { font-size: 22px; font-weight: 700; fill: #FFFFFF; }
+    .layer-name { font-size: 26px; font-weight: 700; fill: #293740; }
+    .node-title { font-size: 26px; font-weight: 700; fill: #131313; }
+    .node-sub { font-size: 20px; fill: #293740; }
+    .label { font-size: 19px; font-weight: 600; fill: #485F66; }
+    .label-safety { font-size: 19px; font-weight: 600; fill: #B0475C; }
+    .label-data { font-size: 19px; font-weight: 600; fill: #3D7A8C; }
+    .legend { font-size: 21px; fill: #293740; }
+    .cmd { stroke: #293740; stroke-width: 3.5; fill: none; marker-end: url(#arrow); stroke-linejoin: round; }
+    .cmd-bus { stroke: #293740; stroke-width: 3.5; fill: none; stroke-linejoin: round; }
+    .data { stroke: #3D7A8C; stroke-width: 3.5; fill: none; stroke-dasharray: 12 8; marker-end: url(#arrowData); stroke-linejoin: round; }
+    .data-bus { stroke: #3D7A8C; stroke-width: 3.5; fill: none; stroke-dasharray: 12 8; stroke-linejoin: round; }
+    .safe { stroke: #B0475C; stroke-width: 3.5; fill: none; stroke-dasharray: 3 8; stroke-linecap: round; marker-end: url(#arrowSafety); stroke-linejoin: round; }
+    .safe-bus { stroke: #B0475C; stroke-width: 3.5; fill: none; stroke-dasharray: 3 8; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</defs>
+<rect x="0" y="0" width="3200" height="2230" fill="#ECF1F5"/>
+<text class="title" x="80" y="78">Humanoid Logistics Simulation: system architecture</text>
+<text class="subtitle" x="82" y="118">Six runtime layers and three cross-cutting services. Every locomotion mode takes /cmd_vel, and every joint has exactly one owning controller.</text>
+<rect x="80" y="160" width="2480" height="210" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="176" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="201" text-anchor="middle">L5</text>
+<text class="layer-name" x="166" y="203">Application</text>
+<rect x="80" y="410" width="2480" height="230" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="426" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="451" text-anchor="middle">L4</text>
+<text class="layer-name" x="166" y="453">Task orchestration</text>
+<rect x="80" y="680" width="2480" height="450" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="696" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="721" text-anchor="middle">L3</text>
+<text class="layer-name" x="166" y="723">Robot intelligence</text>
+<rect x="80" y="1170" width="2480" height="330" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="1186" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="1211" text-anchor="middle">L2</text>
+<text class="layer-name" x="166" y="1213">Real-time control</text>
+<rect x="80" y="1540" width="2480" height="240" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="1556" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="1581" text-anchor="middle">L1</text>
+<text class="layer-name" x="166" y="1583">Platform and hardware abstraction</text>
+<rect x="80" y="1820" width="2480" height="240" rx="18" fill="#FFFFFF" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<rect x="98" y="1836" width="54" height="34" rx="8" fill="#293740"/>
+<text class="layer-id" x="125" y="1861" text-anchor="middle">L0</text>
+<text class="layer-name" x="166" y="1863">Simulation: Gazebo Harmonic</text>
+<rect x="2600" y="160" width="540" height="1900" rx="18" fill="#DCE5EC" stroke="#AABBC4" stroke-width="2.5" filter="url(#shadow)"/>
+<text class="layer-name" x="2622" y="203">Cross-cutting</text>
+<path d="M 600 290 H 1950" class="cmd"/>
+<text class="label" x="1270" y="278" text-anchor="middle">start, pause, resume</text>
+<path d="M 2220 340 V 490" class="cmd"/>
+<path d="M 2630 290 H 2490" class="cmd"/>
+<text class="label" x="2560" y="278" text-anchor="middle">trials</text>
+<path d="M 1960 550 H 1650" class="cmd"/>
+<path d="M 1390 600 V 760" class="cmd"/>
+<path d="M 1390 660 H 480 V 760" class="cmd"/>
+<path d="M 850 660 V 760" class="cmd"/>
+<circle cx="1390" cy="660" r="6" fill="#293740"/>
+<circle cx="850" cy="660" r="6" fill="#293740"/>
+<text class="label" x="1110" y="652" text-anchor="middle">skill actions</text>
+<path d="M 1960 825 H 1720 V 1035 H 1960" class="data-bus"/>
+<path d="M 1720 930 H 300 V 890" class="data"/>
+<path d="M 800 930 V 890" class="data"/>
+<path d="M 1580 930 V 890" class="data"/>
+<circle cx="1720" cy="930" r="6" fill="#3D7A8C"/>
+<text class="label-data" x="1110" y="920" text-anchor="middle">/odom · TF · /hl/objects</text>
+<path d="M 1390 880 V 970" class="cmd"/>
+<path d="M 480 880 V 1260" class="cmd"/>
+<path d="M 700 880 V 1150 H 570 V 1260" class="cmd"/>
+<text class="label" x="468" y="1080" text-anchor="end">/cmd_vel_nav</text>
+<text class="label" x="718" y="1080" text-anchor="start">/hl/cmd_vel_skill</text>
+<path d="M 1390 1090 V 1150 H 2220 V 1260" class="cmd"/>
+<text class="label" x="1660" y="1142" text-anchor="middle">arm trajectories</text>
+<path d="M 1640 855 H 1900 V 1910" class="cmd"/>
+<text class="label" x="1780" y="1620" text-anchor="middle">attach / detach</text>
+<path d="M 600 1330 H 670" class="cmd"/>
+<path d="M 1140 1330 H 1210" class="cmd"/>
+<text class="label" x="1178" y="1318" text-anchor="middle">walking</text>
+<path d="M 800 1390 V 1630" class="cmd"/>
+<text class="label" x="815" y="1432" text-anchor="start">pinned, planar</text>
+<path d="M 1440 1390 V 1630" class="cmd"/>
+<path d="M 2100 1390 V 1520 H 1560 V 1630" class="cmd"/>
+<path d="M 2630 1450 H 370 V 1400" class="safe"/>
+<path d="M 1560 1450 V 1400" class="safe"/>
+<circle cx="1560" cy="1450" r="6" fill="#B0475C"/>
+<text class="label-safety" x="2290" y="1478" text-anchor="middle">stop lock · freeze request</text>
+<path d="M 2630 1330 H 2490" class="safe"/>
+<path d="M 2870 1240 V 550 H 2490" class="safe"/>
+<text class="label-safety" x="2600" y="538" text-anchor="middle">safety state</text>
+<path d="M 1100 1750 V 1910" class="cmd"/>
+<text class="label" x="1085" y="1812" text-anchor="end">τ</text>
+<path d="M 1240 1920 V 1760" class="data"/>
+<text class="label-data" x="1258" y="1812" text-anchor="start">q, dq, IMU</text>
+<path d="M 1600 1920 V 1800 H 2220 V 1760" class="data"/>
+<text class="label-data" x="1750" y="1792" text-anchor="middle">sensors</text>
+<path d="M 2480 1695 H 2525 V 825 H 2490" class="data"/>
+<path d="M 2525 1035 H 2490" class="data"/>
+<circle cx="2525" cy="1035" r="6" fill="#3D7A8C"/>
+<rect x="140" y="240" width="460" height="100" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="140" y="240" width="9" height="100" rx="4" fill="#485F66"/>
+<text class="node-title" x="374.0" y="286.0" text-anchor="middle">Operator</text>
+<text class="node-sub" x="374.0" y="316.0" text-anchor="middle">Foxglove panels</text>
+<rect x="1960" y="240" width="520" height="100" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1960" y="240" width="9" height="100" rx="4" fill="#485F66"/>
+<text class="node-title" x="2224.0" y="286.0" text-anchor="middle">Mission API</text>
+<text class="node-sub" x="2224.0" y="316.0" text-anchor="middle">ExecuteMission action</text>
+<rect x="1960" y="500" width="520" height="100" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1960" y="500" width="9" height="100" rx="4" fill="#485F66"/>
+<text class="node-title" x="2224.0" y="546.0" text-anchor="middle">Mission manager</text>
+<text class="node-sub" x="2224.0" y="576.0" text-anchor="middle">state machine · events</text>
+<rect x="1140" y="500" width="500" height="100" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1140" y="500" width="9" height="100" rx="4" fill="#485F66"/>
+<text class="node-title" x="1394.0" y="546.0" text-anchor="middle">BT executor</text>
+<text class="node-sub" x="1394.0" y="576.0" text-anchor="middle">BehaviorTree.CPP v4</text>
+<rect x="140" y="770" width="420" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="140" y="770" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="354.0" y="821.0" text-anchor="middle">Nav2</text>
+<text class="node-sub" x="354.0" y="851.0" text-anchor="middle">NavigateToPose · MPPI</text>
+<rect x="640" y="770" width="420" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="640" y="770" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="854.0" y="821.0" text-anchor="middle">Locomotion skills</text>
+<text class="node-sub" x="854.0" y="851.0" text-anchor="middle">ApproachObject · Retreat</text>
+<rect x="1140" y="770" width="500" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1140" y="770" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="1394.0" y="821.0" text-anchor="middle">Manipulation server</text>
+<text class="node-sub" x="1394.0" y="851.0" text-anchor="middle">Pick · Place · SetPosture</text>
+<rect x="1140" y="980" width="500" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1140" y="980" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="1394.0" y="1031.0" text-anchor="middle">MoveIt 2</text>
+<text class="node-sub" x="1394.0" y="1061.0" text-anchor="middle">move_group · both arms</text>
+<rect x="1960" y="770" width="520" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1960" y="770" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="2224.0" y="821.0" text-anchor="middle">State estimation</text>
+<text class="node-sub" x="2224.0" y="851.0" text-anchor="middle">/odom · TF map → pelvis</text>
+<rect x="1960" y="980" width="520" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1960" y="980" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="2224.0" y="1018.0" text-anchor="middle">Perception</text>
+<text class="node-sub" x="2224.0" y="1048.0" text-anchor="middle">/hl/objects: ground truth,</text>
+<text class="node-sub" x="2224.0" y="1074.0" text-anchor="middle">fiducial or learned</text>
+<rect x="140" y="1270" width="460" height="120" rx="14" fill="#FFFFFF" stroke="#293740" stroke-width="2.5"/>
+<rect x="140" y="1270" width="9" height="120" rx="4" fill="#293740"/>
+<text class="node-title" x="374.0" y="1326.0" text-anchor="middle">cmd_vel gate</text>
+<text class="node-sub" x="374.0" y="1356.0" text-anchor="middle">priority mux · stop lock</text>
+<rect x="680" y="1270" width="460" height="120" rx="14" fill="#FFFFFF" stroke="#293740" stroke-width="2.5"/>
+<rect x="680" y="1270" width="9" height="120" rx="4" fill="#293740"/>
+<text class="node-title" x="914.0" y="1313.0" text-anchor="middle">Leg and base control</text>
+<text class="node-sub" x="914.0" y="1343.0" text-anchor="middle">freeze (pinned) · planar base</text>
+<text class="node-sub" x="914.0" y="1369.0" text-anchor="middle">RL policy (walking)</text>
+<rect x="1220" y="1270" width="440" height="120" rx="14" fill="#FFFFFF" stroke="#293740" stroke-width="2.5"/>
+<rect x="1220" y="1270" width="9" height="120" rx="4" fill="#293740"/>
+<text class="node-title" x="1444.0" y="1313.0" text-anchor="middle">Safety controller</text>
+<text class="node-sub" x="1444.0" y="1343.0" text-anchor="middle">ramp · rate clamp</text>
+<text class="node-sub" x="1444.0" y="1369.0" text-anchor="middle">divergence → freeze</text>
+<rect x="1960" y="1270" width="520" height="120" rx="14" fill="#FFFFFF" stroke="#293740" stroke-width="2.5"/>
+<rect x="1960" y="1270" width="9" height="120" rx="4" fill="#293740"/>
+<text class="node-title" x="2224.0" y="1313.0" text-anchor="middle">Arm controllers</text>
+<text class="node-sub" x="2224.0" y="1343.0" text-anchor="middle">trajectory (JTC) or freeze</text>
+<text class="node-sub" x="2224.0" y="1369.0" text-anchor="middle">swapped in one switch</text>
+<rect x="680" y="1640" width="980" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="680" y="1640" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="1174.0" y="1691.0" text-anchor="middle">hl_gz_lowcmd_system</text>
+<text class="node-sub" x="1174.0" y="1721.0" text-anchor="middle">PD on q, dq, kp, kd, τ at 1 kHz · joint states and IMU</text>
+<rect x="1960" y="1640" width="520" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1960" y="1640" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="2224.0" y="1691.0" text-anchor="middle">ros_gz_bridge</text>
+<text class="node-sub" x="2224.0" y="1721.0" text-anchor="middle">camera · LiDAR · clock · ground truth</text>
+<rect x="140" y="1920" width="460" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="140" y="1920" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="374.0" y="1971.0" text-anchor="middle">World</text>
+<text class="node-sub" x="374.0" y="2001.0" text-anchor="middle">cell (P1) · warehouse and truck (P2)</text>
+<rect x="680" y="1920" width="980" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="680" y="1920" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="1174.0" y="1971.0" text-anchor="middle">G1 29-DoF model</text>
+<text class="node-sub" x="1174.0" y="2001.0" text-anchor="middle">rubber hands · D435i · MID-360 · IMU</text>
+<rect x="1760" y="1920" width="280" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="1760" y="1920" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="1904.0" y="1971.0" text-anchor="middle">Grasp assist</text>
+<text class="node-sub" x="1904.0" y="2001.0" text-anchor="middle">DetachableJoint</text>
+<rect x="2120" y="1920" width="360" height="110" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="2120" y="1920" width="9" height="110" rx="4" fill="#485F66"/>
+<text class="node-title" x="2304.0" y="1971.0" text-anchor="middle">Scenario randomiser</text>
+<text class="node-sub" x="2304.0" y="2001.0" text-anchor="middle">seeded boxes and poses</text>
+<rect x="2630" y="240" width="480" height="100" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="2630" y="240" width="9" height="100" rx="4" fill="#485F66"/>
+<text class="node-title" x="2874.0" y="286.0" text-anchor="middle">Experiment runner</text>
+<text class="node-sub" x="2874.0" y="316.0" text-anchor="middle">seeded trials · headless</text>
+<rect x="2630" y="1240" width="480" height="220" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="2630" y="1240" width="9" height="220" rx="4" fill="#485F66"/>
+<text class="node-title" x="2874.0" y="1320.0" text-anchor="middle">Safety supervisor</text>
+<text class="node-sub" x="2874.0" y="1350.0" text-anchor="middle">own process · E-stop</text>
+<text class="node-sub" x="2874.0" y="1376.0" text-anchor="middle">watchdogs · speed limits</text>
+<text class="node-sub" x="2874.0" y="1402.0" text-anchor="middle">stop lock · freeze request</text>
+<rect x="2630" y="1630" width="480" height="250" rx="14" fill="#FFFFFF" stroke="#485F66" stroke-width="2.5"/>
+<rect x="2630" y="1630" width="9" height="250" rx="4" fill="#485F66"/>
+<text class="node-title" x="2874.0" y="1725.0" text-anchor="middle">Observability</text>
+<text class="node-sub" x="2874.0" y="1755.0" text-anchor="middle">Foxglove · diagnostics</text>
+<text class="node-sub" x="2874.0" y="1781.0" text-anchor="middle">one MCAP file per trial</text>
+<text class="node-sub" x="2874.0" y="1807.0" text-anchor="middle">KPI logger on /hl/events</text>
+<text class="legend" x="80" y="2142" font-weight="700">Legend</text>
+<path d="M 200 2135 H 300" class="cmd"/>
+<text class="legend" x="320" y="2142">command or action</text>
+<path d="M 560 2135 H 660" class="data"/>
+<text class="legend" x="680" y="2142">sensor and state feedback</text>
+<path d="M 990 2135 H 1090" class="safe"/>
+<text class="legend" x="1110" y="2142">safety: stop lock, freeze request, safety state</text>
+<text class="legend" x="1720" y="2142">pinned, planar, walking: the locomotion modes that use an edge</text>
+<text class="legend" x="80" y="2190" fill="#485F66">Architecture §4. The stack is the same in every phase; a phase adds components, not layers.</text>
+</svg>

@@ -1,0 +1,4266 @@
+{
+  "schema_version": 1,
+  "case_type": "moveit",
+  "recorded_utc": "2026-12-12T14:05:24.999762+00:00",
+  "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+  "outcome": "failure",
+  "result_code": -6,
+  "result_message": "",
+  "request": {
+    "workspace_parameters": {
+      "header": {
+        "stamp": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "frame_id": ""
+      },
+      "min_corner": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "max_corner": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    "start_state": {
+      "joint_state": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "name": [],
+        "position": [],
+        "velocity": [],
+        "effort": []
+      },
+      "multi_dof_joint_state": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "joint_names": [],
+        "transforms": [],
+        "twist": [],
+        "wrench": []
+      },
+      "attached_collision_objects": [],
+      "is_diff": false
+    },
+    "goal_constraints": [
+      {
+        "name": "",
+        "joint_constraints": [
+          {
+            "joint_name": "waist_yaw_joint",
+            "position": -0.1813650367101628,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_shoulder_pitch_joint",
+            "position": -0.603144778158111,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_shoulder_roll_joint",
+            "position": 0.7747456652704281,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_shoulder_yaw_joint",
+            "position": -0.3614198671707589,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_elbow_joint",
+            "position": 0.5444657260091507,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_wrist_roll_joint",
+            "position": -0.8453879800183993,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_wrist_pitch_joint",
+            "position": 0.1635623022526388,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "left_wrist_yaw_joint",
+            "position": 0.05509159316004454,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_shoulder_pitch_joint",
+            "position": -0.6462058229577018,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_shoulder_roll_joint",
+            "position": -0.468039814480703,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_shoulder_yaw_joint",
+            "position": 0.49162223410361977,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_elbow_joint",
+            "position": 0.2124134561063622,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_wrist_roll_joint",
+            "position": 0.8056982692588139,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_wrist_pitch_joint",
+            "position": 0.25989552685436207,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          },
+          {
+            "joint_name": "right_wrist_yaw_joint",
+            "position": -0.5938227372460756,
+            "tolerance_above": 0.005,
+            "tolerance_below": 0.005,
+            "weight": 1.0
+          }
+        ],
+        "position_constraints": [],
+        "orientation_constraints": [],
+        "visibility_constraints": []
+      }
+    ],
+    "path_constraints": {
+      "name": "",
+      "joint_constraints": [],
+      "position_constraints": [],
+      "orientation_constraints": [],
+      "visibility_constraints": []
+    },
+    "trajectory_constraints": {
+      "constraints": []
+    },
+    "reference_trajectories": [],
+    "pipeline_id": "ompl",
+    "planner_id": "RRTConnectkConfigDefault",
+    "group_name": "both_arms",
+    "num_planning_attempts": 3,
+    "allowed_planning_time": 5.0,
+    "max_velocity_scaling_factor": 0.55,
+    "max_acceleration_scaling_factor": 0.55,
+    "cartesian_speed_limited_link": "",
+    "max_cartesian_speed": 0.0
+  },
+  "planning_options": {
+    "planning_scene_diff": {
+      "name": "",
+      "robot_state": {
+        "joint_state": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "name": [],
+          "position": [],
+          "velocity": [],
+          "effort": []
+        },
+        "multi_dof_joint_state": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "joint_names": [],
+          "transforms": [],
+          "twist": [],
+          "wrench": []
+        },
+        "attached_collision_objects": [],
+        "is_diff": false
+      },
+      "robot_model_name": "",
+      "fixed_frame_transforms": [],
+      "allowed_collision_matrix": {
+        "entry_names": [],
+        "entry_values": [],
+        "default_entry_names": [],
+        "default_entry_values": []
+      },
+      "link_padding": [],
+      "link_scale": [],
+      "object_colors": [],
+      "world": {
+        "collision_objects": [],
+        "octomap": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "origin": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "octomap": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "binary": false,
+            "id": "",
+            "resolution": 0.0,
+            "data": []
+          }
+        }
+      },
+      "is_diff": false
+    },
+    "plan_only": false,
+    "look_around": false,
+    "look_around_attempts": 0,
+    "max_safe_execution_cost": 0.0,
+    "replan": false,
+    "replan_attempts": 0,
+    "replan_delay": 0.0
+  },
+  "planning_scene": {
+    "name": "",
+    "robot_state": {
+      "joint_state": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "pelvis"
+        },
+        "name": [
+          "left_hip_pitch_joint",
+          "left_hip_roll_joint",
+          "left_hip_yaw_joint",
+          "left_knee_joint",
+          "left_ankle_pitch_joint",
+          "left_ankle_roll_joint",
+          "right_hip_pitch_joint",
+          "right_hip_roll_joint",
+          "right_hip_yaw_joint",
+          "right_knee_joint",
+          "right_ankle_pitch_joint",
+          "right_ankle_roll_joint",
+          "waist_yaw_joint",
+          "waist_roll_joint",
+          "waist_pitch_joint",
+          "left_shoulder_pitch_joint",
+          "left_shoulder_roll_joint",
+          "left_shoulder_yaw_joint",
+          "left_elbow_joint",
+          "left_wrist_roll_joint",
+          "left_wrist_pitch_joint",
+          "left_wrist_yaw_joint",
+          "right_shoulder_pitch_joint",
+          "right_shoulder_roll_joint",
+          "right_shoulder_yaw_joint",
+          "right_elbow_joint",
+          "right_wrist_roll_joint",
+          "right_wrist_pitch_joint",
+          "right_wrist_yaw_joint"
+        ],
+        "position": [
+          -0.08378544207088102,
+          0.0005678000967719086,
+          -0.00011014522286769408,
+          0.29671083606418086,
+          -0.19255915777162644,
+          -2.8129711496120193e-06,
+          -0.08378544207088104,
+          -0.0005678000967719083,
+          0.00011014522286769402,
+          0.2967108360641808,
+          -0.19255915777162647,
+          2.812971149612052e-06,
+          -0.1844688512383511,
+          -0.0015375372301380638,
+          0.00836265371523523,
+          -0.5962316548109498,
+          0.7702045731142132,
+          -0.37078181215748574,
+          0.5534733183502573,
+          -0.8494247434853242,
+          0.16351367300173478,
+          0.05673679936363622,
+          -0.6159831542282201,
+          -0.4711569894465343,
+          0.5150057711037118,
+          0.23712611747865606,
+          0.7739224660863048,
+          0.3082717821259034,
+          -0.6055863839053107
+        ],
+        "velocity": [],
+        "effort": []
+      },
+      "multi_dof_joint_state": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "pelvis"
+        },
+        "joint_names": [],
+        "transforms": [],
+        "twist": [],
+        "wrench": []
+      },
+      "attached_collision_objects": [
+        {
+          "link_name": "right_wrist_yaw_link",
+          "object": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "right_wrist_yaw_link"
+            },
+            "pose": {
+              "position": {
+                "x": 0.07474592774016896,
+                "y": 0.20405293170444738,
+                "z": -0.02346555845024605
+              },
+              "orientation": {
+                "x": 0.014544790249675978,
+                "y": -0.10486171007205634,
+                "z": 0.037225062410157675,
+                "w": 0.993683433275365
+              }
+            },
+            "id": "box",
+            "type": {
+              "key": "",
+              "db": ""
+            },
+            "primitives": [
+              {
+                "type": 1,
+                "dimensions": [
+                  0.2,
+                  0.3,
+                  0.2
+                ],
+                "polygon": {
+                  "points": []
+                }
+              }
+            ],
+            "primitive_poses": [
+              {
+                "position": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "orientation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                }
+              }
+            ],
+            "meshes": [],
+            "mesh_poses": [],
+            "planes": [],
+            "plane_poses": [],
+            "subframe_names": [],
+            "subframe_poses": [],
+            "operation": "\u0000"
+          },
+          "touch_links": [
+            "left_rubber_hand",
+            "left_wrist_pitch_link",
+            "left_wrist_roll_link",
+            "left_wrist_yaw_link",
+            "right_rubber_hand",
+            "right_wrist_pitch_link",
+            "right_wrist_roll_link",
+            "right_wrist_yaw_link"
+          ],
+          "detach_posture": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "joint_names": [],
+            "points": []
+          },
+          "weight": 0.0
+        }
+      ],
+      "is_diff": false
+    },
+    "robot_model_name": "",
+    "fixed_frame_transforms": [
+      {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "base_footprint"
+        },
+        "child_frame_id": "pelvis",
+        "transform": {
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.7892
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      },
+      {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "map"
+        },
+        "child_frame_id": "pelvis",
+        "transform": {
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.7892
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      },
+      {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "odom"
+        },
+        "child_frame_id": "pelvis",
+        "transform": {
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.7892
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      },
+      {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "pelvis"
+        },
+        "child_frame_id": "pelvis",
+        "transform": {
+          "translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    ],
+    "allowed_collision_matrix": {
+      "entry_names": [
+        "box",
+        "cell_0_table_top_collision",
+        "cell_5_truck_shelf_deck_collision",
+        "head_link",
+        "left_ankle_pitch_link",
+        "left_elbow_link",
+        "left_hip_pitch_link",
+        "left_hip_roll_link",
+        "left_hip_yaw_link",
+        "left_knee_link",
+        "left_rubber_hand",
+        "left_shoulder_pitch_link",
+        "left_shoulder_roll_link",
+        "left_shoulder_yaw_link",
+        "left_wrist_pitch_link",
+        "left_wrist_roll_link",
+        "left_wrist_yaw_link",
+        "pelvis",
+        "pelvis_contour_link",
+        "right_ankle_pitch_link",
+        "right_elbow_link",
+        "right_hip_pitch_link",
+        "right_hip_roll_link",
+        "right_hip_yaw_link",
+        "right_knee_link",
+        "right_rubber_hand",
+        "right_shoulder_pitch_link",
+        "right_shoulder_roll_link",
+        "right_shoulder_yaw_link",
+        "right_wrist_pitch_link",
+        "right_wrist_roll_link",
+        "right_wrist_yaw_link",
+        "torso_link",
+        "waist_yaw_link"
+      ],
+      "entry_values": [
+        {
+          "enabled": [
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "enabled": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        }
+      ],
+      "default_entry_names": [],
+      "default_entry_values": []
+    },
+    "link_padding": [
+      {
+        "link_name": "head_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_ankle_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_ankle_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_elbow_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_hip_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_hip_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_hip_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_knee_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_rubber_hand",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_shoulder_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_shoulder_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_shoulder_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_wrist_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_wrist_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "left_wrist_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "pelvis_contour_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_ankle_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_ankle_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_elbow_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_hip_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_hip_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_hip_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_knee_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_rubber_hand",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_shoulder_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_shoulder_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_shoulder_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_wrist_pitch_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_wrist_roll_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "right_wrist_yaw_link",
+        "padding": 0.0
+      },
+      {
+        "link_name": "torso_link",
+        "padding": 0.0
+      }
+    ],
+    "link_scale": [
+      {
+        "link_name": "head_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_ankle_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_ankle_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_elbow_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_hip_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_hip_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_hip_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_knee_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_rubber_hand",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_shoulder_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_shoulder_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_shoulder_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_wrist_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_wrist_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "left_wrist_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "pelvis_contour_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_ankle_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_ankle_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_elbow_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_hip_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_hip_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_hip_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_knee_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_rubber_hand",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_shoulder_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_shoulder_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_shoulder_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_wrist_pitch_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_wrist_roll_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "right_wrist_yaw_link",
+        "scale": 1.0
+      },
+      {
+        "link_name": "torso_link",
+        "scale": 1.0
+      }
+    ],
+    "object_colors": [],
+    "world": {
+      "collision_objects": [
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.245,
+              "y": 0.0,
+              "z": -0.054200000000000026
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_0_table_top_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.19,
+                0.46,
+                0.03
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.27,
+              "y": -0.11,
+              "z": -0.4292
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_1_table_leg0_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.04,
+                0.04,
+                0.72
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.27,
+              "y": 0.11,
+              "z": -0.4292
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_2_table_leg1_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.04,
+                0.04,
+                0.72
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.22,
+              "y": -0.11,
+              "z": -0.4292
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_3_table_leg2_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.04,
+                0.04,
+                0.72
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.22,
+              "y": 0.11,
+              "z": -0.4292
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_4_table_leg3_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.04,
+                0.04,
+                0.72
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.645,
+              "y": -0.175,
+              "z": -0.05169999999999997
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_5_truck_shelf_deck_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.61,
+                0.75,
+                0.025
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.645,
+              "y": -0.22499999999999998,
+              "z": -0.4267
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_6_truck_shelf_base_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.61,
+                0.65,
+                0.725
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.645,
+              "y": -0.54,
+              "z": 0.2108
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_7_truck_shelf_back_wall_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.61,
+                0.02,
+                0.5
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        },
+        {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "pelvis"
+          },
+          "pose": {
+            "position": {
+              "x": 0.94,
+              "y": -0.175,
+              "z": 0.2108
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "id": "cell_8_truck_shelf_wall_far_x_collision",
+          "type": {
+            "key": "",
+            "db": ""
+          },
+          "primitives": [
+            {
+              "type": 1,
+              "dimensions": [
+                0.02,
+                0.75,
+                0.5
+              ],
+              "polygon": {
+                "points": []
+              }
+            }
+          ],
+          "primitive_poses": [
+            {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          ],
+          "meshes": [],
+          "mesh_poses": [],
+          "planes": [],
+          "plane_poses": [],
+          "subframe_names": [],
+          "subframe_poses": [],
+          "operation": "\u0000"
+        }
+      ],
+      "octomap": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "origin": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        },
+        "octomap": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "binary": false,
+          "id": "",
+          "resolution": 0.0,
+          "data": []
+        }
+      }
+    },
+    "is_diff": false
+  },
+  "start_joint_state": {
+    "name": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint",
+      "waist_yaw_joint",
+      "waist_roll_joint",
+      "waist_pitch_joint",
+      "left_shoulder_pitch_joint",
+      "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint",
+      "left_elbow_joint",
+      "left_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint",
+      "right_shoulder_yaw_joint",
+      "right_elbow_joint",
+      "right_wrist_roll_joint",
+      "right_wrist_pitch_joint",
+      "right_wrist_yaw_joint"
+    ],
+    "position": [
+      -0.08378544207029735,
+      0.0005678000967737162,
+      -0.00011014522286838813,
+      0.296710836064279,
+      -0.1925591577715347,
+      -2.812971149465632e-06,
+      -0.08378544207029733,
+      -0.0005678000967737164,
+      0.00011014522286838807,
+      0.296710836064279,
+      -0.19255915777153473,
+      2.812971149465599e-06,
+      -0.17343739408827247,
+      -0.0015677404408893118,
+      0.008526790864424887,
+      -0.6133627259386434,
+      0.8133128251416397,
+      -0.35738376706589947,
+      0.45991698366445793,
+      -0.8811759716381661,
+      0.2590319239889903,
+      0.08988371437383533,
+      -0.6483253781046137,
+      -0.5106694431597943,
+      0.48465379630062505,
+      0.13827291579156664,
+      0.8357266786741739,
+      0.4041648774614309,
+      -0.6448838504339554
+    ],
+    "velocity": [
+      -4.410587526793578e-12,
+      -1.0228884614665598e-14,
+      5.098478823527616e-15,
+      -7.278481766142849e-13,
+      -8.67983279604959e-13,
+      -1.156755386002324e-15,
+      -4.410591248719945e-12,
+      1.0222274064111058e-14,
+      -5.0736597641843436e-15,
+      -7.278564716364523e-13,
+      -8.687548960512436e-13,
+      1.154593929958825e-15,
+      0.0053871462764193325,
+      -0.0003098639181235695,
+      -0.0018056916624394144,
+      0.00037413903774129447,
+      0.0005971453469810663,
+      0.0004339359748822449,
+      0.0003200401617449242,
+      0.00011012215512103645,
+      -2.4534618524657096e-05,
+      0.0002821507323646794,
+      -0.007466421287337402,
+      0.00751289347897516,
+      -0.0006265784329543213,
+      -0.01217608126537176,
+      0.018344118261944858,
+      -0.0164747245354559,
+      0.02054145117018324
+    ]
+  },
+  "attached_box": [
+    {
+      "link_name": "right_wrist_yaw_link",
+      "object": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "right_wrist_yaw_link"
+        },
+        "pose": {
+          "position": {
+            "x": 0.07474592774016896,
+            "y": 0.20405293170444738,
+            "z": -0.02346555845024605
+          },
+          "orientation": {
+            "x": 0.014544790249675978,
+            "y": -0.10486171007205634,
+            "z": 0.037225062410157675,
+            "w": 0.993683433275365
+          }
+        },
+        "id": "box",
+        "type": {
+          "key": "",
+          "db": ""
+        },
+        "primitives": [
+          {
+            "type": 1,
+            "dimensions": [
+              0.2,
+              0.3,
+              0.2
+            ],
+            "polygon": {
+              "points": []
+            }
+          }
+        ],
+        "primitive_poses": [
+          {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        ],
+        "meshes": [],
+        "mesh_poses": [],
+        "planes": [],
+        "plane_poses": [],
+        "subframe_names": [],
+        "subframe_poses": [],
+        "operation": "\u0000"
+      },
+      "touch_links": [
+        "left_rubber_hand",
+        "left_wrist_pitch_link",
+        "left_wrist_roll_link",
+        "left_wrist_yaw_link",
+        "right_rubber_hand",
+        "right_wrist_pitch_link",
+        "right_wrist_roll_link",
+        "right_wrist_yaw_link"
+      ],
+      "detach_posture": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "joint_names": [],
+        "points": []
+      },
+      "weight": 0.0
+    }
+  ],
+  "allowed_collision_matrix": {
+    "entry_names": [
+      "box",
+      "cell_0_table_top_collision",
+      "cell_5_truck_shelf_deck_collision",
+      "head_link",
+      "left_ankle_pitch_link",
+      "left_elbow_link",
+      "left_hip_pitch_link",
+      "left_hip_roll_link",
+      "left_hip_yaw_link",
+      "left_knee_link",
+      "left_rubber_hand",
+      "left_shoulder_pitch_link",
+      "left_shoulder_roll_link",
+      "left_shoulder_yaw_link",
+      "left_wrist_pitch_link",
+      "left_wrist_roll_link",
+      "left_wrist_yaw_link",
+      "pelvis",
+      "pelvis_contour_link",
+      "right_ankle_pitch_link",
+      "right_elbow_link",
+      "right_hip_pitch_link",
+      "right_hip_roll_link",
+      "right_hip_yaw_link",
+      "right_knee_link",
+      "right_rubber_hand",
+      "right_shoulder_pitch_link",
+      "right_shoulder_roll_link",
+      "right_shoulder_yaw_link",
+      "right_wrist_pitch_link",
+      "right_wrist_roll_link",
+      "right_wrist_yaw_link",
+      "torso_link",
+      "waist_yaw_link"
+    ],
+    "entry_values": [
+      {
+        "enabled": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      }
+    ],
+    "default_entry_names": [],
+    "default_entry_values": []
+  }
+}

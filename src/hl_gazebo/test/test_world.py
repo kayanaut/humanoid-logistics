@@ -32,6 +32,7 @@ TYPE_PAIRS = {
     'sensor_msgs/msg/Image': 'gz.msgs.Image',
     'sensor_msgs/msg/CameraInfo': 'gz.msgs.CameraInfo',
     'sensor_msgs/msg/PointCloud2': 'gz.msgs.PointCloudPacked',
+    'tf2_msgs/msg/TFMessage': 'gz.msgs.Pose_V',
 }
 
 
@@ -65,4 +66,5 @@ def test_bridge_configuration():
         assert entry['direction'] == 'GZ_TO_ROS', entry
         assert TYPE_PAIRS[entry['ros_type_name']] == entry['gz_type_name'], entry
     assert {'/clock', '/head_camera/color/image_raw', '/head_camera/depth/image_raw',
-            '/head_camera/color/camera_info', '/lidar/points'} <= set(ros_topics)
+            '/head_camera/color/camera_info', '/lidar/points',
+            '/hl/sim/ground_truth/poses'} <= set(ros_topics)

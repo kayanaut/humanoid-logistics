@@ -1,8 +1,8 @@
 # hl_bringup
 
-`launch/sim.launch.py` is the single entry point of the simulation. It starts Gazebo, spawns the G1, starts its controllers, and connects the bridge, TF, Foxglove and the recorder. The package also holds the simulator tests that produce the G0 evidence.
+`launch/sim.launch.py` starts the seeded Gazebo cell, G1, controllers, bridge and optional Foxglove/recording. `launch/p1.launch.py` adds MoveIt, perception, manipulation, safety, mission orchestration and KPI logging for a complete P1 mission.
 
-**Status:** P0, implemented for the `pinned` mode (L0). **Later:** P1–P2: the mission stack, the `grasp_mode` and `object_source` arguments, the `planar` mode.
+**Status:** P0 and P1 pinned bring-up implemented. The `planar` mode remains planned for P2.
 
 ## One launch file starts the whole simulation
 
@@ -28,6 +28,8 @@ The launch starts `gz sim` directly, not through `ros_gz_sim`'s shell wrapper. T
 | `cm_rate` | 500 Hz | `controller_manager` update rate |
 | `foxglove` | `true` | start `foxglove_bridge` (`hl_monitoring`) |
 | `record`, `record_label` | `false`, `sim` | record an MCAP trial with `hl_monitoring/scripts/record_trial.py` |
+
+The P1 entry point accepts `seed`, `grasp_mode` (`assisted` or `physics`), `object_source` (`sim_ground_truth` or `fiducial`), `record_profile` and `kpi_output`. See `launch/p1.launch.py` and `scripts/run_p1_campaign.py` for repeatable missions.
 
 ## Three simulator tests produce the G0 evidence
 

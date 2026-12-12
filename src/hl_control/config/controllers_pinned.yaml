@@ -22,7 +22,7 @@ controller_manager:
       type: hl_control/FreezeController
     arms_freeze_controller:
       type: hl_control/FreezeController
-    arms_trajectory_controller:
+    upper_body_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
 joint_state_broadcaster:
@@ -114,10 +114,13 @@ arms_freeze_controller:
       - right_wrist_pitch_joint
       - right_wrist_yaw_joint
 
-arms_trajectory_controller:
+upper_body_trajectory_controller:
   ros__parameters:
-    # Same joints as arms_freeze_controller (no YAML anchors: rcl's parameter parser rejects them).
+    # Waist yaw plus the joints of arms_freeze_controller (no YAML anchors: rcl's parameter parser
+    # rejects them). It replaces arms_freeze_controller and waist_yaw_freeze_controller in one
+    # STRICT switch while a manipulation skill holds the upper body (P1: MoveIt executes here).
     joints:
+      - waist_yaw_joint
       - left_shoulder_pitch_joint
       - left_shoulder_roll_joint
       - left_shoulder_yaw_joint
@@ -135,7 +138,9 @@ arms_trajectory_controller:
     # Position + velocity references: the HAL closes the PD loop with the joint's kp/kd.
     command_interfaces: [position, velocity]
     state_interfaces: [position, velocity]
-    allow_partial_joints_goal: false
+    # MoveIt sends goals of one group (for example both arms without the waist); the joints a
+    # goal leaves out hold their last reference.
+    allow_partial_joints_goal: true
     interpolation_method: splines
     action_monitor_rate: 20.0
     constraints:

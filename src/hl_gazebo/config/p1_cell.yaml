@@ -1,0 +1,63 @@
+# The P1 cell (WP1.1): the pinned G1 stands at the world origin facing +x; a pick table lies in
+# front of it, a truck-shelf mock-up to its right. The robot turns its waist to carry a box from
+# the table to a shelf slot. All lengths in m, angles in degrees, masses in kg.
+#
+# Reachability checks cover the table and box ranges in
+# src/hl_manipulation/test/test_kinematics.py. Both support surfaces are level at 0.75 m, within
+# the P1 interface range (0.75-0.85 m). The shelf starts at the table edge and stays open there.
+
+world_name: cell
+seed_default: 0
+# Spawn posture (hl_description config/postures.yaml): in 'stand' the hands would sit under the
+# table top, so the robot starts with its hands raised beside the table.
+robot_posture: home
+
+table:
+  front_x: 0.15          # clear of the hips (x <= 0.14 m below 0.73 m)
+  depth: 0.19            # compact pick area; the adjacent shelf begins at x = 0.34 m
+  y_min: -0.23
+  y_max: 0.23
+  top_height: [0.75, 0.75]
+  thickness: 0.03
+  leg_inset: 0.10        # legs set in from the edges: the left hand passes the front-right
+                         # corner while the box is set down on the shelf
+  colour: [0.65, 0.48, 0.30]
+
+shelf:
+  # Truck-shelf mock-up adjacent to the pick table. Its deck is flush with the table so the G1
+  # can carry the box forward while preserving coordinated two-hand targets.
+  x_min: 0.34
+  x_max: 0.95
+  near_y: 0.20
+  depth: 0.75           # clear the right wrist while it approaches the table/shelf seam
+  top_height: [0.75, 0.75]
+  thickness: 0.025
+  wall_height: 0.50
+  colour: [0.35, 0.38, 0.42]
+  # Slots are just beyond the table edge. Keep the box orientation selected at pickup so both
+  # wrists can retain the rigid grasp while carrying it onto the shelf.
+  slot_yaw: 0.0
+  preserve_box_yaw: true
+  slots:
+    - {x: 0.38, y: 0.00}
+
+# Third-person camera for release GIFs and videos (sim.launch.py media_camera:=true), in front
+# of the robot, looking at the hands between table and shelf. Pose: x y z [m],
+# roll pitch yaw [rad].
+media_camera:
+  pose: [1.30, -1.00, 1.50, 0.0, 0.39, 2.53]
+  hfov: 1.0
+  width: 640
+  height: 480
+  rate: 10.0
+  topic: /media_camera/image
+
+box:
+  name: box
+  types: [tote_300, tote_260, flat_300]
+  # Keep the box inside the checked reach envelope while it spans the support seam.
+  x: [0.30, 0.325]
+  y: [-0.05, 0.05]
+  yaw: [-12.0, 12.0]
+  mass: [0.5, 2.0]
+  mu: [0.4, 0.6]

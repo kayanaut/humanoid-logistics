@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<root BTCPP_format="4" main_tree_to_execute="StationaryMission">
+  <BehaviorTree ID="StationaryMission">
+    <Sequence name="DetectPickPlace">
+      <RetryUntilSuccessful num_attempts="3">
+        <DetectObject pose="{object_pose}" size="{object_size}" source="{object_source}"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="2">
+        <Pick pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
+      </RetryUntilSuccessful>
+      <RetryUntilSuccessful num_attempts="2">
+        <Place pose="{target_pose}" size="{object_size}" mode="{grasp_mode}"/>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+</root>

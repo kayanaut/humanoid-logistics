@@ -14,14 +14,15 @@
 """
 Joint ownership at run time (gate G0, architecture §6.3).
 
-* After bring-up the initial activation set and the broadcasters are active, the arm trajectory
-  controller is inactive, and the command interfaces of each of the 29 joints are claimed by
-  exactly one controller.
-* Activating the arm trajectory controller without releasing the arm freeze controller is
-  refused by a STRICT switch, and nothing changes.
-* The arm freeze and arm trajectory controllers swap in one STRICT switch, the trajectory
-  controller executes a short arm motion, and the arms swap back. No arm joint jumps at either
-  swap (bumpless transfer) and ownership stays complete throughout.
+* After bring-up the initial activation set and the broadcasters are active, the upper-body
+  trajectory controller is inactive, and the command interfaces of each of the 29 joints are
+  claimed by exactly one controller.
+* Activating the upper-body trajectory controller without releasing the arm and waist-yaw freeze
+  controllers is refused by a STRICT switch, and nothing changes.
+* The freeze controllers and the trajectory controller swap in one STRICT switch, the trajectory
+  controller executes a short arm motion (a partial goal: arms only), and the upper body swaps
+  back. No joint jumps at either swap (bumpless transfer) and ownership stays complete
+  throughout.
 Evidence: $HL_EVIDENCE_DIR/ownership/report.json.
 """
 
@@ -41,7 +42,7 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sim_test_utils import (  # noqa: E402, I100
-    activation_sets, actuators, evidence_dir, include_sim, SimClient, stand_posture)
+    activation_sets, actuators, evidence_dir, include_sim, share, SimClient, stand_posture)
 
 ARM_MOTION = {'left_elbow_joint': 0.3, 'right_elbow_joint': 0.3,
               'left_shoulder_pitch_joint': -0.2, 'right_shoulder_pitch_joint': -0.2}
@@ -51,7 +52,9 @@ JUMP_TOLERANCE = 0.01  # rad
 @pytest.mark.launch_test
 def generate_test_description():
     return LaunchDescription([
-        include_sim(camera=False, lidar=False),
+        # The P0 cell: the arm motion starts from 'stand', whose hands would sit under the P1
+        # table top.
+        include_sim(camera=False, lidar=False, world=share('hl_gazebo') / 'worlds' / 'cell.sdf'),
         launch_testing.actions.ReadyToTest(),
     ])
 
@@ -99,26 +102,30 @@ class TestOwnership(unittest.TestCase):
         client = self.client
         sets = activation_sets()
         initial = sets['sets'][sets['initial']]
-        acquired = sets['sets']['arms_acquired']
-        freeze, trajectory = sets['swaps'][0]
+        acquired = sets['sets']['upper_body_acquired']
+        freeze, enter = sets['swaps'][0]
+        (trajectory,) = enter
         states = client.wait_for_states(
             {**{n: 'active' for n in initial + sets['broadcasters']},
              **{n: 'inactive' for n in sets['inactive']}})
         self.assertTrue(client.spin_until(lambda: client.latest is not None, 60))
         report = {'states_after_bringup': states}
         report['owners_after_bringup'] = self.assert_single_owner('after bring-up')
-        arm_joints = [j for j, c in report['owners_after_bringup'].items() if c == [freeze]]
-        self.assertEqual(len(arm_joints), 14)
+        upper_joints = [j for j, c in report['owners_after_bringup'].items()
+                        if c[0] in freeze]
+        self.assertEqual(len(upper_joints), 15)
+        arm_joints = [j for j in upper_joints if j != 'waist_yaw_joint']
 
         # Double ownership is refused and changes nothing.
         self.assertFalse(client.switch(activate=[trajectory]))
         self.assertEqual(client.controllers()[trajectory].state, 'inactive')
-        self.assertEqual(client.controllers()[freeze].state, 'active')
+        for name in freeze:
+            self.assertEqual(client.controllers()[name].state, 'active')
         self.assert_single_owner('after the refused switch')
 
         # Swap to the trajectory controller in one STRICT switch.
-        self.assertTrue(client.switch(activate=[trajectory], deactivate=[freeze]))
-        report['jump_to_trajectory'] = self.max_jump(arm_joints)
+        self.assertTrue(client.switch(activate=[trajectory], deactivate=freeze))
+        report['jump_to_trajectory'] = self.max_jump(upper_joints)
         report['owners_arms_acquired'] = self.assert_single_owner('arms acquired')
         self.assertEqual(sorted(n for n, c in client.controllers().items()
                                 if c.state == 'active' and n not in sets['broadcasters']),
@@ -129,8 +136,8 @@ class TestOwnership(unittest.TestCase):
 
         # And back to the freeze controller, once the arms have settled at the final point.
         client.spin_for(1.5)
-        self.assertTrue(client.switch(activate=[freeze], deactivate=[trajectory]))
-        report['jump_to_freeze'] = self.max_jump(arm_joints)
+        self.assertTrue(client.switch(activate=freeze, deactivate=[trajectory]))
+        report['jump_to_freeze'] = self.max_jump(upper_joints)
         report['owners_after_swap_back'] = self.assert_single_owner('after the swap back')
 
         out = evidence_dir('ownership')

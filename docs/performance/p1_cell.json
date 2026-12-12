@@ -1,0 +1,76 @@
+{
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "cores": 20,
+  "ram_gb": 15.3,
+  "kernel": "7.0.0-44-generic",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU, 580.178.04, 6141"
+ },
+ "results": [
+  {
+   "name": "p1_camera_lidar_500",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": true,
+    "scenario": "p1_cell",
+    "seed": 7
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 61.51147070199977,
+   "rtf": 0.9916849541042896,
+   "rtf_min_1s": 0.970588,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.000000000000002,
+    "/head_camera/depth/image_raw": 15.000000000000002,
+    "/lidar/points": 10.000000000000002,
+    "/joint_states": 244.68852459016395,
+    "/imu/data": 245.8688524590164
+   },
+   "cpu_percent": 290.48852459016393,
+   "gz_cpu_percent": 189.4655737704918,
+   "rss_gb": 1.2323989868164062,
+   "gz_rss_gb": 0.9354896545410156,
+   "gpu_util_percent": 32.91803278688525,
+   "gpu_mem_mb": 375.0
+  },
+  {
+   "name": "p1_camera_lidar_500_observed",
+   "config": {
+    "camera": true,
+    "lidar": true,
+    "cm_rate": 500,
+    "headless": true,
+    "foxglove": true,
+    "record": true,
+    "scenario": "p1_cell",
+    "seed": 7
+   },
+   "sim_s": 60.99999999999999,
+   "wall_s": 64.9108304309998,
+   "rtf": 0.9397507256488266,
+   "rtf_min_1s": 0.829428,
+   "hal_write_hz": 1000.0,
+   "hal_read_hz": 500.0,
+   "saturated_steps": 0,
+   "topic_hz": {
+    "/head_camera/color/image_raw": 15.000000000000002,
+    "/head_camera/depth/image_raw": 15.000000000000002,
+    "/lidar/points": 10.000000000000002,
+    "/joint_states": 252.8688524590164,
+    "/imu/data": 254.0491803278689
+   },
+   "cpu_percent": 474.5265625,
+   "gz_cpu_percent": 238.93125,
+   "rss_gb": 1.4774246215820312,
+   "gz_rss_gb": 0.9377861022949219,
+   "gpu_util_percent": 34.0,
+   "gpu_mem_mb": 375.0,
+   "bag_mb_per_sim_s": 22.036721495331314
+  }
+ ]
+}

@@ -77,7 +77,7 @@ flowchart LR
 
 ### P0: Foundations and compatibility spike (M, 5–8 pw)
 
-**Goal:** prove that the G1 runs in Gazebo Harmonic at a usable rate with motor-like PD control, sensors and observability. This retires the integration risk A1 from [architecture.md §2.2](architecture.md#22-gaps-and-required-changes).
+**Goal:** prove that the G1 runs in Gazebo Harmonic at a usable rate with motor-like PD control, sensors and observability. This retires the largest integration risk: no G1 package existed for ROS 2 Jazzy with Gazebo Harmonic ([literature review §8](literature_review.md#8-reference-repositories-checked-2026-12-07)).
 
 | WP | Work package | Output |
 |---|---|---|
@@ -111,12 +111,13 @@ flowchart LR
 | WP1.7 | Observability: `/hl/events`, `hl_kpi_logger`, Mission layout; experiment runner v1 (headless, N seeds) | Automatic KPI report |
 | WP1.8 | Contact tuning: palm and box friction, soft-contact parameters; measure the physics-only grasp rate | Tuning note |
 
-**Gate G1**
-- [ ] ≥ 90% stationary pick-and-place success over 50 randomised trials (assisted grasp, fiducial perception).
-- [ ] The physics-only grasp success rate is reported. The target is ≥ 70%, but this does not block the gate.
-- [ ] Fiducial pose error is ≤ 2 cm and ≤ 5° (median), measured against ground truth.
-- [ ] Every failure ends in a defined mission state. There are zero unhandled exceptions.
-- [ ] The KPI report is generated automatically from the run.
+**G1 passed on 2026-12-12.** The [gate report](gates/G1_report.md) records 48 successes in 50 seeds and the [comparison](performance/p1_campaign_speedup.md) covers local execution time.
+
+- [x] The stationary robot completed 96% of 50 assisted missions using fiducial perception. The minimum was 90%.
+- [x] The physics-only study measured [0 successes in 20 attempts](performance/p1_squeeze_spike.md). The nonblocking target remains 70%.
+- [x] Median fiducial errors were 4.56 mm and 0.120°, below the limits of 20 mm and 5°.
+- [x] Both execution timeouts ended in `FAILED`. No accepted trial had an unhandled exception.
+- [x] The runner generated an [automatic KPI report](gates/evidence/p1/verified.json) with audited shutdown retries.
 
 ### P2: MVP-B, end-to-end mission on a kinematic base (L, 9–14 pw)
 

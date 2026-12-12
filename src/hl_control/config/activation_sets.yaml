@@ -1,8 +1,8 @@
 # Controllers that are active together, per locomotion mode. hl_bringup activates the 'initial'
 # set; skills move between sets with one STRICT switch_controller call (deactivate the
 # controllers that leave, activate the ones that enter). test/test_joint_ownership.py checks
-# that every set claims each of the 29 joints exactly once, and that every swap pair claims
-# identical joints.
+# that every set claims each of the 29 joints exactly once, and that both sides of every swap
+# claim identical joints.
 
 pinned:
   controllers_file: controllers_pinned.yaml
@@ -10,8 +10,9 @@ pinned:
   initial: arms_idle
   sets:
     arms_idle: [legs_freeze_controller, waist_yaw_freeze_controller, arms_freeze_controller]
-    arms_acquired: [legs_freeze_controller, waist_yaw_freeze_controller, arms_trajectory_controller]
+    upper_body_acquired: [legs_freeze_controller, upper_body_trajectory_controller]
   # Controllers that are loaded and configured but start inactive.
-  inactive: [arms_trajectory_controller]
+  inactive: [upper_body_trajectory_controller]
+  # Each swap: [controllers that leave, controllers that enter], in one STRICT switch.
   swaps:
-    - [arms_freeze_controller, arms_trajectory_controller]
+    - [[arms_freeze_controller, waist_yaw_freeze_controller], [upper_body_trajectory_controller]]

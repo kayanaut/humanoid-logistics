@@ -14,8 +14,13 @@
   <exec_depend>hl_control</exec_depend>
   <exec_depend>hl_description</exec_depend>
   <exec_depend>hl_gazebo</exec_depend>
+  <exec_depend>hl_manipulation</exec_depend>
+  <exec_depend>hl_moveit_config</exec_depend>
   <exec_depend>hl_gz_plugins</exec_depend>
   <exec_depend>hl_monitoring</exec_depend>
+  <exec_depend>hl_orchestration</exec_depend>
+  <exec_depend>hl_perception</exec_depend>
+  <exec_depend>hl_safety</exec_depend>
   <exec_depend>hl_state_estimation</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>

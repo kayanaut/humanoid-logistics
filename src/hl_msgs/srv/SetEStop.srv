@@ -1,0 +1,6 @@
+bool engaged
+string reason
+---
+bool accepted
+bool engaged
+string message

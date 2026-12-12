@@ -1,0 +1,132 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+  "trial_count": 50,
+  "successes": 48,
+  "success_rate": 0.96,
+  "success_rate_wilson_95": [
+    0.8653966212204532,
+    0.9889613473391734
+  ],
+  "elapsed_s": 860.989,
+  "trials_per_hour": 209.062,
+  "complete_trial_evidence_count": 50,
+  "infrastructure_failures": 0,
+  "infrastructure_failure_seeds": [],
+  "failure_stages": {
+    "execution": 2
+  },
+  "terminal_states": {
+    "SUCCEEDED": 48,
+    "FAILED": 2
+  },
+  "safety_stops": 0,
+  "time_medians_s": {
+    "startup_s": 17.447499999999998,
+    "detection_s": 0.2995,
+    "ik_s": 0.2525,
+    "planning_s": 0.491,
+    "execution_s": 23.936,
+    "shutdown_s": 3.4295,
+    "wall_s": 62.558499999999995,
+    "queue_time_s": 0.0,
+    "mission_cycle_s": 34.2595
+  },
+  "pose_error_median_m": 0.004563725646627537,
+  "pose_error_p90_m": 0.004823897511141805,
+  "pose_yaw_error_median_deg": 0.11993828618413954,
+  "pose_yaw_error_p90_deg": 0.14224208498617547,
+  "g1_campaign_pass": true,
+  "workers": 4,
+  "shutdown_retries": [
+    {
+      "seed": 8,
+      "original_bag": "build/p1_work/g1a/acceptance/task_seed_8/seeds/8/g1a_acceptance/bags/20261212T135701Z_p1_g1a_acceptance_seed_8/20261212T135701Z_p1_g1a_acceptance_seed_8_0.mcap",
+      "original_log": "build/p1_work/g1a/acceptance/task_seed_8/seeds/8/g1a_acceptance/launch.log",
+      "retry_bag": "build/p1_work/g1a/retry/task_seed_8/seeds/8/g1a_retry/bags/20261212T140859Z_p1_g1a_retry_seed_8/20261212T140859Z_p1_g1a_retry_seed_8_0.mcap",
+      "retry_log": "build/p1_work/g1a/retry/task_seed_8/seeds/8/g1a_retry/launch.log"
+    },
+    {
+      "seed": 14,
+      "original_bag": "build/p1_work/g1a/acceptance/task_seed_14/seeds/14/g1a_acceptance/bags/20261212T135759Z_p1_g1a_acceptance_seed_14/20261212T135759Z_p1_g1a_acceptance_seed_14_0.mcap",
+      "original_log": "build/p1_work/g1a/acceptance/task_seed_14/seeds/14/g1a_acceptance/launch.log",
+      "retry_bag": "build/p1_work/g1a/retry/task_seed_14/seeds/14/g1a_retry/bags/20261212T140859Z_p1_g1a_retry_seed_14/20261212T140859Z_p1_g1a_retry_seed_14_0.mcap",
+      "retry_log": "build/p1_work/g1a/retry/task_seed_14/seeds/14/g1a_retry/launch.log"
+    },
+    {
+      "seed": 18,
+      "original_bag": "build/p1_work/g1a/acceptance/task_seed_18/seeds/18/g1a_acceptance/bags/20261212T135909Z_p1_g1a_acceptance_seed_18/20261212T135909Z_p1_g1a_acceptance_seed_18_0.mcap",
+      "original_log": "build/p1_work/g1a/acceptance/task_seed_18/seeds/18/g1a_acceptance/launch.log",
+      "retry_bag": "build/p1_work/g1a/retry/task_seed_18/seeds/18/g1a_retry/bags/20261212T140859Z_p1_g1a_retry_seed_18/20261212T140859Z_p1_g1a_retry_seed_18_0.mcap",
+      "retry_log": "build/p1_work/g1a/retry/task_seed_18/seeds/18/g1a_retry/launch.log"
+    }
+  ],
+  "initial_elapsed_s": 797.501,
+  "initial_infrastructure_failures": 3,
+  "attempts": 53,
+  "independent_audit": {
+    "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+    "checked": 50,
+    "errors": [],
+    "transport_loss_counts": {
+      "5": 1,
+      "21": 128,
+      "22": 1,
+      "31": 1
+    },
+    "max_pose_gap_s": 0.185,
+    "median_position_m": 0.004558331175921183,
+    "median_yaw_deg": 0.11993828618413954
+  }
+}

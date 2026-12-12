@@ -15,22 +15,33 @@
 Simulation bring-up of the humanoid logistics cell.
 
     ros2 launch hl_bringup sim.launch.py [locomotion_mode:=pinned] [headless:=false]
+        [scenario:=p1_cell] [seed:=0] [grasp_assist:=true] [world:=<path to .sdf>] [posture:=]
+        [media_camera:=false]
         [camera:=true] [lidar:=true] [foxglove:=true] [record:=false] [cm_rate:=500]
-        [world:=<path to .sdf>] [armature:=true] [camera_rate:=15] [lidar_rate:=10]
+        [armature:=true] [camera_rate:=15] [lidar_rate:=10]
+
+World: by default hl_gazebo renders the seeded scenario `scenario` (config/<scenario>.yaml) for
+`seed` into a temporary directory and publishes its record, latched, on /hl/sim/scenario. A
+`world` path replaces the scenario (for example the P0 cell, hl_gazebo/worlds/cell.sdf).
+The robot spawns in `posture` (hl_description config/postures.yaml); empty means the scenario's
+robot_posture, or 'stand' for a world given by path.
 
 Sequence: Gazebo with the world, robot_state_publisher -> spawn the G1 (gz_ros2_control
-starts controller_manager with the PD HAL) -> controller spawners: broadcasters, the initial
-activation set of the locomotion mode as one group, inactive controllers -> ros_gz_bridge,
-the TF of the locomotion mode (hl_state_estimation), Foxglove and the recorder.
+starts controller_manager with the PD HAL) -> controller spawners:
+broadcasters, the initial activation set of the locomotion mode as one group, inactive
+controllers -> ros_gz_bridge, the TF of the locomotion mode (hl_state_estimation), Foxglove and
+the recorder. With a scenario, hl_gazebo's scenario publisher and grasp assist start too.
 
-P0 provides locomotion mode L0 'pinned'; L1 'planar' arrives in P2, L2/L3 in P3.
+Locomotion mode L0 'pinned' is available; L1 'planar' arrives in P2, L2/L3 in P3.
 """
 
 import pathlib
+from pathlib import Path
 import tempfile
 import xml.etree.ElementTree as ET
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from hl_gazebo import scenario
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, EmitEvent,
                             ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
@@ -68,7 +79,18 @@ def launch_setup(context):
         raise RuntimeError(
             f"locomotion_mode '{mode}' is not available yet: use one of {LOCOMOTION_MODES}")
     headless = flag(context, 'headless')
-    world = pathlib.Path(cfg['world'])
+    workdir = pathlib.Path(tempfile.mkdtemp(prefix='hl_sim_'))
+    scenario_file = None
+    posture = 'stand'
+    if cfg['world']:
+        world = pathlib.Path(cfg['world'])
+    elif cfg['scenario']:
+        world, record = scenario.write(int(cfg['seed']), workdir, cfg['scenario'],
+                                       media_camera=flag(context, 'media_camera'))
+        scenario_file = workdir / 'scenario.yaml'
+        posture = scenario.load_config(cfg['scenario'])[0].get('robot_posture', posture)
+    else:
+        raise RuntimeError('set either scenario or world')
     world_name = ET.parse(world).getroot().find('world').get('name')
 
     activation = yaml.safe_load(
@@ -76,17 +98,20 @@ def launch_setup(context):
     controllers_file = share('hl_control') / 'config' / activation['controllers_file']
 
     # The controller_manager rate is a launch argument; it overrides controllers_file.
-    workdir = pathlib.Path(tempfile.mkdtemp(prefix='hl_sim_'))
     overrides = workdir / 'controller_manager_overrides.yaml'
     overrides.write_text(yaml.safe_dump(
         {'controller_manager': {'ros__parameters': {'update_rate': int(cfg['cm_rate'])}}}))
 
+    gain_file = (str(share('hl_description') / 'config' / 'p1_gains.yaml')
+                 if flag(context, 'p1_stack') and cfg['grasp_mode'] == 'assisted' else '')
     xacro_args = {
+        'gain_overrides': gain_file,
         'variant': 'pinned', 'sim': 'true', 'armature': cfg['armature'],
         'camera': cfg['camera'], 'lidar': cfg['lidar'],
         'camera_rate': cfg['camera_rate'], 'lidar_rate': cfg['lidar_rate'],
         'controllers_file': str(controllers_file), 'controllers_overrides': str(overrides),
         'pelvis_height': cfg['pelvis_height'],
+        'posture': cfg['posture'] or posture,
     }
     model = str(share('hl_description') / 'urdf' / 'g1.urdf.xacro')
     # robot_state_publisher gets the robot without the world weld: the TF chain
@@ -116,12 +141,13 @@ def launch_setup(context):
 
     initial_set = activation['sets'][activation['initial']]
     controllers = [
+        # Claim all joints before starting broadcasters or the P1 stack. This keeps the robot
+        # under the configured freeze controller while the remaining controllers load.
+        spawner(*initial_set, '--activate-as-group'),
         spawner('joint_state_broadcaster'),
         # The IMU is published as /imu/data, like the real robot's low-state IMU (§7.1).
         spawner('imu_sensor_broadcaster', '--controller-ros-args',
                 '-r /imu_sensor_broadcaster/imu:=/imu/data'),
-        # One switch activates the whole set, so no joint is ever left without an owner.
-        spawner(*initial_set, '--activate-as-group'),
     ]
     if activation.get('inactive'):
         controllers.append(spawner(*activation['inactive'], '--inactive'))
@@ -139,20 +165,104 @@ def launch_setup(context):
             str(share('hl_state_estimation') / 'launch' / f'{mode}_tf.launch.py')),
         launch_arguments={'pelvis_height': pelvis_height}.items())
 
+    def continue_after_success(next_actions):
+        def _continue(event, _context):
+            if event.returncode != 0:
+                return [EmitEvent(event=Shutdown(
+                    reason=f'controller startup process failed with status {event.returncode}'))]
+            return next_actions
+        return _continue
+
+    controller_events = [RegisterEventHandler(OnProcessExit(
+        target_action=spawn,
+        on_exit=continue_after_success([controllers[0]])))]
+    controller_events.extend(RegisterEventHandler(OnProcessExit(
+        target_action=current,
+        on_exit=continue_after_success([following])))
+        for current, following in zip(controllers, controllers[1:]))
+
     actions = [
         AppendEnvironmentVariable(
             'GZ_SIM_RESOURCE_PATH', str(share('hl_description').parent)),  # package:// meshes
-        gazebo, robot_state_publisher, spawn, bridge, tf,
-        RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=controllers)),
+        gazebo, robot_state_publisher, spawn, bridge, tf, *controller_events,
     ]
+    if scenario_file:
+        actions.append(Node(
+            package='hl_gazebo', executable='scenario_publisher.py', output='screen',
+            parameters=[{'scenario_file': str(scenario_file)}]))
+    if scenario_file and flag(context, 'grasp_assist'):
+        actions.append(Node(
+            package='hl_gazebo', executable='grasp_assist.py', output='screen',
+            parameters=[{'world': world_name, 'box': record.box.name}]))
+    if flag(context, 'p1_stack'):
+        p1_actions = [
+            IncludeLaunchDescription(PythonLaunchDescriptionSource(
+                str(share('hl_moveit_config') / 'launch' / 'move_group.launch.py'))),
+            Node(
+                package='hl_manipulation',
+                executable='manipulation_server.py',
+                output='screen',
+                parameters=[{
+                    'use_sim_time': True,
+                    'default_grasp_mode': cfg['grasp_mode'],
+                    'gain_overrides': gain_file,
+                    'ik_seed': int(cfg['ik_seed']),
+                    'ik_seed_pick_lift': int(cfg['ik_seed_pick_lift']),
+                    'ik_seed_place_carry': int(cfg['ik_seed_place_carry']),
+                }],
+            ),
+            Node(
+                package='hl_perception',
+                executable='object_pose_source.py',
+                output='screen',
+                parameters=[{'use_sim_time': True, 'source': cfg['object_source']}],
+            ),
+            Node(
+                package='hl_safety',
+                executable='safety_supervisor.py',
+                output='screen',
+                parameters=[{'use_sim_time': True}],
+            ),
+            Node(
+                package='hl_orchestration',
+                executable='mission_manager',
+                output='screen',
+                parameters=[{
+                    'use_sim_time': True,
+                    'default_grasp_mode': cfg['grasp_mode'],
+                    'groot_enabled': flag(context, 'groot2'),
+                }],
+            ),
+            Node(
+                package='hl_monitoring',
+                executable='kpi_logger.py',
+                output='screen',
+                parameters=[{
+                    'default_grasp_mode': cfg['grasp_mode'],
+                    'object_source': cfg['object_source'],
+                    'output_dir': cfg['kpi_output'],
+                }],
+            ),
+        ]
+        actions.append(RegisterEventHandler(OnProcessExit(
+            target_action=controllers[-1],
+            on_exit=continue_after_success(p1_actions))))
+    if scenario_file and flag(context, 'media_camera'):
+        actions.append(Node(
+            package='ros_gz_bridge', executable='parameter_bridge', name='media_camera_bridge',
+            arguments=['/media_camera/image@sensor_msgs/msg/Image[gz.msgs.Image'],
+            remappings=[('/media_camera/image', '/hl/media_camera/image_raw')]))
     if flag(context, 'foxglove'):
         actions.append(IncludeLaunchDescription(PythonLaunchDescriptionSource(
             str(share('hl_monitoring') / 'launch' / 'foxglove.launch.py'))))
     if flag(context, 'record'):
+        recorder = Path(get_package_prefix('hl_monitoring')) / 'lib' / 'hl_monitoring' / \
+            'record_trial.py'
         actions.append(ExecuteProcess(
-            cmd=['ros2', 'run', 'hl_monitoring', 'record_trial.py', '--profile', 'p0',
-                 '--label', cfg['record_label'], '--locomotion-mode', mode],
-            output='screen'))
+            cmd=[str(recorder), '--profile', cfg['record_profile'], '--label',
+                 cfg['record_label'], '--locomotion-mode', mode, '--seed', cfg['seed'],
+                 '--output', cfg['record_output']],
+            output='screen', sigterm_timeout='40', sigkill_timeout='5'))
     return actions
 
 
@@ -160,8 +270,32 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('locomotion_mode', default_value='pinned',
                               description=f'One of {LOCOMOTION_MODES} (P0)'),
-        DeclareLaunchArgument(
-            'world', default_value=str(share('hl_gazebo') / 'worlds' / 'cell.sdf')),
+        DeclareLaunchArgument('scenario', default_value='p1_cell',
+                              description='hl_gazebo scenario rendered for the seed'),
+        DeclareLaunchArgument('seed', default_value='0', description='Scenario seed'),
+        DeclareLaunchArgument('world', default_value='',
+                              description='World file that replaces the scenario'),
+        DeclareLaunchArgument('media_camera', default_value='false', choices=['true', 'false'],
+                              description='Third-person camera of the scenario on '
+                                          '/hl/media_camera/image_raw (for GIFs and videos)'),
+        DeclareLaunchArgument('posture', default_value='',
+                              description="Spawn posture; empty: the scenario's or 'stand'"),
+        DeclareLaunchArgument('grasp_assist', default_value='true', choices=['true', 'false'],
+                              description='Load the grasp assist for the scenario box'),
+        DeclareLaunchArgument('p1_stack', default_value='false', choices=['true', 'false'],
+                              description=(
+                                  'Start MoveIt, manipulation, perception, safety, BT and KPI '
+                                  'nodes')),
+        DeclareLaunchArgument('object_source', default_value='sim_ground_truth',
+                              choices=['sim_ground_truth', 'fiducial']),
+        DeclareLaunchArgument('grasp_mode', default_value='assisted',
+                              choices=['physics', 'assisted']),
+        DeclareLaunchArgument('ik_seed', default_value='42',
+                              description='Deterministic seed for collision-aware IK search'),
+        DeclareLaunchArgument('ik_seed_pick_lift', default_value='-1',
+                              description='Optional IK seed for pick-lift; -1 uses ik_seed'),
+        DeclareLaunchArgument('ik_seed_place_carry', default_value='-1',
+                              description='Optional IK seed for place-carry; -1 uses ik_seed'),
         DeclareLaunchArgument('headless', default_value='false', choices=['true', 'false'],
                               description='Server only, with headless (EGL) rendering'),
         DeclareLaunchArgument('camera', default_value='true', choices=['true', 'false']),
@@ -175,8 +309,13 @@ def generate_launch_description():
         DeclareLaunchArgument('cm_rate', default_value='500',
                               description='controller_manager update rate [Hz]'),
         DeclareLaunchArgument('foxglove', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('groot2', default_value='true', choices=['true', 'false'],
+                              description='Publish the BT over the fixed Groot2 TCP port'),
         DeclareLaunchArgument('record', default_value='false', choices=['true', 'false'],
                               description='Record an MCAP trial (hl_monitoring)'),
         DeclareLaunchArgument('record_label', default_value='sim'),
+        DeclareLaunchArgument('record_profile', default_value='p0'),
+        DeclareLaunchArgument('record_output', default_value='data/bags'),
+        DeclareLaunchArgument('kpi_output', default_value='data/kpi/p1'),
         OpaqueFunction(function=launch_setup),
     ])

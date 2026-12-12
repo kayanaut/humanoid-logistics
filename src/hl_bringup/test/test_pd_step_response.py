@@ -61,7 +61,8 @@ PRE_WINDOW = 0.3  # s of simulation before each step
 @pytest.mark.launch_test
 def generate_test_description():
     return LaunchDescription([
-        include_sim(camera=False, lidar=False, pelvis_height=PELVIS_HEIGHT),
+        include_sim(camera=False, lidar=False, pelvis_height=PELVIS_HEIGHT,
+                    world=share('hl_gazebo') / 'worlds' / 'cell.sdf'),
         launch_testing.actions.ReadyToTest(),
     ])
 

@@ -78,6 +78,9 @@ def build_command(profile, output, custom_data):
         command += ['--storage-preset-profile', preset]
     if profile.get('use_sim_time', False):
         command.append('--use-sim-time')
+    if profile.get('qos_overrides'):
+        command.extend(['--qos-profile-overrides-path',
+                        str(share_dir() / 'config' / profile['qos_overrides'])])
     command += ['--include-unpublished-topics', '--disable-keyboard-controls']
     command += ['--custom-data', *[f'{k}={v}' for k, v in custom_data.items()]]
     command += ['--topics', *profile['topics']]
@@ -107,7 +110,10 @@ def main(argv=None):
     }
     command = build_command(profile, output, custom_data)
     print('recording to', output, flush=True)
-    process = subprocess.Popen(command)
+    # Keep rosbag out of launch's process group. The launch manager forwards SIGINT to its own
+    # children; an inherited group lets rosbag receive the signal both directly and from this
+    # wrapper, interrupting its MCAP finalization.
+    process = subprocess.Popen(command, start_new_session=True)
     try:
         if args.duration > 0:
             try:

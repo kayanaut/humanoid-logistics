@@ -38,3 +38,12 @@
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   direction: GZ_TO_ROS
+
+# Ground truth of the scenario box from its PosePublisher system (hl_gazebo/scenario.py), for
+# the sim_ground_truth object source and for pose-error KPIs (architecture §5.3). Simulation
+# only; child_frame_id carries the model name.
+- ros_topic_name: /hl/sim/ground_truth/poses
+  gz_topic_name: /model/box/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS

@@ -3,7 +3,7 @@
 ros2_control controllers and their configuration: the freeze controller, the controller sets of
 each locomotion mode, and joint ownership (architecture §6.3).
 
-**Status:** P0: freeze controllers, arm trajectory controller, pinned (L0) configuration.
+**Status:** P0: freeze controllers, pinned (L0) configuration. P1: upper-body trajectory controller (waist yaw and both arms).
 **Later:** P2: planar base controller. P3: policy and safety controllers.
 
 ## One owner per joint
@@ -18,17 +18,20 @@ joints exactly once, and that controllers swapped in one switch claim identical 
 | `joint_state_broadcaster` | stock | all (read) | always, 250 Hz |
 | `imu_sensor_broadcaster` | stock | `imu_in_pelvis` (read) | always, 250 Hz |
 | `legs_freeze_controller` | `hl_control/FreezeController` | 12 legs + waist roll/pitch | always |
-| `waist_yaw_freeze_controller` | `hl_control/FreezeController` | waist yaw | always |
-| `arms_freeze_controller` | `hl_control/FreezeController` | 14 arm joints | arms idle |
-| `arms_trajectory_controller` | `JointTrajectoryController` (position + velocity) | 14 arm joints | arms acquired (starts inactive) |
+| `waist_yaw_freeze_controller` | `hl_control/FreezeController` | waist yaw | upper body idle |
+| `arms_freeze_controller` | `hl_control/FreezeController` | 14 arm joints | upper body idle |
+| `upper_body_trajectory_controller` | `JointTrajectoryController` (position + velocity; partial goals allowed) | waist yaw + 14 arm joints | upper body acquired (starts inactive) |
 | `step_test_controller` | `ForwardCommandController` (position) | all 29 | test only (`config/step_test_controller.yaml`) |
 
-The arms change owner in **one STRICT** `switch_controller` call:
+The upper body changes owner in **one STRICT** `switch_controller` call. Both freeze controllers together claim the same 15 joints as the trajectory controller (`swaps` in `config/activation_sets.yaml`):
 
 ```bash
 ros2 control switch_controllers --strict \
-  --deactivate arms_freeze_controller --activate arms_trajectory_controller
+  --deactivate arms_freeze_controller waist_yaw_freeze_controller \
+  --activate upper_body_trajectory_controller
 ```
+
+A goal may name the arm joints only: the waist then holds its position. The place skill turns the waist to face the shelf.
 
 `controller_manager` runs at 500 Hz, and the HAL runs the motor PD law at the 1 kHz physics rate.
 Controllers send references (position, velocity) and, if they claim them, gains.

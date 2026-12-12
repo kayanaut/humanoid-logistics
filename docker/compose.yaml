@@ -11,11 +11,15 @@ x-ros-env: &ros-env
   ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
   ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
   GZ_IP: ${GZ_IP:-127.0.0.1}
+  P1_JOB_START_EPOCH: ${P1_JOB_START_EPOCH:-}
+  P1_QUEUE_TIME_S: ${P1_QUEUE_TIME_S:-0}
+  P1_CPU_QUOTA: ${P1_CPU_QUOTA:-}
+  P1_IMAGE_ID: ${P1_IMAGE_ID:-}
   HL_WS: /workspaces/humanoid-logistics
   COLCON_DEFAULTS_FILE: /workspaces/humanoid-logistics/colcon_defaults.yaml
 
 x-gpu-env: &gpu-env
-  NVIDIA_VISIBLE_DEVICES: all
+  NVIDIA_VISIBLE_DEVICES: ${P1_GPU_DEVICES:-all}
   NVIDIA_DRIVER_CAPABILITIES: all
 
 x-gpu: &gpu
@@ -23,7 +27,7 @@ x-gpu: &gpu
     reservations:
       devices:
         - driver: nvidia
-          count: all
+          count: ${P1_GPU_COUNT:-all}
           capabilities: [gpu]
 
 x-dev-build: &dev-build
@@ -71,6 +75,22 @@ services:
       - ..:/workspaces/humanoid-logistics
       - ccache:/home/dev/.ccache
     deploy: *gpu
+    cpus: ${P1_CPU_QUOTA:-20}
+
+  # Planning replays use the same MoveIt image without requesting a GPU.
+  planning:
+    image: humanoid-logistics/dev:jazzy
+    build: *dev-build
+    network_mode: host
+    ipc: host
+    init: true
+    environment:
+      <<: *ros-env
+    volumes:
+      - ..:/workspaces/humanoid-logistics
+      - ccache:/home/dev/.ccache
+    command: sleep infinity
+    cpus: ${P1_CPU_QUOTA:-4}
 
   # Same image and script as GitHub Actions; no GPU.
   ci:

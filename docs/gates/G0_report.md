@@ -12,7 +12,7 @@
 | 4a | CI is green                                                                                                                       | **Met locally**; GitHub runs it on the first push | [CI summary](evidence/ci/summary.md): 275 tests, 0 failures, on a clean copy in the CI image                                                           |
 | 4b | The dependency register is reviewed                                                                                               | **Met**                                            | [Dependency register](../dependency_register.md): reviewed 2026-12-07, licenses verified from their texts                                              |
 
-**Question.** P0 had to retire integration risk A1: does the G1 run in Gazebo under a motor-like PD loop, with its sensors? **Answer.** Yes: the robot holds its pose, and every joint responds as the physics predicts. The full sensor load runs in real time on the reference laptop.
+**Question.** P0 had to retire the largest integration risk: does the G1 run in Gazebo under a motor-like PD loop, with its sensors? **Answer.** Yes: the robot holds its pose, and every joint responds as the physics predicts. The full sensor load runs in real time on the reference laptop.
 
 ## 1. Criterion 1: every joint responds as a second-order system predicts
 

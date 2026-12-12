@@ -1,16 +1,9 @@
 # System Architecture: How the Humanoid Logistics Simulation Works
 
-**Status:** v0.1, 2026-12-07
+**Status:** v0.2, 2026-12-11. This is the current architecture; phases add components to it, not layers.
 **Companion documents:** [literature_review.md](literature_review.md) · [roadmap.md](roadmap.md) · [project_context.md](project_context.md)
 
-This document reviews the project's initial concept diagram and then describes the target architecture in enough detail to build it. It covers layers, operating modes, interfaces, timing, safety, orchestration and data. The decision record is at the end (§13).
-
-**Fixed decisions:**
-
-- ROS 2 Jazzy with Gazebo Harmonic. **Gazebo is the only runtime simulator.**
-- Unitree G1, 29-DoF.
-- Foxglove for visualisation.
-- The roadmap uses phases and gates, not calendar dates.
+The simulation runs as six layers, from the Gazebo world (L0) up to the mission API (L5), plus a safety supervisor, observability and an experiment runner beside them. This document describes each layer in enough detail to build it: operating modes, interfaces, timing, safety, orchestration and data. The decision record is at the end (§13).
 
 ---
 
@@ -18,7 +11,7 @@ This document reviews the project's initial concept diagram and then describes t
 
 | If you want to know…                                          | Read     |
 | -------------------------------------------------------------- | -------- |
-| What is wrong or missing in the initial diagram                | §2      |
+| The decisions the architecture rests on                        | §2      |
 | The big picture                                                | §3–§4 |
 | How we get a full mission working before dynamic walking works | §5      |
 | What has to be built for the G1 in Gazebo                      | §6      |
@@ -29,33 +22,12 @@ This document reviews the project's initial concept diagram and then describes t
 
 ---
 
-## 2. Review of the initial architecture
+## 2. Four fixed decisions frame the architecture
 
-The initial concept diagram is not part of this repository. It stacked five numbered layers under a logistics application: robot platform (1), simulation (2), monitoring (2), ROS 2 middleware (3), robot intelligence (4), and autonomy and task orchestration (5). It named reference repositories for each layer and listed the ROS 2 topics between subsystems.
-
-### 2.1 What the initial diagram gets right
-
-- **Clear layering.** Application, orchestration, intelligence, middleware, then simulation and platform. Each layer has named reference repositories.
-- **The MVP is stationary manipulation.** Walking is treated as advanced. That matches both the project constraints and the literature (see [literature_review.md §4](literature_review.md#4-humanoid-locomotion-and-sim-to-sim-transfer)).
-- **The tool choices are sound and current:** BehaviorTree.CPP, Nav2, MoveIt 2, OpenCV, Foxglove SDK.
-- **The enterprise extension is labelled as non-MVP**, so it does not become a hidden dependency.
-- **ROS 2 interfaces are listed explicitly** between the subsystems.
-
-### 2.2 Gaps and required changes
-
-| #   | Finding                                                                                                                                                                                                                                                                                                                    | Severity | Change in the target architecture                                                                                                                                                                                                    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A1  | **The reference repositories are not what the diagram implies.** `Robert2Robotics/warehouse-pick-place` returns 404. `maxwellrobotics/g1-ros2` and `Adyansh04/grove-g1` are the same project, and both run on unitree_mujoco, not Gazebo. `unitree_ros` is ROS 1. No G1 package exists for Jazzy + Harmonic. | High     | G1-in-Gazebo integration becomes an explicit work package (`hl_description`, `hl_gz_plugins`; see §6). grove-g1 stays as a *design* reference, not a drop-in.                                                                 |
-| A2  | **There is no real-time control layer.** "Robot Intelligence" lumps together perception (10–30 Hz), planning, and joint control (50 Hz policy, 500–1000 Hz PD). Legs and arms share one floating base, and nothing decides which controller owns which joint.                                                      | High     | A new layer **L2, real-time control** (`ros2_control`). Each joint has exactly one owning controller at any instant. The arms and legs are coordinated through that ownership plus a chained safety controller (§4, §6.3). |
-| A3  | **Safety is only "recovery and error handling" inside the Task Manager.** If the task manager hangs, nothing stops the robot.                                                                                                                                                                                        | High     | A **three-tier safety architecture**: controller, supervisor, mission. The supervisor does not depend on orchestration (§8).                                                                                                  |
-| A4  | **Long-running skills are modelled as topics** (`/pick_place_action`, `/walking_goal`). Topics have no goal, feedback, result or cancel.                                                                                                                                                                         | Medium   | Skills become **ROS 2 actions**: `NavigateToPose`, `/hl/pick`, `/hl/place`, `/hl/approach_object`, and others (§7.1).                                                                                                 |
-| A5  | **Nav2 is assumed to drive a humanoid directly.** Nav2 is designed for wheeled bases. It parks within about 0.5 m of a goal, while the arm's usable reach window is about 0.2 m wide (grove-g1 experience).                                                                                                          | Medium   | Nav2 produces `/cmd_vel`, which a velocity-tracking locomotion controller follows. A separate **`ApproachObject`** skill closes the last distance against the *measured* object (§9).                                   |
-| A6  | **The box grasp does not fit the hardware.** The Dex3-1 and Inspire hands are made for small objects, and arm payload is about 2–3 kg per arm.                                                                                                                                                                      | Medium   | **Two-handed squeeze grasp** on a 29-DoF G1. The MVP uses the official `g1_29dof_rev_1_0` model with passive rubber hands, and the box weighs ≤ 2 kg (ADR-3).                                                               |
-| A7  | **The diagram does not say how the robot gets into the truck.** Steps or ramps would make dynamic walking much harder.                                                                                                                                                                                               | Medium   | The world is modelled as a **dock-height warehouse with a dock leveler**: the floor is flat into the truck. Boxes go on a shelf or roll cage at 0.75–0.85 m (§6.1).                                                          |
-| A8  | **Grasping in Gazebo Harmonic is not addressed.** There is no equivalent of Classic's grasp plugin.                                                                                                                                                                                                                  | Medium   | Two grasp modes, *physics* and *assisted* (DetachableJoint). Every KPI record says which was used (§5.2).                                                                                                                       |
-| A9  | **Sensors and the TF tree are missing.** The diagram has no LiDAR, no camera model and no frame ownership.                                                                                                                                                                                                           | Medium   | Simulated D435i and MID-360, a TF tree with an owner for every transform, and ground truth exposed through the same interfaces as real estimators (§7.2).                                                                           |
-| A10 | **Layer number "2" is used twice** (Simulation and Monitoring), and Robot Platform is "1" even though it sits beside Simulation.                                                                                                                                                                                     | Low      | Layers are renumbered L0–L5 plus cross-cutting concerns (§4).                                                                                                                                                                      |
-| A11 | **There is no experiment harness.** KPIs are listed as a requirement, but nothing produces them repeatably.                                                                                                                                                                                                          | Medium   | A headless **experiment runner** with seeded scenario randomisation, per-trial MCAP recording and a KPI logger (§10).                                                                                                         |
+- **ROS 2 Jazzy with Gazebo Harmonic.** Gazebo is the only runtime simulator; walking policies trained elsewhere enter as ONNX files (ADR-1, ADR-2).
+- **Unitree G1 with 29 degrees of freedom.** The MVP uses rubber hands and a two-handed squeeze grasp (ADR-3).
+- **Foxglove for visualisation,** with MCAP recordings of every trial (ADR-7).
+- **Phases and gates, not calendar dates.** Each phase adds components to the layers below; the layers themselves stay fixed ([roadmap](roadmap.md)).
 
 ---
 
@@ -73,67 +45,9 @@ The initial concept diagram is not part of this repository. It stacked five numb
 
 ## 4. Layered architecture
 
-```mermaid
-flowchart TB
-  subgraph L5["L5 Application"]
-    APP["Mission API<br/>ExecuteMission action"]
-  end
-  subgraph L4["L4 Task orchestration"]
-    MM["Mission manager<br/>state machine, events"]
-    BT["BT executor<br/>BehaviorTree.CPP v4"]
-  end
-  subgraph L3["L3 Robot intelligence"]
-    PER["Perception<br/>/hl/objects"]
-    SE["State estimation<br/>/odom, TF"]
-    NAV["Nav2<br/>NavigateToPose"]
-    LSK["Locomotion skills<br/>ApproachObject, Retreat"]
-    MAN["Manipulation server<br/>Pick, Place, SetPosture"]
-    MG["MoveIt 2<br/>move_group"]
-  end
-  subgraph L2["L2 Real-time control: ros2_control"]
-    GATE["cmd_vel gate<br/>priority mux and stop lock"]
-    LOC["Locomotion controller<br/>planar base or RL policy"]
-    SAF["Safety controller<br/>blend, clamp, divergence"]
-    ARM["Arm controllers<br/>JTC or freeze"]
-  end
-  subgraph L1["L1 Platform and HAL"]
-    HAL["hl_gz_lowcmd_system<br/>PD on q, dq, kp, kd, tau"]
-    BR["ros_gz_bridge<br/>camera, LiDAR, clock, ground truth"]
-  end
-  subgraph L0["L0 Simulation: Gazebo Harmonic"]
-    W["Warehouse world<br/>pick station, dock, truck, boxes"]
-    G1["G1 29-DoF model<br/>D435i, MID-360, IMU"]
-    GA["Grasp assist<br/>DetachableJoint"]
-  end
-  subgraph XC["Cross-cutting"]
-    SUP["Safety supervisor"]
-    OBS["Observability<br/>Foxglove, diagnostics, MCAP, KPI logger"]
-    EXP["Experiment runner"]
-  end
+Commands flow down from the mission to the joints, and sensor data flows back up. The safety supervisor acts on the control layer directly, so a stop never depends on the mission logic.
 
-  APP --> MM --> BT
-  BT --> NAV
-  BT --> LSK
-  BT --> MAN
-  BT --> PER
-  MAN --> MG --> ARM
-  NAV --> GATE
-  LSK --> GATE
-  GATE --> LOC --> SAF --> HAL
-  ARM --> HAL
-  HAL <--> G1
-  G1 --> BR
-  BR --> PER
-  BR --> SE
-  SE --> NAV
-  SE --> LSK
-  PER --> LSK
-  PER --> MAN
-  MAN -.-> GA
-  SUP -.->|stop lock| GATE
-  SUP -.->|freeze request| SAF
-  EXP -.->|seeded trials| APP
-```
+![System architecture: six runtime layers from the Gazebo world (L0) to the mission API (L5), with the safety supervisor, observability and the experiment runner beside them](system_architecture.svg)
 
 | Layer                           | Responsibility                                                                     | Main components                                                                                                                                                                   | Rates                                         |
 | ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
@@ -144,7 +58,6 @@ flowchart TB
 | **L4 Orchestration**      | Sequence skills into a mission, handle failures, report status                     | `hl_mission_manager`, BT executor (BT.CPP v4, BehaviorTree.ROS2), Groot2                                                                                                        | BT ticks at 10–20 Hz                         |
 | **L5 Application**        | Mission requests from an operator or a test                                        | `/hl/execute_mission` action, Foxglove panels                                                                                                                                   | On demand                                     |
 | **Cross-cutting**         | Safety supervisor, observability, experiments                                      | `hl_safety`, `hl_monitoring`, `hl_experiments`                                                                                                                              | 1–100 Hz                                     |
-| **Future (P5)**           | Enterprise extension                                                               | Remote Foxglove, `rmw_zenoh`, cloud batch simulation, digital-twin feed                                                                                                         | —                                            |
 
 ---
 
@@ -183,7 +96,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 
 ## 6. Platform, simulation and HAL: what must be built
 
-### 6.1 World (`hl_gazebo`)
+### 6.1 The P1 cell keeps the box inside the checked reach envelope
 
 - **Dock-height warehouse**, about 20 × 15 m. The floor is level with the truck bed, so there are no steps. It contains:
   - a **pick station**: a table or roller conveyor at 0.75–0.85 m with boxes on it;
@@ -196,7 +109,9 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
   - which slot in the truck to use;
   - the robot's start pose;
   - lighting.
-- **P1 cell world:** the robot is pinned between a pick table and a mock-up of the truck shelf. Both are inside its reach.
+- **P1 cell world** (`config/p1_cell.yaml`, rendered per seed by `hl_gazebo/scenario.py`): the pinned robot faces a 0.75 m table from x = 0.15–0.34 m. The adjacent shelf spans x = 0.34–0.95 m and y = −0.55–0.20 m. Its table-facing edge stays open.
+  The box centre samples x = 0.30–0.325 m, y = ±0.05 m, and yaw = ±12°. Mass ranges from 0.5–2.0 kg; friction ranges from μ = 0.4–0.6. The slot centre is (0.38, 0.00) m and preserves pickup yaw.
+  The box catalogue contains three sizes. Tests check reach and cell clearances in `src/hl_manipulation/test/`. The campaign reports grasp and mission rates separately.
 
 ### 6.2 Robot description (`hl_description`)
 
@@ -226,12 +141,12 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | `legs_freeze_controller`                                     | 12 legs + waist roll/pitch | L0 and L1 always; in L2 and L3, as the emergency fallback                                                          |
 | `hl_planar_base_controller`                                  | virtual x, y, yaw          | L1                                                                                                                 |
 | `hl_policy_controller` → `hl_safety_controller` (chained) | 12 legs + waist roll/pitch | L2 and L3                                                                                                          |
-| `waist_yaw_freeze_controller`                                | waist yaw                  | always (P1 may hand it to MoveIt, which can rotate the torso within the joint's ±2.618 rad range to reach around) |
-| `arms_freeze_controller`                                     | 14 arm joints              | until the arms are acquired                                                                                        |
-| `arms_trajectory_controller` (JTC)                           | the same 14 joints         | while a manipulation skill holds the arms                                                                          |
+| `waist_yaw_freeze_controller`                                | waist yaw                  | until the upper body is acquired                                                                                   |
+| `arms_freeze_controller`                                     | 14 arm joints              | until the upper body is acquired                                                                                   |
+| `upper_body_trajectory_controller` (JTC)                     | waist yaw + the 14 arm joints | while a manipulation skill holds the upper body; it turns the torso within ±2.618 rad to reach the shelf      |
 | `joint_state_broadcaster`, `imu_sensor_broadcaster`        | —                         | always                                                                                                             |
 
-- **Arms.** The arm freeze controller and the arm trajectory controller claim identical joint sets. They are swapped in **one** `switch_controller` call, so the arms are never left unclaimed.
+- **Upper body.** The two freeze controllers together claim the same 15 joints as the upper-body trajectory controller. They are swapped in **one** `switch_controller` call, so the joints are never left unclaimed.
 - **Safety controller.** `hl_safety_controller` does three things:
   - it ramps the policy in from the held pose;
   - it clamps joint rates;
@@ -273,17 +188,6 @@ Project interfaces live under `/hl/`, and their types are in `hl_msgs`. QoS: **R
 | `/diagnostics`                                                                       | `diagnostic_msgs/DiagnosticArray`                | all nodes → `diagnostic_aggregator` → Foxglove                         | 1 Hz                                    |
 
 \*Nav2 on Jazzy publishes `TwistStamped` by default (`enable_stamped_cmd_vel`). Every component in the chain is configured to match.
-
-**How the initial diagram's interfaces map to the new ones:**
-
-| Initial diagram                                                      | Target                                                                                   |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/camera/image_raw`, `/camera/depth/image_raw`                   | `/head_camera/color/image_raw`, `/head_camera/depth/image_raw`, plus `camera_info` |
-| `/detected_objects`, `/object_pose`                              | `/hl/objects` (one `Detection3DArray`, with pose and size)                           |
-| `/pick_place_action`                                               | `/hl/pick`, `/hl/place`, `/hl/set_posture` actions                                 |
-| `/walking_goal`, `/navigation_goal`                              | `/navigate_to_pose` action → `/cmd_vel`; `/hl/approach_object` action             |
-| `/mission_status`, `/diagnostics`                                | `/hl/mission_status`, `/hl/events`, `/diagnostics`                                 |
-| `/joint_states`, `/imu/data`, `/tf`, `/tf_static`, `/odom` | Unchanged, now with documented owners                                                    |
 
 ### 7.2 TF tree and ownership
 
@@ -519,20 +423,20 @@ humanoid-logistics/
 └── src/
     ├── hl_bringup/            # top-level launch: locomotion_mode, grasp_mode, object_source, world, headless
     ├── hl_description/        # G1 29-DoF xacro (from unitree_ros), sensors, ros2_control tags, pinned/planar/floating variants
-    ├── hl_gazebo/             # worlds (cell, warehouse + dock + truck), models (boxes, truck, racks), bridge config
+    ├── hl_gazebo/             # seeded P1 cell, box models, grasp assist, bridge config; later warehouse
     ├── hl_gz_plugins/         # hl_gz_lowcmd_system (PD HAL), scenario randomiser
     ├── hl_control/            # controller configs; planar base, policy, safety and freeze controllers; policy ONNX files
     ├── hl_state_estimation/   # odom / TF: ground truth, virtual-joint odometry, EKF
-    ├── hl_perception/         # fiducial and learned detectors; hl_object_pose_source → /hl/objects
+    ├── hl_perception/         # P1 sim-ground-truth and ArUco+depth sources; later learned detectors
     ├── hl_navigation/         # Nav2 params (MPPI, omnidirectional), maps, collision monitor, cmd_vel gate
-    ├── hl_moveit_config/      # SRDF: left_arm, right_arm, both_arms, named postures (pre_grasp, carry, …)
-    ├── hl_manipulation/       # Pick / Place / SetPosture action server; grasp assist; IsHolding / IsPlaced checks
+    ├── hl_moveit_config/      # P1 SRDF, named postures, OMPL and Pilz planners
+    ├── hl_manipulation/       # P1 Pick / Place / SetPosture actions and holding/placement checks
     ├── hl_locomotion_skills/  # ApproachObject, Retreat
-    ├── hl_orchestration/      # BT nodes, tree XMLs, hl_mission_manager
-    ├── hl_safety/             # safety supervisor
-    ├── hl_monitoring/         # Foxglove layouts, diagnostic aggregator config, hl_kpi_logger
-    ├── hl_experiments/        # batch runner, scenario definitions, analysis scripts
-    └── hl_msgs/               # actions, messages, services
+    ├── hl_orchestration/      # P1 stationary BT and mission manager; later recovery matrix
+    ├── hl_safety/             # P1 E-stop lock and controller/joint-state watchdog
+    ├── hl_monitoring/         # Foxglove Mission layout, MCAP profiles and KPI logger
+    ├── hl_experiments/        # P1 grasp spike and seeded mission campaign tools
+    └── hl_msgs/               # P1 mission/skill actions, status/events and E-stop service
 ```
 
 **Testing conventions**

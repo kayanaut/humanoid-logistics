@@ -2,7 +2,7 @@
 
 Live and recorded observability (ADR-7): the Foxglove bridge, the Engineering layout, MCAP recording of trials, and a check that Foxglove receives what it needs.
 
-**Status:** P0, implemented. **Later:** P1–P2: `/hl/events`, KPI records and the stakeholder layout.
+**Status:** P0 observability plus P1 mission events, KPI reports, campaign recording and the Mission layout implemented.
 
 ## Foxglove connects to a local bridge
 
@@ -34,6 +34,10 @@ ros2 run hl_monitoring record_trial.py --label pick_test --duration 60
 `record_trial.py` records the topics of `config/record_p0.yaml` as MCAP, with zstd compression and simulated time. The bag goes to `$HL_WS/data/bags/<UTC time>_<label>/`, and its metadata records the git commit or `uncommitted`, and whether the tree was dirty. It also records the locomotion mode, the seed, the profile and the label.
 
 The P0 profile records the robot state, the sensors, the diagnostics and the log: everything the layout shows. It leaves out `/clock`, because every message carries its own time. With camera and LiDAR on, a trial needs about 20 MB per simulated second (`docs/performance/p0_baseline.md`).
+
+The lean P1 profile records robot state, scenario, detections, pose-error samples, mission status/events, grasp-assist state, safety stop state, controller activity and ROS logs. `scripts/kpi_logger.py` writes one row per mission and updates JSON and Markdown summaries with success rate and confidence interval, cycle-time percentiles, failure reasons and fiducial error. The P1 launch adds the Mission layout in `layouts/mission_v1.json`.
+
+The KPI logger checks for nonempty RGB, depth and LiDAR messages once per launch. The recorder requests latched safety, scenario and attachment states. The [campaign audit](../hl_experiments/scripts/audit_p1.py) checks terminal events, hold duration and placement directly from MCAP.
 
 ## Tests
 

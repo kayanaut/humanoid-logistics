@@ -1,0 +1,7 @@
+string posture
+---
+bool success
+string failure_reason
+---
+float32 progress
+string message

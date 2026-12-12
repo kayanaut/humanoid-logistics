@@ -1,0 +1,25 @@
+# Lean mission campaign profile: state, perception output and scenario ground truth. Raw RGB/depth
+# and point clouds are omitted to keep the 50-trial MCAP set practical; the detector outputs and
+# pose-error samples remain available for reproducing the G1 KPI calculations.
+
+storage: mcap
+storage_preset_profile: zstd_fast
+use_sim_time: true
+qos_overrides: p1_record_qos.yaml
+topics:
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+  - /imu/data
+  - /diagnostics
+  - /hl/sim/scenario
+  - /hl/sim/ground_truth/poses
+  - /hl/objects
+  - /hl/perception/pose_error
+  - /hl/mission/status
+  - /hl/events
+  - /hl/safety/estop
+  - /hl/grasp_assist/state
+  - /controller_manager/activity
+  - /rosout

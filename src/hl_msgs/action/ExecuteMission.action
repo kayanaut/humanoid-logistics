@@ -1,0 +1,17 @@
+string mission_id
+geometry_msgs/PoseStamped object_pose
+geometry_msgs/Vector3 object_size
+geometry_msgs/PoseStamped target_pose
+string grasp_mode
+string object_source
+---
+bool success
+uint8 state
+string grasp_mode
+string object_source
+string failure_reason
+float32 duration_s
+---
+string current_step
+float32 progress
+string message

@@ -1,19 +1,27 @@
 # hl_experiments
 
-Experiment runners that measure the simulation. P0 provides the performance baseline and an arm demo; later phases add the KPI campaigns.
+Experiment runners that measure the simulation. P0 provides the performance baseline and an arm demo; P1 adds the grasp spike and seeded mission campaign.
 
-**Status:** P0: `scripts/perf_baseline.py`, `scripts/arm_demo.py`. **Later:** P1–P2: seeded mission campaigns and KPI reports.
+Use [the P1 comparison procedure](../../docs/performance/p1_campaign_speedup.md) for frozen runs, CPU-only replays, and Slurm arrays. See [the G1 report](../../docs/gates/G1_report.md) for the measured results.
+
+`scripts/run_p1_campaign.py` launches one isolated seeded mission at a time, records the lean MCAP profile, and saves campaign CSV/JSON plus the KPI logger's automatic Markdown/JSON report. `scripts/squeeze_spike.py` measures physics-only and assisted lift trials, including lift, slip, tilt and joint effort.
+
+## Campaign reports keep one result per seed
+
+`scripts/p1_report.py` combines the verified trials and reports the median of the per-seed fiducial medians. The success denominator includes every requested seed. The throughput numerator includes only complete records.
+
+`scripts/audit_p1.py` independently reads each MCAP, hashes it and checks the recorded outcome. `scripts/reconcile_p1.py` accepts audited retries only after a forced Gazebo shutdown. Any change in mission or safety outcome invalidates that retry.
 
 ## The arm demo moves the pinned robot
 
-In P0 the pelvis is welded and freeze controllers hold every joint, so the robot does not move by itself. `arm_demo.py` gives the arms to `arms_trajectory_controller` in one STRICT switch. The controller then plays an 11 s motion: reach, spread, wave with the right hand, and back to stand.
+The pelvis is welded and freeze controllers hold every joint, so the robot does not move by itself. `arm_demo.py` gives the upper body to `upper_body_trajectory_controller` in one STRICT switch. The controller then plays a 9.5 s motion: spread the arms, wave with the right hand, and return to the start pose.
 
 ```bash
 scripts/dev.sh sim headless:=false                                     # terminal 1: Gazebo window
 scripts/dev.sh run "ros2 run hl_experiments arm_demo.py --cycles 0"    # terminal 2: until Ctrl-C
 ```
 
-At the end, or on Ctrl-C, the script hands the arms back to `arms_freeze_controller`. The two commands can start in either order: the demo waits for the simulation and ends when the simulation stops. Forward kinematics keeps the hands at least 0.3 m above the table and 0.15 m from the head.
+At the end, or on Ctrl-C, the script hands the upper body back to the freeze controllers. The two commands can start in either order: the demo waits for the simulation and ends when the simulation stops. In the P1 cell, the motion keeps the arms 4 cm or more from table, shelf, box and body (`test/test_arm_demo.py`, 20 seeds).
 
 ## The performance baseline measures one configuration per run
 

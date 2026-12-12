@@ -15,8 +15,8 @@
 Static checks of joint ownership (architecture §6.3: every joint has exactly one owner).
 
 For every locomotion mode in config/activation_sets.yaml, each set of co-active controllers
-must claim each of the 29 actuated joints exactly once, and the controllers swapped in one
-switch_controller call must claim identical joints.
+must claim each of the 29 actuated joints exactly once, and the controllers that leave and
+enter in one switch_controller call must claim identical joints.
 """
 
 import pathlib
@@ -118,12 +118,15 @@ def test_each_set_owns_every_joint_exactly_once(mode, actuated_joints):
         assert not unowned, f'{mode.name}/{set_name}: unowned (unpowered) joints: {unowned}'
 
 
-def test_swap_pairs_claim_identical_joints(mode):
-    for first, second in mode.spec['swaps']:
-        assert sorted(mode.joints(first)) == sorted(mode.joints(second)), (first, second)
-        # Swapping one for the other must turn one valid set into another.
+def test_swaps_claim_identical_joints(mode):
+    for leave, enter in mode.spec['swaps']:
+        left_joints = sorted(j for c in leave for j in mode.joints(c))
+        entered_joints = sorted(j for c in enter for j in mode.joints(c))
+        assert left_joints == entered_joints, (leave, enter)
+        # The swap must turn one valid set into another.
         sets = [set(members) for members in mode.spec['sets'].values()]
-        assert any(first in s and (s - {first}) | {second} in sets for s in sets), (first, second)
+        assert any(set(leave) <= s and (s - set(leave)) | set(enter) in sets for s in sets), (
+            leave, enter)
 
 
 def test_rates(mode):

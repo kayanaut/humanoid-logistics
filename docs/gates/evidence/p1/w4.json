@@ -1,0 +1,63 @@
+{
+  "generated_utc": "2026-12-12T12:18:15.001583+00:00",
+  "workers": 4,
+  "complete_mcap_count": 4,
+  "complete_kpi_count": 4,
+  "detection_measured_count": 4,
+  "ik_seed": 42,
+  "ik_seed_pick_lift": -1,
+  "ik_seed_place_carry": -1,
+  "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+  "snapshot_manifest": "build/p1_work/g1a/snapshot/baseline_snapshot.json",
+  "seeds": [
+    0,
+    1,
+    4,
+    6
+  ],
+  "trial_count": 4,
+  "successes": 4,
+  "success_rate": 1.0,
+  "success_rate_wilson_95": [
+    0.5100999795960008,
+    1.0
+  ],
+  "elapsed_s": 62.902,
+  "trials_per_hour": 228.926,
+  "complete_trial_evidence_count": 4,
+  "infrastructure_failures": 0,
+  "infrastructure_failure_seeds": [],
+  "failure_stages": {},
+  "terminal_states": {
+    "SUCCEEDED": 4
+  },
+  "safety_stops": 0,
+  "time_medians_s": {
+    "startup_s": 15.128,
+    "detection_s": 0.053500000000000006,
+    "ik_s": 0.312,
+    "planning_s": 0.526,
+    "execution_s": 23.308500000000002,
+    "shutdown_s": 5.277,
+    "wall_s": 59.509,
+    "queue_time_s": 0.0,
+    "mission_cycle_s": 34.961
+  },
+  "pose_error_median_m": 0.0046262178284334375,
+  "pose_error_p90_m": 0.004776106611981017,
+  "pose_yaw_error_median_deg": 0.11280637291732085,
+  "pose_yaw_error_p90_deg": 0.1540405030007697,
+  "g1_campaign_pass": false,
+  "serial_baseline_s": 150.299,
+  "speedup_vs_serial": 2.389,
+  "outcomes_match_serial": true,
+  "independent_audit": {
+    "snapshot_id": "09d2865e8224b1d8b65ce534f974c98268efdafa8aa58f62110a82fc1eea8a14",
+    "checked": 4,
+    "errors": [],
+    "transport_loss_counts": {},
+    "max_pose_gap_s": 0.032,
+    "median_position_m": 0.0046262178284334375,
+    "median_yaw_deg": 0.11280637291732085
+  }
+}

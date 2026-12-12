@@ -1,0 +1,11 @@
+geometry_msgs/PoseStamped expected_pose
+geometry_msgs/Vector3 expected_size
+float32 position_tolerance
+float32 yaw_tolerance
+---
+bool valid
+geometry_msgs/PoseStamped measured_pose
+geometry_msgs/Vector3 measured_size
+float32 position_error
+float32 yaw_error
+string reason

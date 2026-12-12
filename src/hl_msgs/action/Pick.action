@@ -1,0 +1,13 @@
+geometry_msgs/PoseStamped object_pose
+geometry_msgs/Vector3 object_size
+string grasp_mode
+---
+bool success
+bool is_holding
+string grasp_mode
+string failure_reason
+geometry_msgs/PoseStamped grasp_pose
+---
+string stage
+float32 progress
+string message
