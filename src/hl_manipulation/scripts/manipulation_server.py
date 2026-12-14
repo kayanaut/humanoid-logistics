@@ -31,6 +31,7 @@ from geometry_msgs.msg import Pose
 from hl_gazebo import scenario as scenario_lib
 from hl_manipulation import robot_model
 from hl_manipulation.collision import Obstacle
+from hl_manipulation.contact import PHYSICS_GRASP
 from hl_manipulation.ik_planner import IKPlanningError, solve_clear_ik
 from hl_manipulation.kinematics import (assisted_approach_seed, assisted_palm_targets,
                                         palm_targets, SIDES, UPPER_BODY_JOINTS)
@@ -140,11 +141,14 @@ class ManipulationServer(Node):
         self.declare_parameter('ik_seed_place_carry', -1)
         self.declare_parameter('approach_contact_offset', 0.0)
         self.declare_parameter('contact_offset', 0.0)
-        self.declare_parameter('lift_contact_offset', 0.02)
+        self.declare_parameter('lift_contact_offset', PHYSICS_GRASP['lift_contact_offset'])
         self.declare_parameter('place_contact_offset', 0.01)
-        self.declare_parameter('squeeze_m', 0.04)
+        self.declare_parameter('squeeze_m', PHYSICS_GRASP['squeeze_m'])
         self.declare_parameter('assisted_squeeze_m', 0.01)
         self.declare_parameter('squeeze_force_n', 40.0)
+        self.declare_parameter('physics_use_waist', PHYSICS_GRASP['physics_use_waist'])
+        self.declare_parameter('physics_free_roll', PHYSICS_GRASP['physics_free_roll'])
+        self.declare_parameter('physics_roll_fallback', PHYSICS_GRASP['physics_roll_fallback'])
         self.declare_parameter('lift_m', 0.10)
         self.declare_parameter('mission_frame', MAP_FRAME)
         self.default_grasp_mode = str(self.get_parameter('default_grasp_mode').value)
@@ -160,6 +164,10 @@ class ManipulationServer(Node):
         self.lift_contact_offset = float(self.get_parameter('lift_contact_offset').value)
         self.place_contact_offset = float(self.get_parameter('place_contact_offset').value)
         self.squeeze_m = float(self.get_parameter('squeeze_m').value)
+        self.physics_use_waist = bool(self.get_parameter('physics_use_waist').value)
+        self.physics_free_roll = bool(self.get_parameter('physics_free_roll').value)
+        self.physics_roll_fallback = bool(self.get_parameter('physics_roll_fallback').value)
+        self.physics_roll = self.physics_free_roll
         self.assisted_squeeze_m = float(self.get_parameter('assisted_squeeze_m').value)
         self.squeeze_force_n = float(self.get_parameter('squeeze_force_n').value)
         self.lift_m = float(self.get_parameter('lift_m').value)
@@ -674,6 +682,22 @@ class ManipulationServer(Node):
                                   f'{clearance_description} clearance')
         return q + safe * (refs - q)
 
+    def _physics_roll_options(self):
+        """Palm-roll settings to try, in order, for a physics grasp."""
+        if self.physics_free_roll:
+            return (True,)
+        return (False, True) if self.physics_roll_fallback else (False,)
+
+    def _plan_physics_stages(self, stages, box_local, size, q, free_roll):
+        """Solve the physics pick stages in order; raise MovePlanError if one fails."""
+        plan = []
+        for name, offsets, _progress in stages:
+            q = self._ik(palm_targets(box_local, size, **offsets), q,
+                         use_waist=self.physics_use_waist, free_normal_roll=free_roll,
+                         max_reseeds=180, preferred_clearance=0.005, stage=f'pick_{name}')
+            plan.append(q)
+        return plan
+
     def _ik(self, targets, q0, *, use_waist=False, free_normal_roll=False,
             max_reseeds=180, preferred_clearance=0.005, collision_obstacles=(),
             allowed_obstacle_links=(), minimum_joint_margins=None, stage='ik'):
@@ -820,8 +844,9 @@ class ManipulationServer(Node):
         try:
             if mode not in ('physics', 'assisted'):
                 raise ValueError('grasp_mode must be physics or assisted')
-            await self._wait(lambda: self.joints is not None and self.scenario is not None,
-                             'scenario and joint states')
+            await self._wait(lambda: self.joints is not None and self.scenario is not None
+                             and self.box_pose is not None,
+                             'scenario, joint states and ground-truth box pose')
             record = self._scenario_record()
             size = self._size(handle.request.object_size, record.box.size)
             squeeze_target = (self.assisted_squeeze_m if mode == 'assisted' else self.squeeze_m)
@@ -847,19 +872,32 @@ class ManipulationServer(Node):
                                            'contact_offset': self.contact_offset}, 0.52))
             if mode == 'assisted':
                 q = assisted_approach_seed()
-            for name, offsets, progress in stages:
-                target_fn = assisted_palm_targets if mode == 'assisted' else palm_targets
-                targets = target_fn(box_local, size, **offsets)
-                q = self._ik(targets, q,
-                             use_waist=(mode == 'assisted'),
-                             free_normal_roll=False,
-                             max_reseeds=(1000 if mode == 'assisted' else 180),
-                             preferred_clearance=(0.015 if mode == 'assisted'
-                                                  and name == 'contact' else 0.005),
-                             stage=f'pick_{name}')
-                await self._stage(handle, Pick, name, progress, q, mode=mode,
-                                  mass=0.0, center=None,
-                                  squeezing=(name == 'squeeze'))
+                for name, offsets, progress in stages:
+                    targets = assisted_palm_targets(box_local, size, **offsets)
+                    q = self._ik(targets, q, use_waist=True, free_normal_roll=False,
+                                 max_reseeds=1000,
+                                 preferred_clearance=(0.015 if name == 'contact' else 0.005),
+                                 stage=f'pick_{name}')
+                    await self._stage(handle, Pick, name, progress, q, mode=mode,
+                                      mass=0.0, center=None, squeezing=False)
+            else:
+                # Plan every physics stage before moving, so that a failed squeeze plan never
+                # leaves the palms at the box. The fixed palm roll keeps the box level; a free
+                # roll is the fallback when no fixed-roll plan keeps 5 mm self-clearance.
+                options = self._physics_roll_options()
+                for index, free_roll in enumerate(options):
+                    try:
+                        plan = self._plan_physics_stages(stages, box_local, size, q, free_roll)
+                        break
+                    except MovePlanError:
+                        if index == len(options) - 1:
+                            raise
+                        self.get_logger().info('physics grasp: retrying with a free palm roll')
+                self.physics_roll = free_roll
+                for (name, _offsets, progress), q in zip(stages, plan):
+                    await self._stage(handle, Pick, name, progress, q, mode=mode,
+                                      mass=0.0, center=None,
+                                      squeezing=(name == 'squeeze'))
             if mode == 'assisted':
                 self.attach_pub.publish(Empty())
                 await self._wait(lambda: all(self.assist_state.get(link) == 'attached'
@@ -904,7 +942,8 @@ class ManipulationServer(Node):
                 lift_q = self._ik(
                     palm_targets(lifted_pose, size, squeeze=squeeze_target,
                                  contact_offset=self.lift_contact_offset), actual_q,
-                    stage='pick_lift')
+                    use_waist=self.physics_use_waist,
+                    free_normal_roll=self.physics_roll, stage='pick_lift')
             if mode == 'assisted':
                 attached = self._attached_box(record.box.name, size, actual_box, actual_q)
                 self.assist_box_in_link = self._attached_box_spec(
@@ -926,6 +965,14 @@ class ManipulationServer(Node):
             self._publish_feedback(handle, Pick, 'verify_hold', 0.85,
                                    'checking that the box stays lifted for two seconds')
             await self._verify_holding(actual_box_world.translation[2], timeout=20.0)
+            held = _pose_se3(self.box_pose)
+            tilt = math.degrees(math.acos(float(np.clip(
+                held.rotation[:, 2] @ box_world.rotation[:, 2], -1.0, 1.0))))
+            self.get_logger().info(
+                f'P1_HELD mode={mode} '
+                f'lift_m={held.translation[2] - actual_box_world.translation[2]:.4f} '
+                f'tilt_deg={tilt:.2f} '
+                f'free_roll={mode == "physics" and self.physics_roll}')
             result.is_holding = True
             _fill_pose(result.grasp_pose.pose, box_world)
             result.grasp_pose.header.frame_id = self.frame

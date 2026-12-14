@@ -23,6 +23,13 @@ install(DIRECTORY trees DESTINATION share/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
+
+  # The real mission_manager against scripted mocks; no Gazebo, so it runs in CI.
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_mission_manager.py
+    TARGET test_mission_manager
+    TIMEOUT 600
+    ENV ROS_DOMAIN_ID=71)
 endif()
 
 ament_package()

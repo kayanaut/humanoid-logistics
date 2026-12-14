@@ -21,11 +21,21 @@ The recorded assisted lift from seed 1 is shown below. This is one passing attem
 
 ![Seed 1 assisted lift, with the box held between both palms](p1_assisted_seed1.gif)
 
-## Decision
+## Decision: the assisted grasp carries G1, and physics-only is reported as a limit
 
-The physics-only rate is well below the 50% decision threshold, so the baseline does not justify building P1 around an unassisted friction grasp. The assisted grasp also misses the required carry behavior at 1/20, so it is **not yet an acceptable workaround**. Do not treat WP1.3 or gate G1 as unblocked by this spike. First keep the box upright through the lift, then repeat both seeded campaigns with the chosen grasp geometry and record the result.
+Physics-only lifts succeeded in 0 of 20 attempts, far below the 50% threshold of the issue's decision rule. The project therefore built G1 on the assisted grasp and reports the physics-only rate as a limit.
 
-The elbow attachment was retained after checking the wrist attachment: Gazebo recognizes `right_wrist_yaw_link`, but the pilot tilted 109.9° and reached 20 Nm peak arm effort. The rubber-hand link name is removed during URDF-to-SDF fixed-joint conversion and cannot be used as the detachable joint's parent.
+The spike's elbow attachment also failed, with 1 success in 20 attempts, so the skill server changed the assist design.
+
+- It anchors the box to `right_wrist_yaw_link` once the palms touch it.
+- It plans the lift with the box as an attached object.
+- It sends gravity and load set-points to stiff P1 arm gains.
+
+With that design, 48 of 50 assisted G1 missions succeeded ([G1 report](../gates/G1_report.md)). The spike's wrist pilot, which tilted 109.9°, ran without these changes.
+
+Contact tuning (issue #9) later re-measured physics-only grasps with the G1 skill server. With a 0.01 m squeeze, 46 of 50 boxes held for 2 s, but half tilted more than 10° ([contact tuning](p1_contact_tuning.md)).
+
+The rubber-hand link name disappears when the URDF is converted to SDF, because the fixed joint is merged. So the detachable joint attaches to the wrist link, not to the hand.
 
 ## Reproduce
 

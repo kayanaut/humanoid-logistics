@@ -31,7 +31,9 @@ The launch starts `gz sim` directly, not through `ros_gz_sim`'s shell wrapper. T
 
 The P1 entry point accepts `seed`, `grasp_mode` (`assisted` or `physics`), `object_source` (`sim_ground_truth` or `fiducial`), `record_profile` and `kpi_output`. See `launch/p1.launch.py` and `scripts/run_p1_campaign.py` for repeatable missions.
 
-## Three simulator tests produce the G0 evidence
+Two P1 arguments serve experiments. `arm_gains` (`p1` or `default`) selects the arm PD gains for both grasp modes; `p1` loads the stiff gains in `config/p1_gains.yaml`. `manipulation_params` names a parameter YAML that overrides the skill server's defaults, and the campaign runner passes it with `--launch-arg manipulation_params:=PATH`.
+
+## Five simulator tests produce the G0 and G1 evidence
 
 The tests carry the ctest label `simulator` and need the GPU container. Each runs in its own ROS domain and Gazebo partition, so they never see another simulation.
 
@@ -44,6 +46,8 @@ scripts/dev.sh sim-test hl_bringup
 | `test_pd_step_response.py` | each of the 29 joints follows a step through the HAL as the predicted second-order response, with gravity sag | `step_response/report.md`, `results.json`, one CSV per joint |
 | `test_controller_ownership_runtime.py` | every joint has one owner; a refused double activation changes nothing; the arms swap bumplessly to the trajectory controller and back, and execute a trajectory | `ownership/report.json` |
 | `test_mcap_roundtrip.py` | a 12 s trial with camera and LiDAR is recorded as MCAP, read back completely and replayed into another domain | `mcap_roundtrip/summary.json`, `bag_info.txt` |
+| `test_estop_during_pick.py` | an E-stop during the lift freezes the arms within 0.1 s, holds them within 0.02 rad and ends the mission `FAILED`; stale joint states engage the watchdog | `safety/estop_during_pick.json` |
+| `test_moveit_execution.py` | OMPL moves to each named state and one Pilz LIN per arm execute through the trajectory controller, with one owner per joint throughout | `moveit/execution.json` |
 
 The step test predicts each joint's response from the URDF: joint-space inertia, the PD gains and the gravity torque at the hold pose. A joint passes when its final value, rise time, overshoot, settling time and peak torque match the prediction within the tolerances in the test.
 

@@ -1,0 +1,51 @@
+seed,held_2s,action_status,clean_trial,lift_m,tilt_deg,free_roll_used,fixed_roll_failed,failure_stage,failure_reason,wall_s
+0,True,SUCCEEDED,True,0.0990,4.68,False,False,,,75.345
+1,True,SUCCEEDED,True,0.0302,21.66,True,True,,,100.382
+2,True,SUCCEEDED,True,0.0968,5.56,False,False,,,89.748
+3,True,SUCCEEDED,True,0.0987,3.80,False,False,,,108.225
+4,True,SUCCEEDED,True,0.0448,28.79,True,True,,,101.074
+5,True,SUCCEEDED,True,0.0970,8.50,False,False,,,82.053
+6,True,SUCCEEDED,True,0.0503,6.43,True,True,,,81.364
+7,True,SUCCEEDED,True,0.0847,13.81,False,False,,,83.159
+8,True,SUCCEEDED,True,0.0886,12.60,False,False,,,74.791
+9,True,SUCCEEDED,True,0.0497,37.32,False,False,,,79.714
+10,True,SUCCEEDED,True,0.0892,8.84,False,False,,,73.135
+11,True,SUCCEEDED,True,0.0589,2.50,True,True,,,85.574
+12,True,SUCCEEDED,True,0.0588,25.53,True,True,,,150.679
+13,True,SUCCEEDED,True,0.0948,7.68,False,False,,,78.53
+14,True,SUCCEEDED,True,0.0881,12.03,False,False,,,92.343
+15,True,SUCCEEDED,True,0.0794,12.02,False,False,,,72.177
+16,True,SUCCEEDED,True,0.0905,10.76,False,False,,,76.738
+17,True,SUCCEEDED,True,0.0446,20.08,True,True,,,69.776
+18,True,SUCCEEDED,True,0.0930,5.11,False,False,,,74.47
+19,True,SUCCEEDED,True,0.0899,11.90,False,False,,,73.859
+20,False,ABORTED,False,,,,True,pick_contact,IK self-collision clearance is -0.012 m; need at least 0.005 m,39.248
+21,True,SUCCEEDED,True,0.0691,3.46,True,True,,,76.299
+22,True,SUCCEEDED,True,0.0959,6.17,False,False,,,83.796
+23,True,SUCCEEDED,True,0.0935,6.56,False,False,,,70.669
+24,True,SUCCEEDED,True,0.1059,5.21,False,False,,,84.022
+25,True,SUCCEEDED,True,0.0818,13.00,False,False,,,70.04
+26,False,ABORTED,False,,,,True,pick_lift,IK self-collision clearance is -0.014 m; need at least 0.005 m,146.436
+27,True,SUCCEEDED,True,0.0964,7.61,False,False,,,75.935
+28,True,SUCCEEDED,True,0.0974,3.84,False,False,,,70.353
+29,True,SUCCEEDED,True,0.0832,11.48,False,False,,,71.068
+30,True,SUCCEEDED,True,0.0872,8.60,False,False,,,77.329
+31,True,SUCCEEDED,True,0.1026,4.44,False,False,,,80.449
+32,True,SUCCEEDED,True,0.0387,19.43,True,True,,,140.74
+33,True,SUCCEEDED,True,0.0357,29.31,True,True,,,77.347
+34,True,SUCCEEDED,True,0.0631,21.69,False,False,,,69.65
+35,True,SUCCEEDED,True,0.0498,15.61,True,True,,,70.455
+36,True,SUCCEEDED,True,0.0528,39.09,False,False,,,71.077
+37,True,SUCCEEDED,True,0.0751,19.47,False,False,,,84.096
+38,True,SUCCEEDED,True,0.0638,24.97,False,False,,,80.708
+39,True,SUCCEEDED,True,0.0942,7.32,False,False,,,72.958
+40,True,SUCCEEDED,True,0.1087,2.94,False,False,,,80.704
+41,True,SUCCEEDED,True,0.1074,2.07,False,False,,,78.789
+42,True,SUCCEEDED,True,0.0870,7.64,False,False,,,75.525
+43,False,ABORTED,False,,,,True,pick_contact,IK self-collision clearance is -0.001 m; need at least 0.005 m,52.244
+44,True,SUCCEEDED,True,0.0968,5.62,False,False,,,83.448
+45,True,SUCCEEDED,True,0.1044,2.27,False,False,,,90.19
+46,True,SUCCEEDED,False,0.0641,24.45,False,False,,node exception or process death,97.399
+47,True,SUCCEEDED,True,0.0951,6.65,False,False,,,82.317
+48,False,ABORTED,False,,,,True,pick_squeeze,IK self-collision clearance is 0.004 m; need at least 0.005 m,51.793
+49,True,SUCCEEDED,True,0.0659,4.40,True,True,,,92.482

@@ -13,7 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Latched P1 E-stop and controller/joint-state watchdog."""
+"""
+Latched P1 E-stop and controller/joint-state watchdog (safety tier T2).
+
+The decisions live in hl_safety.watchdog; this node wires them to ROS. An engaged stop hands
+the upper body to the freeze controllers in one STRICT switch, and retries the switch on every
+watchdog tick until list_controllers confirms the freeze set owns the arms.
+"""
 
 import signal
 import threading
@@ -22,6 +28,7 @@ import time
 from controller_manager_msgs.srv import ListControllers, SwitchController
 from hl_msgs.msg import MissionEvent
 from hl_msgs.srv import SetEStop
+from hl_safety.watchdog import controller_fault, freeze_switch, is_frozen, Watchdog
 import rclpy
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.node import Node
@@ -29,9 +36,6 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool
-
-TRAJECTORY = 'upper_body_trajectory_controller'
-FREEZE = ['arms_freeze_controller', 'waist_yaw_freeze_controller']
 
 
 class SafetySupervisor(Node):
@@ -42,8 +46,9 @@ class SafetySupervisor(Node):
         self.declare_parameter('joint_state_timeout', 1.5)
         self.declare_parameter('startup_grace', 10.0)
         self.period = float(self.get_parameter('watchdog_period').value)
-        self.joint_timeout = float(self.get_parameter('joint_state_timeout').value)
-        self.startup_grace = float(self.get_parameter('startup_grace').value)
+        self.watchdog = Watchdog(time.monotonic(),
+                                 float(self.get_parameter('joint_state_timeout').value),
+                                 float(self.get_parameter('startup_grace').value))
         self.group = ReentrantCallbackGroup()
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
@@ -61,18 +66,16 @@ class SafetySupervisor(Node):
                                                  callback_group=self.group)
         self.create_subscription(JointState, '/joint_states', self._on_joint_state, 10,
                                  callback_group=self.group)
-        self.last_joint_state = None
-        self.started = time.monotonic()
         self.estop = False
+        self.frozen = False
         self.reason = ''
         self._watchdog_future = None
-        self._watchdog_started = None
         self._switching = False
         self.timer = self.create_timer(self.period, self._watchdog, callback_group=self.group)
         self.estop_pub.publish(Bool(data=False))
 
     def _on_joint_state(self, _msg):
-        self.last_joint_state = time.monotonic()
+        self.watchdog.joint_state(time.monotonic())
 
     def _event(self, severity, name, detail):
         event = MissionEvent()
@@ -87,36 +90,37 @@ class SafetySupervisor(Node):
         self.estop_pub.publish(Bool(data=self.estop))
 
     def _watchdog(self):
+        if self._switching:
+            return
+        if self.estop:
+            if not self.frozen:
+                self._try_freeze()
+            return
         now = time.monotonic()
-        if self.estop or self._switching or now - self.started < self.startup_grace:
-            return
-        if self.last_joint_state is not None and now - self.last_joint_state > self.joint_timeout:
-            self._engage('joint_states stale: controller_manager or hardware loop stalled')
-            return
-        if self._watchdog_future is not None:
-            if self._watchdog_future.done():
-                response = self._watchdog_future.result()
-                self._watchdog_future = None
-                self._watchdog_started = None
-                if response is None:
-                    self._engage('controller_manager list_controllers returned no response')
-                    return
-                names = {controller.name: controller.state for controller in response.controller}
-                if names.get('legs_freeze_controller') != 'active':
-                    self._engage('legs_freeze_controller is not active')
-                    return
-                if not any(names.get(name) == 'active' for name in [TRAJECTORY, *FREEZE]):
-                    self._engage('no active upper-body controller')
-                    return
-            elif now - self._watchdog_started > self.joint_timeout:
-                self._watchdog_future = None
-                self._engage('controller_manager watchdog request timed out')
-            return
-        if self.list_client.service_is_ready():
-            self._watchdog_started = now
+        future = self._watchdog_future
+        action, reason = self.watchdog.poll(now, None if future is None else future.done(),
+                                            self.list_client.service_is_ready())
+        if action == 'engage':
+            self._watchdog_future = None
+            self._engage(reason)
+        elif action == 'request':
             self._watchdog_future = self.list_client.call_async(ListControllers.Request())
-        elif now - self.started >= self.startup_grace:
-            self._engage('controller_manager list_controllers service is unavailable')
+        elif future is not None and future.done():
+            self._watchdog_future = None
+            self.watchdog.request_finished()
+            response = future.result()
+            states = None if response is None else {
+                controller.name: controller.state for controller in response.controller}
+            fault = controller_fault(states)
+            if fault:
+                self._engage(fault)
+
+    def _try_freeze(self):
+        try:
+            self._switch_to_freeze()
+        except Exception as error:  # noqa: BLE001
+            self.get_logger().error(
+                f'E-stop is latched but arms are not frozen yet, retrying: {error}')
 
     def _switch_to_freeze(self):
         if not self.list_client.service_is_ready() or not self.switch_client.service_is_ready():
@@ -130,13 +134,10 @@ class SafetySupervisor(Node):
                 if response is None:
                     raise RuntimeError('controller_manager list_controllers returned no response')
                 states = {c.name: c.state for c in response.controller}
-                activate = [name for name in FREEZE if states.get(name) != 'active']
-                deactivate = [name for name in [TRAJECTORY, *FREEZE]
-                              if name not in activate and states.get(name) == 'active'
-                              and name == TRAJECTORY]
-                if not activate and not deactivate:
-                    self._switching = False
+                if is_frozen(states):
+                    self._frozen()
                     return
+                activate, deactivate = freeze_switch(states)
                 request = SwitchController.Request()
                 request.activate_controllers = activate
                 request.deactivate_controllers = deactivate
@@ -149,29 +150,37 @@ class SafetySupervisor(Node):
                 self.get_logger().error(f'failed to inspect controllers for E-stop: {error}')
 
         def finish_switch(done):
-            self._switching = False
             try:
                 response = done.result()
                 if response is None or not response.ok:
+                    self._switching = False
                     self.get_logger().error(
-                        'controller_manager refused the freeze controller switch')
+                        'controller_manager refused the freeze controller switch; retrying')
+                    return
+                self._frozen()
             except Exception as error:  # noqa: BLE001
+                self._switching = False
                 self.get_logger().error(f'freeze controller switch failed: {error}')
 
         future.add_done_callback(finish_list)
+
+    def _frozen(self):
+        self._switching = False
+        if not self.frozen:
+            self.frozen = True
+            self._event(MissionEvent.INFO, 'ESTOP_ARMS_FROZEN', self.reason)
+            self.get_logger().info('E-stop: freeze controllers own the upper body')
 
     def _engage(self, reason):
         if self.estop:
             return
         self.estop = True
+        self.frozen = False
         self.reason = reason
         self._publish_state()
         self._event(MissionEvent.ERROR, 'ESTOP_ENGAGED', reason)
         self.get_logger().error(f'E-stop engaged: {reason}')
-        try:
-            self._switch_to_freeze()
-        except Exception as error:  # noqa: BLE001
-            self.get_logger().fatal(f'E-stop is latched but arms could not be frozen: {error}')
+        self._try_freeze()
 
     def _set_estop(self, request, response):
         if not request.engaged:
@@ -186,21 +195,18 @@ class SafetySupervisor(Node):
         return response
 
     def _reset(self, request, response):
+        response.engaged = self.estop
         if request.engaged:
             response.accepted = False
-            response.engaged = self.estop
             response.message = 'reset request must set engaged=false'
             return response
-        if self._watchdog_future is not None:
+        blocker = self.watchdog.reset_blocker(time.monotonic(),
+                                              self._watchdog_future is not None)
+        if blocker is None and self.estop and not self.frozen:
+            blocker = 'arms are not frozen yet'
+        if blocker:
             response.accepted = False
-            response.engaged = self.estop
-            response.message = 'controller_manager watchdog has not recovered'
-            return response
-        if (self.last_joint_state is None or
-                time.monotonic() - self.last_joint_state > self.joint_timeout):
-            response.accepted = False
-            response.engaged = self.estop
-            response.message = 'joint_states are not fresh'
+            response.message = blocker
             return response
         self.estop = False
         old_reason = self.reason

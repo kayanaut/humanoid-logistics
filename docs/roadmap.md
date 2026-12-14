@@ -1,15 +1,17 @@
 # Roadmap: Humanoid Logistics Simulation (Unitree G1)
 
-**Status:** v0.1, 2026-12-07
+**Status:** v0.1, updated 2026-12-14
 **Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [project_context.md](project_context.md)
 
 ---
 
 ## 1. Summary
 
-The roadmap delivers the **MVP first**. That means a complete, measured box-delivery mission in Gazebo with kinematic locomotion, which takes phases P0–P2. **Dynamic walking (P3) and walking while carrying (P4) follow as gated research milestones.** The architecture lets every locomotion mode use the same `/cmd_vel` interface ([architecture.md §5](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)). As a result, the mission, the KPIs and the stakeholder demo do not depend on the riskiest capability. **P5 is the enterprise extension.** It covers connectivity, cloud batch simulation, the digital twin and real-robot readiness. P5 is not part of the MVP.
+**G1 passed with 48 successful stationary missions out of 50 trials.** The P1 closeout verified the emergency stop during pickup, so P2 starts with the warehouse and the kinematic base. P2 completes the MVP with a measured box-delivery mission in Gazebo. [G1 evidence](gates/G1_report.md)
 
-There are no calendar dates. Each phase has a relative effort estimate and an exit gate with measurable criteria.
+Dynamic walking (P3) and walking while carrying (P4) follow as gated research milestones. Every locomotion mode uses the same `/cmd_vel` interface, so later phases can reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
+
+P5 extends the MVP with connectivity, cloud batch simulation, a digital twin and real-robot readiness. Each phase has an effort estimate and measurable exit criteria.
 
 | Phase | Name | Locomotion mode | Effort | Exit gate |
 |---|---|---|---|---|
@@ -114,10 +116,20 @@ flowchart LR
 **G1 passed on 2026-12-12.** The [gate report](gates/G1_report.md) records 48 successes in 50 seeds and the [comparison](performance/p1_campaign_speedup.md) covers local execution time.
 
 - [x] The stationary robot completed 96% of 50 assisted missions using fiducial perception. The minimum was 90%.
-- [x] The physics-only study measured [0 successes in 20 attempts](performance/p1_squeeze_spike.md). The nonblocking target remains 70%.
+- [x] Physics-only grasps held the box in [46 of 50 trials](performance/p1_contact_tuning.md), above the nonblocking 70% target. Only 25 stayed within 10° of tilt.
 - [x] Median fiducial errors were 4.56 mm and 0.120°, below the limits of 20 mm and 5°.
 - [x] Both execution timeouts ended in `FAILED`. No accepted trial had an unhandled exception.
 - [x] The runner generated an [automatic KPI report](gates/evidence/p1/verified.json) with audited shutdown retries.
+
+#### P1 closeout verified safety, planning and contact, and prepared v1.0.0
+
+The closeout added re-runnable evidence for every open P1 issue on 2026-12-14. The owner publishes `v1.0.0` and closes the issues. [P1 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/1)
+
+1. An E-stop during the lift froze the arms within 0.07 s in three runs, and the mission ended `FAILED`. Stale joint states engaged the watchdog within 1.80 s. [Safety verification](https://github.com/kayanaut/humanoid-logistics/issues/7), [hazard log v1](safety/hazard_log.md)
+2. Nine launch tests drive the real mission manager through its failure paths, and a Groot2 client reads the running tree. [Behaviour tree](https://github.com/kayanaut/humanoid-logistics/issues/6)
+3. MoveIt generated the collision matrix; tests check the named postures, a Pilz squeeze per arm and execution with one owner per joint. [MoveIt verification](https://github.com/kayanaut/humanoid-logistics/issues/3)
+4. Contact tuning froze the physics grasp settings, and physics-only grasps held 46 of 50 boxes. Half of them tilted more than 10°, so placement needs a tilt fix. [Contact tuning](https://github.com/kayanaut/humanoid-logistics/issues/9), [tuning note](performance/p1_contact_tuning.md)
+5. One [`v1.0.0` release note](releases/v1.0.0.md) replaces the interim releases v0.2.0–v0.4.0. [G1 closeout](https://github.com/kayanaut/humanoid-logistics/issues/10)
 
 ### P2: MVP-B, end-to-end mission on a kinematic base (L, 9–14 pw)
 
@@ -133,6 +145,13 @@ flowchart LR
 | WP2.6 | Safety T2 complete: supervisor watchdogs, speed limits while carrying, collision-monitor zones, Foxglove E-stop; fault-injection tests | `hl_safety` v1 |
 | WP2.7 | *(optional)* Perception v2: a learned detector trained on synthetic Gazebo renders, compared against fiducials | `learned` object source |
 | WP2.8 | Stakeholder layout, demo script, experiment runner at scale (50+ trials), KPI report v1 | MVP demo package |
+
+#### P2 starts with the warehouse and planar base
+
+1. Start the warehouse and planar base in parallel. Demos use MCAP playback in Foxglove (Q7); the first timed missions set the G2 mission-time target (Q6). [Kickoff decisions](https://github.com/kayanaut/humanoid-logistics/issues/11) · [Warehouse](https://github.com/kayanaut/humanoid-logistics/issues/12) · [Planar base](https://github.com/kayanaut/humanoid-logistics/issues/13)
+2. Integrate navigation, final approach, and retreat. Investigate the shelf-placement timeouts from P1 seeds 38 and 43 before validating final placement. [Navigation](https://github.com/kayanaut/humanoid-logistics/issues/14) · [Approach and retreat](https://github.com/kayanaut/humanoid-logistics/issues/15) · [Placement follow-up](https://github.com/kayanaut/humanoid-logistics/issues/21)
+3. Connect the full mission and verify recovery from injected faults. [Mission tree](https://github.com/kayanaut/humanoid-logistics/issues/16) · [Safety tests](https://github.com/kayanaut/humanoid-logistics/issues/17)
+4. Package the stakeholder demo and run the G2 acceptance campaign. [Demo and KPI report](https://github.com/kayanaut/humanoid-logistics/issues/19) · [G2 campaign](https://github.com/kayanaut/humanoid-logistics/issues/20)
 
 **Gate G2 (MVP complete)**
 - [ ] ≥ 80% end-to-end mission success over 50 randomised trials (L1, assisted grasp allowed, fiducial perception).
@@ -280,7 +299,7 @@ Likelihood (L) and impact (I) are rated H, M or L.
 | Q3 | Is policy training or fine-tuning **outside** Gazebo acceptable (external GPU trainer, ONNX import into Gazebo), or only pre-trained policies? | Decides the P3 fallbacks and whether P4 is feasible | P3 start |
 | Q4 | Target compute (CPU/GPU) for simulation, and the real-time factor expected in live demos. **Answered 2026-12-07:** the project laptop (i7-13700H, RTX 4050 6 GB, 16 GB RAM) is the reference; it runs P0 at a real-time factor of 0.99 ([baseline](performance/p0_baseline.md)). | Sensor rates, the G0 criterion | P0 |
 | Q5 | Will a physical G1 be available later? | Priority of WP5.6 and how much to invest in HAL fidelity | G2 |
-| Q6 | Target mission time for G2, for example compared with a human cycle time | G2 criterion | P2 start |
-| Q7 | Demo format: live simulation or recorded MCAP playback in Foxglove | Stakeholder layout, hardware needs | P2 |
+| Q6 | Target mission time for G2, for example compared with a human cycle time. **Decided 2026-12-14:** the target is set after the first timed P2 missions; until then G2 records the median without a pass mark. The stationary P1 mission takes a median of 34.3 s. | G2 criterion | First P2 timing runs |
+| Q7 | Demo format: live simulation or recorded MCAP playback in Foxglove. **Answered 2026-12-14:** MCAP playback in Foxglove only. The Stakeholder layout is designed for replay, and demos need no GPU. | Stakeholder layout, hardware needs | P2 |
 | Q8 | P5 scope: which connectivity testbed (for example a 5G campus network) and which digital-twin platform and data format | P5 planning | G2 |
 | Q9 | Team size and skills (ROS 2 / C++ control, MoveIt, perception, simulation, RL) | Converts effort into a calendar; decides whether the P3 spike runs in parallel | Now |

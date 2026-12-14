@@ -102,8 +102,9 @@ def launch_setup(context):
     overrides.write_text(yaml.safe_dump(
         {'controller_manager': {'ros__parameters': {'update_rate': int(cfg['cm_rate'])}}}))
 
+    # The stiff P1 arm gains apply to both grasp modes unless arm_gains:=default.
     gain_file = (str(share('hl_description') / 'config' / 'p1_gains.yaml')
-                 if flag(context, 'p1_stack') and cfg['grasp_mode'] == 'assisted' else '')
+                 if flag(context, 'p1_stack') and cfg['arm_gains'] == 'p1' else '')
     xacro_args = {
         'gain_overrides': gain_file,
         'variant': 'pinned', 'sim': 'true', 'armature': cfg['armature'],
@@ -209,7 +210,7 @@ def launch_setup(context):
                     'ik_seed': int(cfg['ik_seed']),
                     'ik_seed_pick_lift': int(cfg['ik_seed_pick_lift']),
                     'ik_seed_place_carry': int(cfg['ik_seed_place_carry']),
-                }],
+                }, *([cfg['manipulation_params']] if cfg['manipulation_params'] else [])],
             ),
             Node(
                 package='hl_perception',
@@ -290,6 +291,11 @@ def generate_launch_description():
                               choices=['sim_ground_truth', 'fiducial']),
         DeclareLaunchArgument('grasp_mode', default_value='assisted',
                               choices=['physics', 'assisted']),
+        DeclareLaunchArgument('arm_gains', default_value='p1', choices=['p1', 'default'],
+                              description='P1 stack: stiff hl_description/config/p1_gains.yaml '
+                              'or the default motor gains'),
+        DeclareLaunchArgument('manipulation_params', default_value='',
+                              description='P1 stack: extra parameter file for the skill server'),
         DeclareLaunchArgument('ik_seed', default_value='42',
                               description='Deterministic seed for collision-aware IK search'),
         DeclareLaunchArgument('ik_seed_pick_lift', default_value='-1',

@@ -24,6 +24,12 @@ Assisted motion scales velocity and acceleration to 55% of the configured limits
 
 Both arms follow rigid-grasp targets. Assisted mode anchors the box to the right wrist only, which keeps Gazebo's kinematic topology a tree. Physics mode uses palm and box contacts without an attachment.
 
+## Physics mode uses the contact settings frozen by issue #9
+
+`contact.py` holds the physics-grasp defaults that the skill server declares. The palms squeeze 0.01 m into the box with the waist fixed, and the server plans every pick stage before it moves. A free roll about the palm normal is the fallback when no fixed-roll plan keeps 5 mm self-clearance.
+
+A parameter YAML passed through the launch argument `manipulation_params` overrides these defaults for experiments. The [contact tuning note](../../docs/performance/p1_contact_tuning.md) gives the sweep and the 50-trial rate.
+
 ## The collision checks use the URDF primitives and the rendered world
 
 `collision.py` turns every box collision of a static model in a world SDF into an obstacle, and measures robot-to-obstacle and robot-to-robot distances with coal. The robot's collision shapes are primitives, so no meshes are needed.
@@ -32,5 +38,7 @@ Both arms follow rigid-grasp targets. Assisted mode anchors the box to the right
 
 - `test/test_kinematics.py`: palm frames, IK on its own forward kinematics, squeeze geometry for both headings, and reach over every corner of the P1 box ranges and every shelf slot.
 - `test/test_cell_clearance.py`: over 50 seeds, the spawn posture keeps the arms 5 cm or more from cell, box and body, and the pick and place poses keep the arms off the table and the shelf.
+- `test/test_contact_parameters.py`: the server takes its physics defaults from `contact.py`, the box friction stays at or below the palm friction, and the frozen squeeze plans 20 seeds with 5 mm self-clearance.
+- `test/test_pilz_squeeze.py`: on a CPU-only `move_group`, Pilz LIN moves each wrist 5 cm along the palm normal and stays within 1 mm of the line.
 
 See [architecture.md §11](../../docs/architecture.md#11-ros-2-package-layout) and the [roadmap](../../docs/roadmap.md).

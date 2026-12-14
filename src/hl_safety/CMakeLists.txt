@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.22)
 project(hl_safety)
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+
+ament_python_install_package(${PROJECT_NAME})
 
 install(PROGRAMS scripts/safety_supervisor.py
   DESTINATION lib/${PROJECT_NAME})
@@ -9,6 +12,9 @@ install(PROGRAMS scripts/safety_supervisor.py
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
+
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_watchdog test/test_watchdog.py)
 endif()
 
 ament_package()

@@ -243,12 +243,14 @@ def one_trial(seed, args, index):
         f'groot2:={str(args.groot2).lower()}',
         f'record:={str(args.record).lower()}', 'record_profile:=p1',
         f'record_label:={label}', f'record_output:={bag_dir}', f'kpi_output:={kpi_dir}',
+        *args.launch_arg,
     ]
     env['HL_MOVEIT_CAPTURE_DIR'] = str(capture_dir)
     outcome = {
         'utc': stamp, 'seed': seed, 'domain': domain, 'gz_partition': partition,
         'grasp_mode': args.grasp_mode, 'object_source': args.object_source,
         'camera': args.camera, 'lidar': args.lidar, 'groot2': args.groot2,
+        'launch_args': list(args.launch_arg),
         'grasp_only': args.grasp_only, 'workers': args.workers,
         'ik_seed': args.ik_seed,
         'ik_seed_pick_lift': args.ik_seed_pick_lift,
@@ -462,11 +464,15 @@ def main(argv=None):
     parser.add_argument('--record', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--feedback', action=argparse.BooleanOptionalAction, default=False,
                         help='include per-update action feedback in action_output.txt')
+    parser.add_argument('--launch-arg', action='append', default=[], metavar='NAME:=VALUE',
+                        help='extra p1.launch.py argument, e.g. arm_gains:=default')
     parser.add_argument('--run-id', default=datetime.datetime.now(
         datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
     args = parser.parse_args(argv)
     if not args.seeds or len(set(args.seeds)) != len(args.seeds) or min(args.seeds) < 0:
         parser.error('specify unique nonnegative seeds')
+    if any(':=' not in value for value in args.launch_arg):
+        parser.error('--launch-arg takes NAME:=VALUE')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.run_id):
         parser.error('invalid run ID')
     if args.workers < 1:

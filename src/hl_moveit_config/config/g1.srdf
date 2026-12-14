@@ -99,47 +99,124 @@
     <joint name="right_wrist_yaw_joint" value="0.0"/>
   </group_state>
 
-  <disable_collisions link1="pelvis" link2="waist_yaw_link" reason="Adjacent"/>
-  <disable_collisions link1="waist_yaw_link" link2="torso_link" reason="Adjacent"/>
-  <disable_collisions link1="torso_link" link2="head_link" reason="Adjacent"/>
-  <disable_collisions link1="torso_link" link2="left_shoulder_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="torso_link" link2="left_shoulder_roll_link" reason="Never"/>
-  <disable_collisions link1="torso_link" link2="left_shoulder_yaw_link" reason="Never"/>
-  <disable_collisions link1="torso_link" link2="right_shoulder_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="torso_link" link2="right_shoulder_roll_link" reason="Never"/>
-  <disable_collisions link1="torso_link" link2="right_shoulder_yaw_link" reason="Never"/>
-  <disable_collisions link1="left_shoulder_pitch_link" link2="left_shoulder_roll_link" reason="Adjacent"/>
-  <disable_collisions link1="left_shoulder_roll_link" link2="left_shoulder_yaw_link" reason="Adjacent"/>
-  <disable_collisions link1="left_shoulder_yaw_link" link2="left_elbow_link" reason="Adjacent"/>
-  <disable_collisions link1="left_elbow_link" link2="left_wrist_roll_link" reason="Adjacent"/>
-  <disable_collisions link1="left_wrist_roll_link" link2="left_wrist_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="left_wrist_pitch_link" link2="left_wrist_yaw_link" reason="Adjacent"/>
-  <disable_collisions link1="left_wrist_yaw_link" link2="left_rubber_hand" reason="Adjacent"/>
-  <disable_collisions link1="right_shoulder_pitch_link" link2="right_shoulder_roll_link" reason="Adjacent"/>
-  <disable_collisions link1="right_shoulder_roll_link" link2="right_shoulder_yaw_link" reason="Adjacent"/>
-  <disable_collisions link1="right_shoulder_yaw_link" link2="right_elbow_link" reason="Adjacent"/>
-  <disable_collisions link1="right_elbow_link" link2="right_wrist_roll_link" reason="Adjacent"/>
-  <disable_collisions link1="right_wrist_roll_link" link2="right_wrist_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="right_wrist_pitch_link" link2="right_wrist_yaw_link" reason="Adjacent"/>
-  <disable_collisions link1="right_wrist_yaw_link" link2="right_rubber_hand" reason="Adjacent"/>
-  <!-- The vendor collision meshes overlap on these neighbouring links in the home state. -->
+  <!-- BEGIN generated collision matrix -->
+  <!-- collisions_updater with default and always pairs, 10000 trials; urdf_geometry_sha256=f19d3eefd88a762b4da903dc8c30b9a9e118a10daa349b3ccb75db9b760c793f -->
+  <disable_collisions link1="head_link" link2="left_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="left_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="left_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="pelvis_contour_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="head_link" link2="torso_link" reason="Adjacent"/>
+  <disable_collisions link1="left_ankle_pitch_link" link2="left_ankle_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_ankle_pitch_link" link2="left_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_ankle_pitch_link" link2="left_hip_yaw_link" reason="Never"/>
   <disable_collisions link1="left_ankle_pitch_link" link2="left_knee_link" reason="Adjacent"/>
+  <disable_collisions link1="left_ankle_roll_link" link2="left_hip_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_ankle_roll_link" link2="left_knee_link" reason="Never"/>
+  <disable_collisions link1="left_ankle_roll_link" link2="right_ankle_roll_link" reason="Never"/>
+  <disable_collisions link1="left_elbow_link" link2="left_rubber_hand" reason="Never"/>
+  <disable_collisions link1="left_elbow_link" link2="left_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_elbow_link" link2="left_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_elbow_link" link2="left_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="left_elbow_link" link2="left_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_elbow_link" link2="left_wrist_yaw_link" reason="Never"/>
   <disable_collisions link1="left_hip_pitch_link" link2="left_hip_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="left_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="left_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="left_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="pelvis_contour_link" reason="Adjacent"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_hip_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_hip_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="right_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_hip_pitch_link" link2="torso_link" reason="Adjacent"/>
   <disable_collisions link1="left_hip_roll_link" link2="left_hip_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="left_hip_roll_link" link2="left_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_roll_link" link2="left_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_hip_roll_link" link2="pelvis_contour_link" reason="Default"/>
+  <disable_collisions link1="left_hip_roll_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_roll_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_hip_roll_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_roll_link" link2="right_shoulder_roll_link" reason="Never"/>
   <disable_collisions link1="left_hip_yaw_link" link2="left_knee_link" reason="Adjacent"/>
+  <disable_collisions link1="left_hip_yaw_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_hip_yaw_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_rubber_hand" link2="left_wrist_pitch_link" reason="Default"/>
+  <disable_collisions link1="left_rubber_hand" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_rubber_hand" link2="left_wrist_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="left_shoulder_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="left_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="pelvis_contour_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="right_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="torso_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="left_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="pelvis_contour_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_yaw_link" link2="pelvis_contour_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_yaw_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_yaw_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_yaw_link" link2="torso_link" reason="Default"/>
+  <disable_collisions link1="left_wrist_pitch_link" link2="left_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_wrist_pitch_link" link2="left_wrist_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="pelvis_contour_link" link2="right_hip_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="pelvis_contour_link" link2="right_hip_roll_link" reason="Default"/>
+  <disable_collisions link1="pelvis_contour_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="pelvis_contour_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="pelvis_contour_link" link2="right_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="pelvis_contour_link" link2="torso_link" reason="Adjacent"/>
+  <disable_collisions link1="right_ankle_pitch_link" link2="right_ankle_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_ankle_pitch_link" link2="right_hip_roll_link" reason="Never"/>
+  <disable_collisions link1="right_ankle_pitch_link" link2="right_hip_yaw_link" reason="Never"/>
   <disable_collisions link1="right_ankle_pitch_link" link2="right_knee_link" reason="Adjacent"/>
+  <disable_collisions link1="right_ankle_roll_link" link2="right_hip_yaw_link" reason="Never"/>
+  <disable_collisions link1="right_ankle_roll_link" link2="right_knee_link" reason="Never"/>
+  <disable_collisions link1="right_elbow_link" link2="right_hip_pitch_link" reason="Never"/>
+  <disable_collisions link1="right_elbow_link" link2="right_rubber_hand" reason="Never"/>
+  <disable_collisions link1="right_elbow_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="right_elbow_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="right_elbow_link" link2="right_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_elbow_link" link2="right_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_elbow_link" link2="right_wrist_yaw_link" reason="Never"/>
   <disable_collisions link1="right_hip_pitch_link" link2="right_hip_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_hip_pitch_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="right_hip_pitch_link" link2="right_shoulder_roll_link" reason="Never"/>
+  <disable_collisions link1="right_hip_pitch_link" link2="right_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="right_hip_pitch_link" link2="torso_link" reason="Adjacent"/>
   <disable_collisions link1="right_hip_roll_link" link2="right_hip_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_hip_roll_link" link2="right_shoulder_pitch_link" reason="Never"/>
+  <disable_collisions link1="right_hip_roll_link" link2="right_shoulder_roll_link" reason="Never"/>
   <disable_collisions link1="right_hip_yaw_link" link2="right_knee_link" reason="Adjacent"/>
-  <!-- Fixed pelvis contour and distal hand collision meshes overlap at the fixed interfaces. -->
-  <disable_collisions link1="left_hip_pitch_link" link2="pelvis_contour_link" reason="Never"/>
-  <disable_collisions link1="left_hip_roll_link" link2="pelvis_contour_link" reason="Never"/>
-  <disable_collisions link1="right_hip_pitch_link" link2="pelvis_contour_link" reason="Never"/>
-  <disable_collisions link1="right_hip_roll_link" link2="pelvis_contour_link" reason="Never"/>
-  <disable_collisions link1="left_rubber_hand" link2="left_wrist_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="right_rubber_hand" link2="right_wrist_pitch_link" reason="Adjacent"/>
-  <disable_collisions link1="left_wrist_roll_link" link2="left_wrist_yaw_link" reason="Never"/>
-  <disable_collisions link1="right_wrist_roll_link" link2="right_wrist_yaw_link" reason="Never"/>
-  <disable_collisions link1="left_elbow_link" link2="left_wrist_pitch_link" reason="Never"/>
-  <disable_collisions link1="right_elbow_link" link2="right_wrist_pitch_link" reason="Never"/>
+  <disable_collisions link1="right_rubber_hand" link2="right_wrist_pitch_link" reason="Default"/>
+  <disable_collisions link1="right_rubber_hand" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_rubber_hand" link2="right_wrist_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_pitch_link" link2="right_shoulder_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_pitch_link" link2="right_shoulder_yaw_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_pitch_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_pitch_link" link2="torso_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_roll_link" link2="right_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_roll_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_yaw_link" link2="torso_link" reason="Default"/>
+  <disable_collisions link1="right_wrist_pitch_link" link2="right_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_wrist_pitch_link" link2="right_wrist_yaw_link" reason="Adjacent"/>
+  <!-- Manual: overlapping neighbours, see MANUAL in collision_matrix.py -->
+  <disable_collisions link1="left_wrist_roll_link" link2="left_wrist_yaw_link" reason="User"/>  <!-- overlap in 96% of samples -->
+  <disable_collisions link1="right_wrist_roll_link" link2="right_wrist_yaw_link" reason="User"/>  <!-- overlap in 97% of samples -->
+  <disable_collisions link1="left_elbow_link" link2="left_wrist_pitch_link" reason="User"/>  <!-- overlap in 42% of samples -->
+  <disable_collisions link1="right_elbow_link" link2="right_wrist_pitch_link" reason="User"/>  <!-- overlap in 41% of samples -->
+  <disable_collisions link1="left_shoulder_roll_link" link2="torso_link" reason="User"/>  <!-- overlap in 45% of samples -->
+  <disable_collisions link1="right_shoulder_roll_link" link2="torso_link" reason="User"/>  <!-- overlap in 46% of samples -->
+  <!-- END generated collision matrix -->
 </robot>

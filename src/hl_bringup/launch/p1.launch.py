@@ -31,6 +31,8 @@ def generate_launch_description():
         'lidar_rate': '10',
         'grasp_assist': 'true',
         'grasp_mode': 'assisted',
+        'arm_gains': 'p1',
+        'manipulation_params': '',
         'ik_seed': '42',
         'ik_seed_pick_lift': '-1',
         'ik_seed_place_carry': '-1',

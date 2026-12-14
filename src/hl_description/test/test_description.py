@@ -223,6 +223,12 @@ def test_gz_sdf_conversion(tmp_path, sim_urdf):
     # Lumped fixed links survive as frames, so sensor frames remain addressable.
     frames = {f.get('name') for f in model.findall('frame')}
     assert {'d435_link', 'mid360_link', 'imu_in_pelvis', 'camera_color_optical_frame'} <= frames
+    # The palm pads are lumped into the wrist links and keep the SDF default friction (mu = 1).
+    # hl_manipulation.contact.PALM_PAD_MU and the P1 contact tuning rely on this.
+    pads = {c.get('name'): c for c in model.iter('collision') if 'palm_pad' in c.get('name')}
+    assert sorted(pads) == [f'{side}_wrist_yaw_link_fixed_joint_lump__{side}_palm_pad_collision_1'
+                            for side in ('left', 'right')]
+    assert all(pad.find('surface') is None for pad in pads.values())
 
 
 def test_sensor_switches():

@@ -1,0 +1,18 @@
+{
+  "left": {
+    "points": 17,
+    "duration_s": 1.5144450680000001,
+    "stroke_m": 0.05,
+    "max_line_deviation_m": 4.597465012092178e-06,
+    "final_error_m": 3.220378611194659e-08,
+    "progress_monotonic": true
+  },
+  "right": {
+    "points": 17,
+    "duration_s": 1.534765609,
+    "stroke_m": 0.05,
+    "max_line_deviation_m": 4.690023024088405e-06,
+    "final_error_m": 3.262245784887499e-08,
+    "progress_monotonic": true
+  }
+}

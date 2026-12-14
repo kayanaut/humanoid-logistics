@@ -1,0 +1,56 @@
+{
+  "seed": 49,
+  "operator_estop": {
+    "pick_stages_seen": [
+      "above",
+      "contact",
+      "lift",
+      "pre_grasp"
+    ],
+    "stop_to_frozen_sim_s": 0.024,
+    "stop_to_frozen_wall_s": 0.024,
+    "controllers_after_stop": {
+      "upper_body_trajectory_controller": "inactive",
+      "arms_freeze_controller": "active",
+      "waist_yaw_freeze_controller": "active"
+    },
+    "hold_window_s": 2.0,
+    "max_drift_rad": 0.00269,
+    "max_drift_joint": "right_wrist_pitch_joint",
+    "motion_during_settle_rad": 0.00792,
+    "box_z_at_rest_m": 0.849999972738916,
+    "box_z_at_stop_m": 0.8707318933080926,
+    "box_z_end_m": 0.8722171587887815,
+    "max_effort_to_limit_ratio": 0.402,
+    "mission_state": 3,
+    "mission_failure_reason": "E-stop engaged",
+    "new_goal_while_latched_accepted": false,
+    "reset_accepted": true,
+    "reset_message": "stop lock cleared; freeze controllers remain active",
+    "events": [
+      [
+        "ESTOP_ENGAGED",
+        "test: E-stop during lift"
+      ],
+      [
+        "ESTOP_ARMS_FROZEN",
+        "test: E-stop during lift"
+      ],
+      [
+        "ESTOP_RESET",
+        "test: E-stop during lift"
+      ]
+    ]
+  },
+  "watchdog": {
+    "trigger": "joint_state_broadcaster deactivated",
+    "engaged": true,
+    "engage_after_wall_s": 1.8,
+    "reasons": [
+      "joint_states stale: controller_manager or hardware loop stalled"
+    ],
+    "reset_while_stale_accepted": false,
+    "reset_while_stale_message": "joint_states are not fresh",
+    "reset_after_recovery_accepted": true
+  }
+}

@@ -2,12 +2,13 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>hl_safety</name>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <description>Safety supervisor (tier T2): E-stop lock, watchdogs, fall detection, speed limits.</description>
   <maintainer email="hl-maintainers@example.com">humanoid-logistics maintainers</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>hl_msgs</exec_depend>
@@ -15,8 +16,10 @@
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
 
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>python3-pytest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

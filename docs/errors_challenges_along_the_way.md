@@ -1,6 +1,6 @@
 # Errors and challenges along the way
 
-Each problem below now has a fix in the repository. In P0, four problems kept the robot from showing or moving as expected; none was a fault in the simulation itself. In P1, collision checks found three geometry conflicts in the new cell before any of them reached the simulator. Each entry gives the symptom, the cause and the fix.
+Each problem below now has a fix in the repository. In P0, four problems kept the robot from showing or moving as expected; none was a fault in the simulation itself. In P1, collision checks found three geometry conflicts in the new cell before any of them reached the simulator. The P1 closeout found four more problems in its tests and contact sweeps. Each entry gives the symptom, the cause and the fix.
 
 ## Foxglove drew the legs sticking out, because it loads STL meshes Y-up
 
@@ -57,3 +57,27 @@ The palms contact 0.06 m above each box centre. The slot centre sits 0.04 m insi
 - **Symptom.** The P0 demo's reach pose and its return to `stand` crossed the box and the table in the P1 cell.
 - **Cause.** The demo assumed the open P0 cell, with the table 0.75 m away.
 - **Fix.** The demo now starts and ends at the current pose and drops the forward reach. `test_arm_demo.py` checks every pose and the joint paths between them.
+
+## P1 closeout: a 4 cm physics squeeze pushed the elbows into the torso
+
+- **Symptom.** Seven of eight physics-only picks on seeds 0–3 found no squeeze plan. Self-clearance reached at most 3 mm against the required 5 mm.
+- **Cause.** The default squeeze of 0.04 m drove both palms 4 cm into the box. With the waist fixed, the elbows then reached the torso.
+- **Fix.** `hl_manipulation/contact.py` freezes a 0.01 m squeeze and a free palm roll as the fallback plan. `test_contact_parameters.py` replays the planner on 20 seeds with 5 mm clearance.
+
+## P1 closeout: an empty Pick goal sometimes found no ground-truth box pose
+
+- **Symptom.** In parallel physics runs, one pick in eight ended with "ground truth unavailable for an empty Pick goal".
+- **Cause.** The skill server waited for the scenario and the joint states, but not for the first box pose from Gazebo. Under load, the goal arrived first.
+- **Fix.** `manipulation_server.py` now also waits for the box pose before it plans. The later sweeps showed no repeat.
+
+## P1 closeout: the missing-detection test passed on a cached detection
+
+- **Symptom.** The first run of `test_mission_manager.py` case 9 reached SUCCEEDED, although the mock had stopped publishing objects.
+- **Cause.** The mission manager keeps a detection for 1 s, and the mock's last message was still fresh.
+- **Fix.** The mock stops detections, and the test waits 0.5 s before it sends the goal. The case now ends FAILED with "no fresh object detection".
+
+## P1 closeout: palm friction tags never reached the lumped palm pads
+
+- **Symptom.** A `<gazebo reference="*_rubber_hand">` block with `mu1` and `mu2` left the generated SDF unchanged.
+- **Cause.** The URDF-to-SDF step merges each rubber hand into its wrist link, together with the palm pad collision. The tags still name the removed link, so the converter drops them.
+- **Fix.** None is needed for G1. DART combines friction with the minimum, and the pads keep the default μ = 1.0, above the box range of 0.4–0.6. The box μ therefore sets the grip, as `p1_contact_tuning.md` records.

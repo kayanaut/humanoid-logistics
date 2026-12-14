@@ -16,6 +16,13 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_kinematics test/test_kinematics.py TIMEOUT 300)
   ament_add_pytest_test(test_cell_clearance test/test_cell_clearance.py TIMEOUT 600)
+  ament_add_pytest_test(test_contact_parameters test/test_contact_parameters.py TIMEOUT 300)
+  # move_group on the saved robot model, without Gazebo: runs in CI.
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_pilz_squeeze.py
+    TARGET test_pilz_squeeze
+    TIMEOUT 300
+    ENV ROS_DOMAIN_ID=72 HL_EVIDENCE_DIR=${CMAKE_BINARY_DIR}/evidence)
 endif()
 
 ament_package()

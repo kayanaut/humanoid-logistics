@@ -1,0 +1,66 @@
+{
+  "seed": 49,
+  "motions": [
+    {
+      "motion": "ompl:pre_grasp",
+      "error_code": 1,
+      "points": 41,
+      "ownership_polls": 20,
+      "ownership_violations": []
+    },
+    {
+      "motion": "pilz_lin:left:-0.05m",
+      "error_code": 1,
+      "points": 28,
+      "ownership_polls": 13,
+      "ownership_violations": [],
+      "tip_error_m": 0.0211
+    },
+    {
+      "motion": "pilz_lin:left:+0.05m",
+      "error_code": 1,
+      "points": 30,
+      "ownership_polls": 14,
+      "ownership_violations": [],
+      "tip_error_m": 0.0137
+    },
+    {
+      "motion": "pilz_lin:right:-0.05m",
+      "error_code": 1,
+      "points": 28,
+      "ownership_polls": 14,
+      "ownership_violations": [],
+      "tip_error_m": 0.0207
+    },
+    {
+      "motion": "pilz_lin:right:+0.05m",
+      "error_code": 1,
+      "points": 31,
+      "ownership_polls": 15,
+      "ownership_violations": [],
+      "tip_error_m": 0.0134
+    },
+    {
+      "motion": "ompl:carry",
+      "error_code": 1,
+      "points": 17,
+      "ownership_polls": 8,
+      "ownership_violations": []
+    },
+    {
+      "motion": "ompl:pre_place",
+      "error_code": 1,
+      "points": 16,
+      "ownership_polls": 8,
+      "ownership_violations": []
+    },
+    {
+      "motion": "ompl:home",
+      "error_code": 1,
+      "points": 47,
+      "ownership_polls": 22,
+      "ownership_violations": []
+    }
+  ],
+  "scene_objects": 10
+}

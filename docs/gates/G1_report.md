@@ -9,7 +9,7 @@ The campaign took 861.0 s of run time, including three shutdown retries. Four wo
 | Criterion | Measured result | Evidence |
 |---|---|---|
 | At least 45 successful missions in 50 seeds | 48 successes and 2 failures. The 95% Wilson interval spans 86.5% to 98.9%. | [Per-seed results](evidence/p1/verified.csv) |
-| Report the physics-only grasp rate | The earlier contact study measured 0 successes in 20 attempts. The 70% target remains open and does not block G1. | [Physics-only measurements](../performance/p1_squeeze_spike.csv) |
+| Report the physics-only grasp rate | The earlier contact study measured 0 successes in 20 attempts. After the gate, contact tuning held 46 of 50 boxes for 2 s (92%), above the nonblocking 70% target; 25 stayed within 10° of tilt. | [Physics-only measurements](../performance/p1_squeeze_spike.csv), [contact tuning](../performance/p1_contact_tuning.md) |
 | Median errors at most 20 mm and 5° | The median of each seed's fiducial medians was 4.56 mm and 0.120°. | [KPI summary](evidence/p1/verified.json) |
 | Defined outcomes and zero unhandled exceptions | The two mission failures ended in `FAILED`. The accepted runs had no uncaught exceptions, process deaths or safety stops. | [Original attempts](evidence/p1/acceptance.csv) and [shutdown retries](evidence/p1/retry.csv) |
 | Automatic KPI report | The campaign collected one audited outcome per seed, with separate records for the three repeated attempts. | [Summary and recording hashes](evidence/p1/verified.csv) |
@@ -38,7 +38,7 @@ Both seeds passed separate two-worker diagnostics at 25% and 55% scaling for thi
 
 The robot used a right-wrist attachment and coordinated both hands. The headless simulation rendered the RGB-D camera and GPU LiDAR. Each trial checked nonempty RGB, depth and point-cloud messages.
 
-The lean recordings retain perception outputs and ground truth. They omit raw sensor streams. A separate ground-truth, sensorless physics diagnostic on seed 0 stopped at 3 mm squeeze clearance against a 5 mm requirement.
+The lean recordings retain perception outputs and ground truth. They omit raw sensor streams. A separate ground-truth, sensorless physics diagnostic on seed 0 stopped at 3 mm squeeze clearance against a 5 mm requirement. Contact tuning later removed this stop with a 0.01 m squeeze.
 
 A separate native Gazebo stop experiment did not resolve shutdown hangs. Two of four trials still required forced stops, and one other trial timed out during attachment. The runner retains its original signal handling for Gazebo.
 

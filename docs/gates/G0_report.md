@@ -1,6 +1,6 @@
 # Gate G0 report: the G1 is controllable in Gazebo
 
-**G0 passed on 2026-12-07.** Every criterion is met with evidence that a reader can re-run; the first GitHub CI run confirms criterion 4a after the first push. The visual check in the Foxglove app passed on 2026-12-07, after a layout fix for turned meshes.
+**G0 passed on 2026-12-07.** Every criterion is met with evidence that a reader can re-run; GitHub CI confirmed criterion 4a on the P0 commit. The visual check in the Foxglove app passed on 2026-12-07, after a layout fix for turned meshes.
 
 | #  | G0 criterion (roadmap §P0)                                                                                                       | Result                                                   | Evidence                                                                                                                                              |
 | -- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -9,7 +9,7 @@
 | 2b | Real-time factor ≥ 0.8 with the camera and LiDAR on                                                                              | **Met**                                            | 0.99 headless; 0.97 with Foxglove and recording; 0.96 with the Gazebo GUI ([baseline](../performance/p0_baseline.md))                                  |
 | 3a | Foxglove shows the robot model, TF, camera and point cloud                                                                        | **Met**                                            | [Bridge check](evidence/foxglove/check.json) and [app view](evidence/foxglove/app_view.png): the layout shows model, TF, both images and point cloud |
 | 3b | An MCAP recording is made and replayed                                                                                            | **Met**                                            | [Round trip](evidence/mcap_roundtrip/summary.json): 6,607 messages recorded and all read back; all 12 continuous and latched topics received on replay |
-| 4a | CI is green                                                                                                                       | **Met locally**; GitHub runs it on the first push | [CI summary](evidence/ci/summary.md): 275 tests, 0 failures, on a clean copy in the CI image                                                           |
+| 4a | CI is green                                                                                                                       | **Met** on GitHub and locally | [CI summary](evidence/ci/summary.md): 275 tests, 0 failures; [GitHub run 47931032593](https://github.com/kayanaut/humanoid-logistics/actions/runs/47931032593) passed on 2026-12-07 |
 | 4b | The dependency register is reviewed                                                                                               | **Met**                                            | [Dependency register](../dependency_register.md): reviewed 2026-12-07, licenses verified from their texts                                              |
 
 **Question.** P0 had to retire the largest integration risk: does the G1 run in Gazebo under a motor-like PD loop, with its sensors? **Answer.** Yes: the robot holds its pose, and every joint responds as the physics predicts. The full sensor load runs in real time on the reference laptop.
@@ -51,7 +51,7 @@ At least 95 % of each topic's messages arrived on replay, since the replay probe
 
 The first run that day failed on lint findings in four files and on an invalid world file. The world's shelf reused names between its collision and visual elements. After the fixes, the second run passed, and a third run repeated the result on the final tree.
 
-The GitHub workflow runs the identical script on the first push to `main`, and its result completes criterion 4a.
+The GitHub workflow ran the identical script on the P0 commit and passed on 2026-12-07 ([run 47931032593](https://github.com/kayanaut/humanoid-logistics/actions/runs/47931032593)).
 
 The dependency register lists every upstream source and binary package with its version and license. Licenses were read from the license texts: GitHub's label for grove-g1, for example, says "NOASSERTION", while its file is BSD-3-Clause. One candidate, `isri-aist/g1_description`, has no license and is excluded.
 
