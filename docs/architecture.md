@@ -53,7 +53,7 @@ Commands flow down from the mission to the joints, and sensor data flows back up
 | ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | **L0 Simulation**         | Physics, world, sensors                                                            | Gazebo Harmonic (DART), world SDF, G1 model, DetachableJoint, scenario randomiser                                                                                                 | Physics at 1 kHz                              |
 | **L1 Platform / HAL**     | Turns joint commands into torques; exposes sensors as ROS 2                        | `hl_gz_lowcmd_system` (a custom `gz_ros2_control` system), `ros_gz_bridge`, `robot_state_publisher`                                                                       | 500–1000 Hz control, sensors at native rates |
-| **L2 Real-time control**  | Balance or base motion, arm trajectories, joint ownership, controller-level safety | `controller_manager`, `hl_planar_base_controller` / `hl_policy_controller`, `hl_safety_controller`, `hl_freeze_controller`, `JointTrajectoryController`, broadcasters | 50 Hz policy inside a 500–1000 Hz loop       |
+| **L2 Real-time control**  | Balance or base motion, arm trajectories, joint ownership, controller-level safety | `controller_manager`, `hl_planar_base_controller` / `policy_controller`, `hl_safety_controller`, `hl_freeze_controller`, `JointTrajectoryController`, broadcasters | 50 Hz policy inside a 500–1000 Hz loop       |
 | **L3 Robot intelligence** | Perceive, localise, plan motion and paths, run skills                              | Perception and `hl_object_pose_source`, state estimation, Nav2, MoveIt 2, `hl_manipulation`, `hl_locomotion_skills`                                                         | 5–30 Hz                                      |
 | **L4 Orchestration**      | Sequence skills into a mission, handle failures, report status                     | `hl_mission_manager`, BT executor (BT.CPP v4), Groot2                                                                                                        | BT ticks at 10–20 Hz                         |
 | **L5 Application**        | Mission requests from an operator or a test                                        | `/hl/mission/execute` action, Foxglove panels | On demand                                     |
@@ -71,7 +71,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
 | **L0 Pinned**                | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
 | **L1 Kinematic planar base** | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
-| **L2 Dynamic walking**       | Floating base. The pelvis is welded only during the start-up ramp.                                                                     | `hl_policy_controller` (ONNX velocity policy at 50 Hz) chained into `hl_safety_controller`                                                                                                                       | The same mission, now with real balance                              | P3       |
+| **L2 Dynamic walking**       | Floating base. A detachable pelvis support holds the robot through the policy ramp.                                                     | `policy_controller` (ONNX velocity policy at 50 Hz), with target limits and a captured-pose hold on invalid input; `robot_localization` fuses IMU and stance-foot velocity for odometry | P3 pilot; full mission after G3                                      | P3       |
 | **L3 Walking with payload**  | Same as L2                                                                                                                             | A payload-aware policy, or L2 plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
 
 > **Honesty rule:** the active locomotion mode is shown in Foxglove and stored in every KPI record. An L1 run is reported as "kinematic locomotion", never as walking.
@@ -141,9 +141,9 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 
 | Controller                                                     | Joints                     | Active when                                                                                                        |
 | -------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `legs_freeze_controller`                                     | 12 legs + waist roll/pitch | L0 and L1 always; in L2 and L3, as the emergency fallback                                                          |
+| `legs_freeze_controller`                                     | 12 legs + waist roll/pitch | L0 and L1; inactive in the P3 pilot                                                                                 |
 | `hl_planar_base_controller`                                  | virtual x, y, yaw          | L1                                                                                                                 |
-| `hl_policy_controller` → `hl_safety_controller` (chained) | 12 legs + waist roll/pitch | L2 and L3                                                                                                          |
+| `policy_controller`                                      | 12 legs + waist roll/pitch | P3 pilot; L2 after G3                                                                                              |
 | `waist_yaw_freeze_controller`                                | waist yaw                  | until the upper body is acquired                                                                                   |
 | `arms_freeze_controller`                                     | 14 arm joints              | until the upper body is acquired                                                                                   |
 | `upper_body_trajectory_controller` (JTC)                     | waist yaw + the 14 arm joints | while a manipulation skill holds the upper body; it turns the torso within ±2.618 rad to reach the shelf      |
@@ -153,10 +153,10 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 - **Planar base.** `hl_planar_base_controller` integrates `/cmd_vel` into position and velocity references, and the HAL drives the three virtual joints with the same PD law as the motors.
   - The push is limited to 300 N and 100 N·m. If something blocks the base, the reference waits at most 20 mm ahead of it, so the robot cannot build up force against a table.
   - The virtual yaw drive has a rotor inertia of 1 kg·m², because the waist and the hips give way within one physics step (ADR-15).
-- **Safety controller.** `hl_safety_controller` does three things:
-  - it ramps the policy in from the held pose;
-  - it clamps joint rates;
-  - if it detects divergence (joint velocities above a threshold, or a fall), it performs a STRICT switch to `legs_freeze_controller`.
+- **P3 pilot safety.** `policy_controller` ramps over 2 s, clamps targets to 95% of the URDF joint
+  range, and enforces each URDF velocity limit. Invalid inputs return the policy joints to their
+  captured posture. `p3_monitor.py` latches the E-stop after a fall; the runner closes Gazebo to
+  reset the trial. A dedicated chained safety controller remains a later G3 implementation item.
 
 ---
 
@@ -219,7 +219,13 @@ flowchart TD
 - **`map → odom`.** In simulation this is identity, or comes from ground truth. AMCL on the LiDAR can replace it, so localisation can be benchmarked against ground truth.
 - **`odom → base_footprint → pelvis`.** Published only by `hl_state_estimation`. The source depends on the mode:
   - L0: static transforms; L1: odometry from the virtual joints at 100 Hz, with `map → odom` as identity;
-  - L2 and later: an EKF over IMU and leg kinematics (`robot_localization`), reported against ground truth.
+  - L2 and later: `robot_localization` fuses IMU orientation, angular rate and acceleration with
+    stance-foot leg velocity. The pelvis attitude TF uses IMU roll and pitch plus EKF yaw. Gazebo
+    publishes a separate ground-truth odometry topic for drift and fall-height measurement; that
+    stream does not feed the EKF or TF. The P3 pilot uses the EKF; `state_estimator:=ground_truth`
+    remains a diagnostic.
+    The current stance detector uses ankle height and vertical speed, since the model has no
+    foot-force sensor; WP3.6 must report its drift before Nav2 uses it for acceptance.
 - **Object poses** are *not* TF frames. They travel on `/hl/objects` in `map`, so they do not move when the robot does.
 - **Arm chains.** In the URDF, both hands hang off `torso_link` through the 7-joint arm chains. The diagram abbreviates those chains.
 
@@ -484,6 +490,7 @@ humanoid-logistics/
     ├── hl_description/        # G1 29-DoF xacro (from unitree_ros), sensors, ros2_control tags, pinned/planar/floating variants
     ├── hl_gazebo/             # seeded worlds (P1 cell, P2 warehouse), box models, grasp assist, bridge config
     ├── hl_gz_plugins/         # hl_gz_lowcmd_system (PD HAL), scenario randomiser
+    ├── hl_common/             # start, stop and bounded teardown of the Python nodes
     ├── hl_control/            # controller configs; planar base, policy, safety and freeze controllers; policy ONNX files
     ├── hl_state_estimation/   # odom / TF: ground truth, virtual-joint odometry, EKF
     ├── hl_perception/         # P1 sim-ground-truth and ArUco+depth sources; later learned detectors
@@ -491,7 +498,7 @@ humanoid-logistics/
     ├── hl_moveit_config/      # P1 SRDF, named postures, OMPL and Pilz planners
     ├── hl_manipulation/       # P1 Pick / Place / SetPosture actions and holding/placement checks
     ├── hl_locomotion_skills/  # ApproachObject and Retreat, next to the furniture
-    ├── hl_orchestration/      # mission manager, stationary and delivery trees; later recovery matrix
+    ├── hl_orchestration/      # mission manager, stationary and delivery trees, recovery, pause and resume
     ├── hl_safety/             # P1 E-stop lock and controller/joint-state watchdog
     ├── hl_monitoring/         # Foxglove layouts, MCAP profiles and KPI logger
     ├── hl_experiments/        # P1 grasp spike and seeded mission campaign tools

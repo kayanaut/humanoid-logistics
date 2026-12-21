@@ -81,9 +81,10 @@ class LidarFilter(Node):
         if not self.get_parameter('enabled').value:
             return
         try:
-            # The head does not move against the base, so the latest transform is exact.
+            # Use the transform at acquisition time because the base may move between frames.
             transform = self.tf_buffer.lookup_transform(
-                self.base_frame, cloud.header.frame_id, Time()).transform
+                self.base_frame, cloud.header.frame_id,
+                Time.from_msg(cloud.header.stamp)).transform
         except TransformException as error:
             self.get_logger().warning(f'no transform yet: {error}', throttle_duration_sec=5.0)
             return

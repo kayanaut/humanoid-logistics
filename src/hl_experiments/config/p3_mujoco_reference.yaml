@@ -1,0 +1,58 @@
+# Frozen local CPU MuJoCo reference for the pinned AGILE History bundle.
+# This uses the Unitree MJCF with training armature; it is not Isaac ROS 5.0.
+policy:
+  task: Velocity-G1-History-v0
+  upstream_config_commit: 564e93b21d41b1d8048a224288969fed09727660
+  config: agile_velocity.yaml
+  config_sha256: b2648754c57863704225f47035b6628d6e1a68829673b759bff2e40cced0c0c2
+  model: agile_velocity.onnx
+  model_source_commit: ad4ff6ee6b38da207592b3e71dcee4c118049f6d
+  model_sha256: 8995f2462ba2d0d83afe08905148f6373990d50018610663a539225d268ef33b
+mujoco:
+  version: 3.3.5
+  model: third_party/unitree_g1/g1_29dof_rev_1_0.xml
+  manifest: third_party/unitree_g1/MANIFEST.sha256
+  source_commit: de7f712acbe0b9dde77ca4e1c35183396c2a9b82
+  model_sha256: 165fa7a5275745e45fa25e1bc78010c1055d81bb81c013b3c7bc8b9347a3b9c3
+  armature_kg_m2: 0.02
+  timestep_s: 0.002
+  root_gyro_sensor: imu-pelvis-angular-velocity
+  initial_pelvis_xyz_m: [0.0, 0.0, 0.793]
+  initial_joint_positions_rad:
+    left_hip_pitch_joint: -0.1
+    right_hip_pitch_joint: -0.1
+    left_knee_joint: 0.3
+    right_knee_joint: 0.3
+    left_ankle_pitch_joint: -0.2
+    right_ankle_pitch_joint: -0.2
+  actuator_config: config/joint_actuators.yaml
+  actuator_config_sha256: 69b67250b30eaa6f8166c4bc56c7a93ce250bb55e9922a5ee33bae1fd3fb2478
+gantry:
+  reference_release: Isaac ROS 4.6
+  reference_commit: 1ab6302927aeef87a1e2ba04d21c9ea02bc55238
+  reference_file: isaac_ros_deploy_isaac_sim_extension/gantry.py
+  enabled_during_initial_stand_s: 5.0
+  body_name: torso_link
+  body_offset_m: [0.0, 0.0, 0.3]
+  stiffness_n_m: 5000.0
+  damping_n_s_m: 800.0
+  anchor_height_m: 1.5
+  minimum_rope_length_m: 0.1
+controller:
+  period_s: 0.02
+  ramp_time_s: 2.0
+  target_limit_fraction: 0.05
+  maximum_targets_per_update_by_joint_family:
+    hip_pitch_rad_s: 32.0
+    hip_roll_rad_s: 20.0
+    hip_yaw_rad_s: 32.0
+    knee_rad_s: 20.0
+    ankle_pitch_rad_s: 30.0
+    ankle_roll_rad_s: 30.0
+    waist_rad_s: 30.0
+sequence:
+  - {duration_s: 10.0, stage: stand, vx_m_s: 0.0, vy_m_s: 0.0, wz_rad_s: 0.0}
+  - {duration_s: 20.0, stage: forward_walk, vx_m_s: 0.25, vy_m_s: 0.0, wz_rad_s: 0.0}
+  - {duration_s: 10.0, stage: stop_after_walk, vx_m_s: 0.0, vy_m_s: 0.0, wz_rad_s: 0.0}
+  - {duration_s: 10.0, stage: turn, vx_m_s: 0.0, vy_m_s: 0.0, wz_rad_s: 0.2}
+  - {duration_s: 10.0, stage: final_stop, vx_m_s: 0.0, vy_m_s: 0.0, wz_rad_s: 0.0}

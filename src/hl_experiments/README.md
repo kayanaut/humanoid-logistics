@@ -70,4 +70,28 @@ The configurations cover the sensors (none, camera, LiDAR, both), the `controlle
 
 The results and their interpretation are in [docs/performance/p0_baseline.md](../../docs/performance/p0_baseline.md).
 
+## P3 runs walking, alignment, and station navigation campaigns
+
+`run_p3_pilot.py` records the supported-ramp, unsupported-stand, walk, and stop trial. The
+`velocity_step` and `velocity_ramp` profiles measure command tracking. `run_p3_sweep.py` runs the
+one-factor alignment matrix, while `run_p3_navigation.py --mission` sends the no-box station BT.
+Run separate course and station campaigns, then combine their evidence with `summarize_p3_g3.py`.
+
+```bash
+ros2 run hl_experiments run_p3_pilot.py --trials 3 --output data/p3/pilot
+# Add --slurm-queue-s SECONDS when a measured Slurm queue delay is available.
+ros2 run hl_experiments run_p3_sweep.py \
+  --matrix $(ros2 pkg prefix hl_experiments)/share/hl_experiments/config/p3_alignment.yaml
+ros2 run hl_experiments run_p3_navigation.py --trials 20 --output data/p3/g3/course
+ros2 run hl_experiments run_p3_navigation.py --mission --trials 20 \
+  --output data/p3/g3/stations
+ros2 run hl_experiments summarize_p3_g3.py \
+  --course-campaign data/p3/g3/course/campaign.json \
+  --station-campaign data/p3/g3/stations/campaign.json \
+  --output data/p3/g3/g3.json
+```
+
+The host cannot currently build or run the P3 policy stack. The runners save evidence when a
+compatible Gazebo Harmonic host and policy dependencies are available.
+
 See [architecture.md §10](../../docs/architecture.md#10-observability-data-and-experiments) and the [roadmap](../../docs/roadmap.md).

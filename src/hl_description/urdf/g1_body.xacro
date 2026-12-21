@@ -7,7 +7,7 @@
   (xacro param armature, values from config/joint_actuators.yaml).
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="g1_body" params="armature:=true">
+  <xacro:macro name="g1_body" params="armature:=true foot_contact_radius:=0.005">
     <material name="dark">
       <color rgba="0.2 0.2 0.2 1" />
     </material>
@@ -218,25 +218,25 @@
       <collision name="left_ankle_roll_link_collision">
         <origin xyz="-0.05 0.025 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="left_ankle_roll_link_collision_1">
         <origin xyz="-0.05 -0.025 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="left_ankle_roll_link_collision_2">
         <origin xyz="0.12 0.03 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="left_ankle_roll_link_collision_3">
         <origin xyz="0.12 -0.03 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
     </link>
@@ -410,25 +410,25 @@
       <collision name="right_ankle_roll_link_collision">
         <origin xyz="-0.05 0.025 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="right_ankle_roll_link_collision_1">
         <origin xyz="-0.05 -0.025 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="right_ankle_roll_link_collision_2">
         <origin xyz="0.12 0.03 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
       <collision name="right_ankle_roll_link_collision_3">
         <origin xyz="0.12 -0.03 -0.03" rpy="0 0 0" />
         <geometry>
-          <sphere radius="0.005" />
+          <sphere radius="${foot_contact_radius}" />
         </geometry>
       </collision>
     </link>

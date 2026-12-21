@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Spawn after g1 so DetachableJoint sees its child model before the policy starts. -->
+<sdf version="1.11">
+  <model name="pelvis_support">
+    <static>true</static>
+    <link name="support_link">
+      <inertial><mass>1</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz>
+        <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+    </link>
+    <plugin filename="gz-sim-detachable-joint-system"
+      name="gz::sim::systems::DetachableJoint">
+      <parent_link>support_link</parent_link>
+      <child_model>g1</child_model>
+      <child_link>pelvis</child_link>
+      <detach_topic>/model/pelvis_support/detachable_joint/detach</detach_topic>
+      <attach_topic>/model/pelvis_support/detachable_joint/attach</attach_topic>
+      <output_topic>/model/pelvis_support/detachable_joint/state</output_topic>
+    </plugin>
+  </model>
+</sdf>

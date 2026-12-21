@@ -9,7 +9,7 @@
   claim them (config/joint_actuators.yaml). A joint that no controller claims is unpowered.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:='' gain_overrides:='' base_joints base_pose">
+  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:='' gain_overrides:='' command_delay_steps:=0 viscous_friction:=0.0 coulomb_friction:=0.0 base_joints base_pose">
     <xacro:property name="actuators"
       value="${xacro.load_yaml('$(find hl_description)/config/joint_actuators.yaml')['joints']}"/>
     <xacro:property name="initial"
@@ -64,9 +64,9 @@
         <plugin>hl_gz_plugins/LowCmdSystem</plugin>
         <!-- Optional actuator model, all off by default (hl_gz_plugins/README.md). A joint gets the
              DC-motor torque-speed limit when it has a saturation_effort param. -->
-        <param name="command_delay_steps">0</param>
-        <param name="viscous_friction">0.0</param>
-        <param name="coulomb_friction">0.0</param>
+        <param name="command_delay_steps">${int(command_delay_steps)}</param>
+        <param name="viscous_friction">${float(viscous_friction)}</param>
+        <param name="coulomb_friction">${float(coulomb_friction)}</param>
         <!-- Hold the spawn posture with the default gains until a controller claims the joint. -->
         <param name="hold_initial_until_claimed">true</param>
         <!-- Period [s, sim time] of /hl/hal/stats and the HAL diagnostics. -->

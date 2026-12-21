@@ -16,7 +16,8 @@ Our changes to the robot model live in generated files outside `third_party/`. `
 
 | Project | Version read | License, from its text | How we use it | Status |
 |---|---|---|---|---|
-| [nvidia-isaac/WBC-AGILE](https://github.com/nvidia-isaac/WBC-AGILE) | `862d135a` (v1.4.0) | Apache-2.0; BSD-3-Clause only for `third_party/rsl_rl/patches/` | Policy contract (WP0.8); default PD gains in `joint_actuators.yaml` | The ONNX bundle is downloaded in P3, checked by SHA-256 |
+| [nvidia-isaac/WBC-AGILE](https://github.com/nvidia-isaac/WBC-AGILE) | `862d135a` (v1.4.0); deployed model source `ad4ff6ee` | Apache-2.0; BSD-3-Clause only for `third_party/rsl_rl/patches/` | AGILE training policy, actuator gains and model source | P3 fetches the deployed ONNX model and checks SHA-256 `8995f246…268ef33b` |
+| [NVIDIA-ISAAC-ROS/isaac_ros_learned_policies](https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_learned_policies) | `release-5.0` | Apache-2.0 | Shipped `Velocity-G1-History-v0` LEAPP YAML | P3 checks YAML SHA-256 `b2648754…ed0c0c2` and its embedded ONNX SHA-256 |
 | [unitreerobotics/unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) | `4960b847` | Apache-2.0 (file `LICENCE`) | Armature constants and the arm "ready" pose, cited in our configuration | Numbers only, no code |
 | [Adyansh04/grove-g1](https://github.com/Adyansh04/grove-g1) | `ce8a0fa3` | BSD-3-Clause | Design reference: an unclaimed joint is unpowered | Own code written, nothing copied |
 | [NVIDIA-ISAAC-ROS/isaac_ros_deploy](https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_deploy) | `7633a044` | Apache-2.0 | Pattern for the policy runtime (WP3.2) | Not used before P3 |
@@ -28,7 +29,7 @@ Our changes to the robot model live in generated files outside `third_party/`. `
 
 ## 4. The Docker image pins every binary package
 
-The image starts from `ros:jazzy-ros-base@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c` (Ubuntu 24.04). `docker/versions.lock` records all 1,694 installed packages with their versions, 422 of them from ROS 2 Jazzy. CI compares the image with this file and reports any drift (`scripts/ci/build_and_test.sh`).
+The image starts from `ros:jazzy-ros-base@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c` (Ubuntu 24.04). `docker/versions.lock` records all 1,695 installed packages with their versions, 423 of them from ROS 2 Jazzy. CI compares the image with this file and reports any drift (`scripts/ci/build_and_test.sh`).
 
 The table lists the packages our code uses directly, grouped by role. Versions are the Debian package versions of the image built on 2026-12-07; licenses are as declared in `package.xml` or in the Debian copyright file.
 
@@ -65,7 +66,7 @@ The table lists the packages our code uses directly, grouped by role. Versions a
 | Navigation | `navigation2`: `nav2_map_server`, `nav2_planner` with `nav2_navfn_planner`, `nav2_controller` with `nav2_mppi_controller`, `nav2_costmap_2d`, `nav2_bt_navigator`, `nav2_collision_monitor`, `nav2_lifecycle_manager`, `nav2_msgs` | 1.3.14 | Apache-2.0, with BSD-3-Clause parts in `nav2_map_server`, `nav2_navfn_planner` and `nav2_costmap_2d`; MIT for `nav2_mppi_controller` |
 | Mission | `behaviortree_cpp` | 4.11.0 | MIT |
 | Perception | `cv_bridge`, `vision_msgs` | 4.1.0, 4.1.1 | Apache-2.0, with BSD parts in `cv_bridge` |
-| Later phases | `onnxruntime_vendor`, for the P3 policy runtime; not installed yet | 0.1.1 (ONNX Runtime 1.24.3) | Apache-2.0 for the vendor package; ONNX Runtime itself is MIT |
+| P3 build | `onnxruntime_vendor`, CPU policy runtime | 0.1.1 (ONNX Runtime 1.24.3) | Apache-2.0 for the vendor package; ONNX Runtime itself is MIT |
 | Testing | `launch_testing_ament_cmake` / `launch_testing_ros` | 3.4.13 / 0.26.13 | Apache-2.0 |
 | Testing | `ament_cmake_gtest`, `ament_cmake_gmock`, `ament_cmake_pytest` | 2.5.7 | Apache-2.0 |
 | Testing | `ament_lint_auto`, `ament_lint_common` | 0.17.5 | Apache-2.0 |
@@ -98,7 +99,7 @@ The root `LICENSE` holds the Apache-2.0 text, and every `package.xml` declares A
 | Licenses read from the license texts | Done, 2026-12-07 |
 | Vendored files match their manifest | Checked by `test_description.py` on every CI run |
 | Excluded dependencies | `isri-aist/g1_description` |
-| Image versions recorded | `docker/versions.lock`, 1,694 packages; the CI image matched it on 2026-12-07 |
+| Image versions recorded | `docker/versions.lock`, 1,695 packages; updated 2026-12-21 for `onnxruntime_vendor` |
 | Every `package.xml` dependency has a row | Done, 2026-12-07: nine rows added for ROS 2 core, `pluginlib`, `tf2_ros`, `control_msgs`, three Gazebo vendor packages and `git` |
 | Listed versions match `docker/versions.lock` | Done, 2026-12-07: all rows match |
 | Navigation, mission, perception, Pillow, OpenCV and Matplotlib rows | Added or extended 2026-12-16, with versions from `docker/versions.lock` |

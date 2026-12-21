@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- No-box P3 station route: pick station, place station, then return to start. -->
+<root BTCPP_format="4" main_tree_to_execute="P3Stations">
+  <BehaviorTree ID="P3Stations">
+    <Sequence name="walk_between_stations">
+      <NavigateToPose name="walk_to_pick_station" goal="{pick_station_front}"/>
+      <NavigateToPose name="walk_to_place_station" goal="{place_station_front}"/>
+      <NavigateToPose name="walk_to_start" goal="{start}"/>
+    </Sequence>
+  </BehaviorTree>
+</root>

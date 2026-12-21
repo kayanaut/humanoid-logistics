@@ -35,6 +35,9 @@ FOOTPRINT = {
 
 # Volumes whose returns belong to the robot: (x_min, x_max, y_min, y_max, z_min, z_max)
 LEGS_AND_TORSO = (-0.25, 0.25, -0.30, 0.30, 0.02, 1.60)
+# The head LiDAR sees a narrow pelvis-front lip outside the main torso box. Walking lowers its
+# returns to 0.707 m in base_footprint, so keep the filter below the static standing volume.
+TORSO_FRONT_LIP = (0.25, 0.42, -0.18, 0.18, 0.70, 0.95)
 ARMS = {
     HOME: (-0.15, 0.34, -0.48, 0.48, 0.80, 1.40),
     HOLDING: (-0.20, 0.58, -0.45, 0.45, 0.80, 1.45),
@@ -55,4 +58,5 @@ def shows_the_hall(points, arms=HOME):
 
     Far returns stay: they tell the costmap that an obstacle on the way to them has gone.
     """
-    return ~(inside(points, LEGS_AND_TORSO) | inside(points, ARMS[arms]))
+    return ~(inside(points, LEGS_AND_TORSO) | inside(points, TORSO_FRONT_LIP) |
+             inside(points, ARMS[arms]))

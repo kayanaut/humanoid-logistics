@@ -2,7 +2,8 @@
 
 `launch/sim.launch.py` starts the seeded Gazebo cell, G1, controllers, bridge and optional Foxglove/recording. `launch/p1.launch.py` adds MoveIt, perception, manipulation, safety, mission orchestration and KPI logging for a complete P1 mission. `launch/p2.launch.py` runs the same stack in the warehouse, on the planar base, with the delivery mission.
 
-**Status:** the `pinned` (L0) and `planar` (L1) modes run.
+**Status:** `pinned` (L0) and `planar` (L1) keep their existing launch defaults. The opt-in P3
+pilot adds `dynamic` (L2) on a flat, sensorless world.
 
 ## One launch file starts the whole simulation
 
@@ -43,6 +44,25 @@ ros2 action send_goal /hl/mission/execute hl_msgs/action/ExecuteMission \
 ```
 
 `p2.launch.py` only sets other defaults for `p1.launch.py`: the scenario, the locomotion mode, the mission tree, the lift height and the recording profile. Every argument of the P1 stack works with both.
+
+## The P3 pilot runs as a separate opt-in launch
+
+```bash
+ros2 run hl_experiments run_p3_pilot.py --trials 3 --output data/p3/pilot
+```
+
+The runner starts `p3.launch.py` in a fresh ROS domain and Gazebo partition for each trial. The
+launch uses the floating model, neutral arms, flat ground, and `camera:=false lidar:=false`. It
+holds the pelvis with a detachable support through the policy ramp. The command sequence releases
+the support, stands unsupported for 30 s, walks 5 m at 0.25 m/s, and stops.
+
+The MuJoCo reference sequence is reusable:
+
+```bash
+ros2 run hl_experiments p3_command_sequence.py --profile reference --direct-cmd-vel \
+  --enable-nvidia-policy --output data/p3/reference/commands.csv \
+  --ros-args -p use_sim_time:=true
+```
 
 Three arguments make the delivery harder: `obstacles:=2`, `lighting:=varied` (the default here) and `fault:=NAME`. The [hl_gazebo README](../hl_gazebo/README.md) explains them and lists the faults.
 

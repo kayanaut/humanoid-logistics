@@ -158,7 +158,9 @@ def build(source=SOURCE_URDF, actuators=ACTUATORS):
 
     ET.register_namespace('xacro', XACRO_NS)
     robot = ET.Element('robot')
-    macro = ET.SubElement(robot, f'{{{XACRO_NS}}}macro', name='g1_body', params='armature:=true')
+    macro = ET.SubElement(
+        robot, f'{{{XACRO_NS}}}macro', name='g1_body',
+        params='armature:=true foot_contact_radius:=0.005')
 
     for material in root.findall('material'):
         macro.append(material)
@@ -189,6 +191,8 @@ def build(source=SOURCE_URDF, actuators=ACTUATORS):
                 out.append(box_collision(col_name, mesh_points_in_link(col)))
             else:
                 col.set('name', col_name)
+                if name.endswith('ankle_roll_link') and col.find('geometry/sphere') is not None:
+                    col.find('geometry/sphere').set('radius', '${foot_contact_radius}')
                 out.append(col)
         if name in PALM_PAD_LINKS:
             visual = link.find('visual')

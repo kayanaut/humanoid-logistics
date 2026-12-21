@@ -33,3 +33,17 @@ planar:
   inactive: [upper_body_trajectory_controller]
   swaps:
     - [[arms_freeze_controller, waist_yaw_freeze_controller], [upper_body_trajectory_controller]]
+
+# P3 L2: an unanchored floating base. The AGILE History policy owns its 14 training joints;
+# the arms and waist yaw stay in a fixed, zero-radian posture during the pilot.
+dynamic:
+  controllers_file: controllers_pinned.yaml
+  extra_controllers_file: controllers_p3.yaml
+  broadcasters: [joint_state_broadcaster, imu_sensor_broadcaster]
+  initial: policy_active
+  sets:
+    policy_active: [policy_controller, waist_yaw_freeze_controller, arms_freeze_controller]
+    policy_held: [legs_freeze_controller, waist_yaw_freeze_controller, arms_freeze_controller]
+  inactive: [legs_freeze_controller, upper_body_trajectory_controller]
+  swaps:
+    - [[policy_controller], [legs_freeze_controller]]

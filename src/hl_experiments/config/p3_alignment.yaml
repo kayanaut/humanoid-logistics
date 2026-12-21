@@ -1,0 +1,53 @@
+# Each variant changes one field from the baseline. Use three repeats for pilot evidence.
+profile: velocity_step
+repeats: 3
+baseline_launch_args:
+  state_estimator: ekf
+  cm_rate: 500
+  armature: 'true'
+  policy_gain_scale: '1.0'
+  foot_contact_radius: '0.005'
+  command_delay_steps: 0
+  viscous_friction: '0.0'
+  coulomb_friction: '0.0'
+variants:
+  - id: controller_1000_hz
+    factor: controller_update_rate_hz
+    value: 1000
+    launch_args: {cm_rate: 1000}
+  - id: policy_gains_80_percent
+    factor: policy_gain_scale
+    value: 0.8
+    launch_args: {policy_gain_scale: '0.8'}
+  - id: rotor_armature_disabled
+    factor: rotor_armature
+    value: false
+    launch_args: {armature: 'false'}
+  - id: one_step_command_delay
+    factor: command_delay_steps
+    value: 1
+    launch_args: {command_delay_steps: 1}
+  - id: coulomb_friction_0p05
+    factor: coulomb_friction_nm
+    value: 0.05
+    launch_args: {coulomb_friction: '0.05'}
+  - id: viscous_friction_0p01
+    factor: viscous_friction_nm_s_rad
+    value: 0.01
+    launch_args: {viscous_friction: '0.01'}
+  - id: foot_contact_radius_10_mm
+    factor: foot_contact_radius_m
+    value: 0.01
+    launch_args: {foot_contact_radius: '0.01'}
+  - id: physics_step_2_ms
+    factor: physics_step_s
+    value: 0.002
+    world_override: {max_step_size_s: 0.002}
+  - id: bullet_featherstone
+    factor: physics_engine
+    value: bullet-featherstone
+    world_override: {physics_engine: bullet-featherstone}
+  - id: ground_friction_0p6
+    factor: ground_friction_coefficient
+    value: 0.6
+    world_override: {ground_friction: 0.6}

@@ -5,7 +5,14 @@ controller, the controller sets of each locomotion mode, and joint ownership (ar
 
 **Status:** P0: freeze controllers, pinned (L0) configuration. P1: upper-body trajectory controller (waist yaw and both arms).
 P2: planar base controller (L1).
-**Later:** P3: policy and safety controllers.
+**P3 pilot:** the `dynamic` activation set loads `policy_controller` for NVIDIA's
+`Velocity-G1-History-v0` bundle. CMake downloads the YAML and ONNX model into the build tree,
+pins the YAML to Isaac ROS learned-policies commit `564e93b` and the model to AGILE commit
+`ad4ff6e`, verifies both SHA-256 hashes, then installs both under
+`share/hl_control/policies/`. This export has no safetensors initial-state file; its recurrent
+feedback tensors start at zero.
+The P3 launch exposes `policy_gain_scale` from 0.25 to 2.0 for the one-factor alignment sweep.
+Its default of 1.0 preserves the exported policy gains.
 
 ## One owner per joint
 
@@ -24,6 +31,7 @@ once (29 in the pinned mode, 32 with the virtual joints of the planar mode), and
 | `upper_body_trajectory_controller` | `JointTrajectoryController` (position + velocity; partial goals allowed) | waist yaw + 14 arm joints | upper body acquired (starts inactive) |
 | `planar_base_controller` | `hl_control/PlanarBaseController` | virtual x, y, yaw | always in L1 |
 | `base_state_broadcaster` | stock | virtual x, y, yaw (read) | always in L1, 100 Hz |
+| `policy_controller` | `hl_control/PolicyController` | History bundle's 14 named leg and waist joints | P3 pilot, 50 Hz |
 | `step_test_controller` | `ForwardCommandController` (position) | all 29 | test only (`config/step_test_controller.yaml`) |
 
 The upper body changes owner in **one STRICT** `switch_controller` call. Both freeze controllers together claim the same 15 joints as the trajectory controller (`swaps` in `config/activation_sets.yaml`):

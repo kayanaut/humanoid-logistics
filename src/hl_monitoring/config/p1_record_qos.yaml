@@ -1,0 +1,16 @@
+# These publishers can send their initial state before recorder discovery.
+/hl/safety/estop:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10
+/hl/sim/scenario:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+/hl/grasp_assist/state:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10

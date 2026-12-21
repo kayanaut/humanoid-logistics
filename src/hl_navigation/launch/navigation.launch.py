@@ -30,6 +30,7 @@ import pathlib
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -42,6 +43,22 @@ def generate_launch_description():
         DeclareLaunchArgument('map', description='map.yaml of the hall'),
         DeclareLaunchArgument('params', default_value=str(config / 'nav2.yaml'),
                               description='Nav2 parameter file'),
+        DeclareLaunchArgument('cmd_vel_shaping', default_value='false',
+                              choices=['true', 'false'],
+                              description='Raise sub-dead-zone P3 correction commands before '
+                                          'the collision monitor'),
+        DeclareLaunchArgument('minimum_linear_x', default_value='0.2'),
+        DeclareLaunchArgument('minimum_angular_z', default_value='0.2'),
+        DeclareLaunchArgument('input_deadband', default_value='0.05',
+                              description='Ignore tiny Nav2 signals below this magnitude'),
+        Node(
+            package='hl_navigation', executable='cmd_vel_shaper.py', output='screen',
+            condition=IfCondition(LaunchConfiguration('cmd_vel_shaping')),
+            parameters=[{
+                'minimum_linear_x': LaunchConfiguration('minimum_linear_x'),
+                'minimum_angular_z': LaunchConfiguration('minimum_angular_z'),
+                'input_deadband': LaunchConfiguration('input_deadband'),
+            }]),
         Node(package='hl_navigation', executable='lidar_filter.py', output='screen'),
         # Without a name here: it would rename every server in the process.
         Node(

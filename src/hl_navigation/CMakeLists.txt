@@ -30,7 +30,9 @@ target_link_libraries(nav2_servers rclcpp::rclcpp rclcpp_components::component_m
 ament_python_install_package(${PROJECT_NAME})
 install(TARGETS cmd_vel_gate nav2_servers DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/lidar_filter.py DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY maps DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/lidar_filter.py scripts/cmd_vel_shaper.py
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

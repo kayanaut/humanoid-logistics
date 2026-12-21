@@ -1,0 +1,14 @@
+# P3-only controller. sim.launch.py supplies the installed policy YAML path at launch time.
+controller_manager:
+  ros__parameters:
+    policy_controller:
+      type: hl_control/PolicyController
+
+policy_controller:
+  ros__parameters:
+    policy_yaml: ''
+    policy_period_s: 0.02
+    ramp_time_s: 2.0
+    command_timeout_s: 0.5
+    fallback_kp: []
+    fallback_kd: []

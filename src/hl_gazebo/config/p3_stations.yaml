@@ -1,0 +1,5 @@
+# No-box station record used by the P3 Nav2 mission on p3_flat.sdf.
+start_pose: [0.0, 0.0, -1.57079632679]
+pick_station: [5.5, 0.0, 0.0]
+place_station: [5.0, 5.5, 1.57079632679]
+slot_pose: [0.0, 0.0, 0.0, 0.0]

@@ -17,4 +17,24 @@
       acceleration limits. It stops on a command timeout and on the E-stop.
     </description>
   </class>
+  <class
+    name="hl_control/PolicyController"
+    type="hl_control::PolicyController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Runs NVIDIA's Velocity-G1-History-v0 ONNX policy on CPU at 50 Hz and owns the 14
+      policy joints. It resets all feedback history on activation and holds the captured posture
+      when inputs fail validation.
+    </description>
+  </class>
+  <class
+    name="hl_control/PolicyController"
+    type="hl_control::PolicyController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Runs NVIDIA's Velocity-G1-History-v0 ONNX policy on CPU at 50 Hz and owns the 14
+      policy joints. It resets all feedback history on activation and holds the captured posture
+      when inputs fail validation.
+    </description>
+  </class>
 </library>

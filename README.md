@@ -26,6 +26,14 @@
 
 These trials used known seeds. Gate G2 still needs 50 trials on unused seeds and a packaged demo. [Progress towards G2](docs/gates/G2_progress.md)
 
+## A learned policy walks the robot, and gate G3 has not run yet
+
+The pre-trained AGILE velocity policy from NVIDIA walks the G1 in Gazebo behind the same `/cmd_vel` interface. We trained nothing ourselves. [Pilot report](docs/performance/p3_pilot.md)
+
+- The pilot ran 3 of 3 times without a fall. On a 20 m Nav2 course, 3 of 3 runs reached all 12 goals without a fall. [Navigation report](docs/performance/p3_navigation.md)
+- The velocity error was 0.102–0.107 m/s, just above the 0.1 m/s limit of G3. Gait sway causes most of it.
+- The estimated position drifted by 0.6–0.8 m from the true position. This is the largest open risk. [Transfer decision](docs/performance/p3_transfer_decision.md)
+
 ## Stationary handling passed its reliability gate
 
 [![Looping replay of the Unitree G1 lifting a marked box with both hands and placing it on the shelf](docs/media/p1/seed-49-success.gif)](docs/media/p1/seed-49-success.mp4)
@@ -44,7 +52,7 @@ These trials used known seeds. Gate G2 still needs 50 trials on unused seeds and
 | P0    | Control the G1 and record its sensors in Gazebo                                  | [G0 report](docs/gates/G0_report.md)            | Passed                                                                                                         |
 | P1    | Stationary two-handed pick and place                                             | [G1](docs/gates/G1_report.md) · ≥ 90% success | Passed at 96% · [Closeout](docs/roadmap.md#p1-closeout-verified-safety-planning-and-contact-and-prepared-v100) |
 | P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | In progress · [Progress towards G2](docs/gates/G2_progress.md) · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2) |
-| P3    | Dynamic walking in Gazebo                                                        | G3 · Walking feasibility                      | Planned                                                                                                        |
+| P3    | Dynamic walking in Gazebo                                                        | G3 · 20 course runs without a fall            | Pilot done · [Pilot report](docs/performance/p3_pilot.md) · G3 not run yet                                     |
 | P4    | Walk while carrying a box                                                        | G4 · ≥ 70% mission success                   | Planned                                                                                                        |
 | P5    | Remote monitoring, cloud simulation, and real-robot readiness                    | Feasibility report                             | Planned                                                                                                        |
 

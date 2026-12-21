@@ -33,6 +33,7 @@ BROADCASTER_TYPES = {
 }
 JOINT_CONTROLLER_TYPES = {
     'hl_control/FreezeController',
+    'hl_control/PolicyController',
     'hl_control/PlanarBaseController',
     'joint_trajectory_controller/JointTrajectoryController',
     'forward_command_controller/ForwardCommandController',
@@ -76,6 +77,13 @@ class Mode:
     def joints(self, controller):
         if self.types[controller] in BROADCASTER_TYPES:
             return []
+        if self.types[controller] == 'hl_control/PolicyController':
+            share = pathlib.Path(get_package_share_directory('hl_control'))
+            bundle = load(share / 'policies' / 'Velocity-G1-History-v0' /
+                          'agile_velocity.yaml')
+            model = bundle['models']['Velocity-G1-History-v0']
+            target = next(item for item in model['outputs'] if item['name'] == 'action_joint_pos')
+            return target['element_names'][0]
         return list(self.controller_params(controller)['joints'])
 
 

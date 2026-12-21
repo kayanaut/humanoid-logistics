@@ -30,6 +30,10 @@
   <xacro:arg name="pelvis_height" default=""/>
   <xacro:arg name="base_pose" default="0 0 0"/>
   <xacro:arg name="armature" default="true"/>
+  <xacro:arg name="foot_contact_radius" default="0.005"/>
+  <xacro:arg name="command_delay_steps" default="0"/>
+  <xacro:arg name="viscous_friction" default="0.0"/>
+  <xacro:arg name="coulomb_friction" default="0.0"/>
   <xacro:arg name="sim" default="true"/>
   <xacro:arg name="camera" default="true"/>
   <xacro:arg name="lidar" default="true"/>
@@ -56,7 +60,8 @@
 
   <!-- Links and joints generated from the vendored Unitree URDF. -->
   <xacro:include filename="$(find hl_description)/urdf/g1_body.xacro"/>
-  <xacro:g1_body armature="$(arg armature)"/>
+  <xacro:g1_body armature="$(arg armature)"
+    foot_contact_radius="$(arg foot_contact_radius)"/>
 
   <!-- Camera optical frame (REP 103: z forward, x right, y down). The depth image is aligned to
        the colour image, so both use this frame. -->
@@ -141,6 +146,24 @@
     <xacro:include filename="$(find hl_description)/urdf/g1_ros2_control.xacro"/>
     <xacro:g1_ros2_control posture="$(arg posture)" controllers_file="$(arg controllers_file)"
       controllers_overrides="$(arg controllers_overrides)" gain_overrides="$(arg gain_overrides)"
+      command_delay_steps="$(arg command_delay_steps)"
+      viscous_friction="$(arg viscous_friction)" coulomb_friction="$(arg coulomb_friction)"
       base_joints="${base_joints if planar_attachment else dict()}" base_pose="${base_pose}"/>
+  </xacro:if>
+
+  <!-- P3 publishes the floating model pose as simulation-only diagnostic ground truth. -->
+  <xacro:if value="${variant == 'floating' and '$(arg world_attachment)' == 'true'}">
+    <gazebo>
+      <plugin filename="gz-sim-pose-publisher-system"
+        name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_model_pose>true</publish_model_pose>
+        <publish_collision_pose>false</publish_collision_pose>
+        <publish_visual_pose>false</publish_visual_pose>
+        <publish_nested_model_pose>false</publish_nested_model_pose>
+        <use_pose_vector_msg>true</use_pose_vector_msg>
+        <update_frequency>50</update_frequency>
+      </plugin>
+    </gazebo>
   </xacro:if>
 </robot>

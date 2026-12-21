@@ -80,6 +80,13 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       ros-jazzy-joint-state-publisher-gui \
  && dpkg-query -W -f='${Package}=${Version}\n' | sort > /opt/hl/versions.lock
 
+# CPU inference for the dynamic-walking policy (hl_control).
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends \
+      ros-jazzy-onnxruntime-vendor \
+ && dpkg-query -W -f='${Package}=${Version}\n' | sort > /opt/hl/versions.lock
+
 # Isolate this container's DDS traffic from any ROS installation on the host (the dev host has
 # Jazzy and Kilted installed natively). Overridable at run time.
 # GZ_IP keeps gz-transport discovery on the loopback interface: with host networking, Gazebo

@@ -35,4 +35,5 @@ TEST_P(LoadControllers, PluginIsAvailableToControllerManager)
 
 INSTANTIATE_TEST_SUITE_P(
   HlControl, LoadControllers,
-  ::testing::Values("hl_control/FreezeController", "hl_control/PlanarBaseController"));
+  ::testing::Values("hl_control/FreezeController", "hl_control/PlanarBaseController",
+    "hl_control/PolicyController"));

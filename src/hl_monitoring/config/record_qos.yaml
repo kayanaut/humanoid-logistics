@@ -10,6 +10,21 @@
   durability: transient_local
   history: keep_last
   depth: 100
+/map:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+/lidar/points:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 5
+/hl/navigation/points:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 5
 /hl/safety/estop:
   reliability: reliable
   durability: transient_local

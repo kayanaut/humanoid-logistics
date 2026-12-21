@@ -41,6 +41,10 @@ Four buttons in that layout let an operator act: **E-STOP**, **Reset E-stop**, *
 
 The P2 profile (`config/record_p2.yaml`) adds `/odom`, `/cmd_vel` and the states of the virtual joints to the P1 profile.
 
+The P3 profile records the policy inputs, targets, gains, timing, floating-base ground truth, IMU,
+joint states and HAL diagnostics. `hl_experiments/p3_monitor.py` writes per-sample velocity,
+ankle-link clearance, slip proxy, torque and saturation metrics alongside each MCAP.
+
 The KPI logger checks for nonempty RGB, depth and LiDAR messages once per launch. The recorder requests earlier messages on every topic that sends once, as listed in `config/record_qos.yaml`. Each KPI row gives the cycle time in wall time and in simulation time (`cycle_sim_s`). The column `steps_sim_s` gives the duration of every mission step, for example `pick=10.37;place=8.43`. For a delivery, `failure_code` names the cause of a failure, `recoveries` counts the repeated attempts, and the step `paused` holds the time of a pause. The [campaign audit](../hl_experiments/scripts/audit_p1.py) checks terminal events, hold duration and placement directly from MCAP.
 
 ## Tests

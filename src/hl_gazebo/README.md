@@ -2,7 +2,7 @@
 
 The Gazebo worlds and the bridge between Gazebo and ROS 2. Every mission runs in a seeded world: one seed fixes the heights of the furniture, the box and its pose, so a trial can be repeated exactly.
 
-**Status:** implemented: the P1 cell `config/p1_cell.yaml`, the P2 warehouse `config/p2_warehouse.yaml`, the box catalogue `config/boxes.yaml`, ArUco textures, ground truth and the grasp-assist bridge. The P0 cell `worlds/cell.sdf` stays for the P0 tests.
+**Status:** implemented: the P1 cell, P2 warehouse, P3 flat pilot world, box catalogue, ArUco textures, ground truth and the grasp-assist bridge. The P0 cell remains for P0 tests.
 
 ## One seed renders one cell
 
@@ -82,6 +82,10 @@ The adjacent table and shelf share a level 0.75 m deck. The box centre stays ove
 | `/hl/grasp_assist/state` | same name | `std_msgs/String` | to ROS |
 
 The grasp assist installs one Gazebo `DetachableJoint` on the right wrist-yaw link after contact. One anchor keeps the model's kinematic topology a tree; MoveIt guides both arms along the rigid-grasp targets. Physics mode leaves the box free and relies on contact friction.
+
+P3 spawns `models/p3_pelvis_support.sdf` after the robot. Its `DetachableJoint` holds the pelvis
+while the policy ramps, then `/hl/p3/release_support` removes the support. The pilot world has no
+camera or LiDAR system, so headless control trials do not need GPU rendering.
 
 Gazebo reports each attachment change once. If no report arrives within 1 s, `grasp_assist.py` detaches and attaches again to force a new one.
 

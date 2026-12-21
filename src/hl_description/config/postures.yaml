@@ -22,6 +22,15 @@ postures:
     left_elbow_joint: 0.6
     right_elbow_joint: 0.6
 
+  # AGILE was trained with a neutral upper body. Keep it fixed during the P3 control-only pilot.
+  p3_walk:
+    left_hip_pitch_joint: -0.1
+    right_hip_pitch_joint: -0.1
+    left_knee_joint: 0.3
+    right_knee_joint: 0.3
+    left_ankle_pitch_joint: -0.2
+    right_ankle_pitch_joint: -0.2
+
   home:
     # Spawn and rest posture in the P1 cell (hl_gazebo config/p1_cell.yaml): 'stand' legs, the
     # forearms raised and turned outward. The hands rest beside the table at about

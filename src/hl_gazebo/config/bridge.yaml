@@ -47,3 +47,27 @@
   ros_type_name: tf2_msgs/msg/TFMessage
   gz_type_name: gz.msgs.Pose_V
   direction: GZ_TO_ROS
+
+# Floating-base P3 pilot pose for diagnostics only. The policy itself uses proprioception.
+- ros_topic_name: /hl/sim/ground_truth/robot_pose
+  gz_topic_name: /model/g1/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /hl/p3/release_support
+  gz_topic_name: /model/pelvis_support/detachable_joint/detach
+  ros_type_name: std_msgs/msg/Empty
+  gz_type_name: gz.msgs.Empty
+  direction: ROS_TO_GZ
+- ros_topic_name: /hl/p3/support_state
+  gz_topic_name: /model/pelvis_support/detachable_joint/state
+  ros_type_name: std_msgs/msg/String
+  gz_type_name: gz.msgs.StringMsg
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /hl/p3/contact/ground
+  gz_topic_name: /hl/p3/contact/ground
+  ros_type_name: ros_gz_interfaces/msg/Contacts
+  gz_type_name: gz.msgs.Contacts
+  direction: GZ_TO_ROS

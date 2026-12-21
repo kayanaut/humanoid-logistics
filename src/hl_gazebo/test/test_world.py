@@ -33,7 +33,12 @@ TYPE_PAIRS = {
     'sensor_msgs/msg/CameraInfo': 'gz.msgs.CameraInfo',
     'sensor_msgs/msg/PointCloud2': 'gz.msgs.PointCloudPacked',
     'tf2_msgs/msg/TFMessage': 'gz.msgs.Pose_V',
+    'std_msgs/msg/Empty': 'gz.msgs.Empty',
+    'std_msgs/msg/String': 'gz.msgs.StringMsg',
+    'ros_gz_interfaces/msg/Contacts': 'gz.msgs.Contacts',
 }
+# Everything flows from Gazebo to ROS, except the command that releases the P3 pelvis support.
+TO_GAZEBO = {'/hl/p3/release_support'}
 
 
 @pytest.mark.parametrize('world', WORLDS, ids=lambda p: p.name)
@@ -44,6 +49,9 @@ def test_world_physics_and_systems(world):
     assert float(physics.find('max_step_size').text) == pytest.approx(0.001)
     assert float(physics.find('real_time_factor').text) == pytest.approx(1.0)
     systems = {p.get('name') for p in root.findall('world/plugin')}
+    if world.name == 'p3_flat_control.sdf':  # control trials run without rendering sensors
+        assert REQUIRED_SYSTEMS - {'gz::sim::systems::Sensors'} <= systems
+        return
     assert REQUIRED_SYSTEMS <= systems
     sensors = root.find("world/plugin[@name='gz::sim::systems::Sensors']")
     assert sensors.find('render_engine').text == 'ogre2'
@@ -63,7 +71,8 @@ def test_bridge_configuration():
     ros_topics = [e['ros_topic_name'] for e in entries]
     assert len(ros_topics) == len(set(ros_topics))
     for entry in entries:
-        assert entry['direction'] == 'GZ_TO_ROS', entry
+        direction = 'ROS_TO_GZ' if entry['ros_topic_name'] in TO_GAZEBO else 'GZ_TO_ROS'
+        assert entry['direction'] == direction, entry
         assert TYPE_PAIRS[entry['ros_type_name']] == entry['gz_type_name'], entry
     assert {'/clock', '/head_camera/color/image_raw', '/head_camera/depth/image_raw',
             '/head_camera/color/camera_info', '/lidar/points',
