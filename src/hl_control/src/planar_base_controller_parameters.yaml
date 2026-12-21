@@ -1,0 +1,51 @@
+hl_planar_base_controller:
+  joints:
+    type: string_array
+    default_value: []
+    description: The virtual joints of the base, in the order x, y, yaw.
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+      unique<>: []
+  max_velocity:
+    type: double_array
+    default_value: [0.5, 0.2, 0.6]
+    description: Largest speed along x and y [m/s] and about yaw [rad/s], in the body frame.
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+      lower_element_bounds<>: [0.0]
+  max_acceleration:
+    type: double_array
+    default_value: [0.5, 0.4, 1.0]
+    description: Largest acceleration while driving [m/s^2, m/s^2, rad/s^2].
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+      lower_element_bounds<>: [0.0]
+  stop_deceleration:
+    type: double_array
+    default_value: [1.5, 1.0, 3.0]
+    description: >
+      Deceleration of a stop [m/s^2, m/s^2, rad/s^2]: after a command timeout and on an E-stop.
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+      lower_element_bounds<>: [0.0]
+  max_lead:
+    type: double_array
+    default_value: [0.02, 0.02, 0.04]
+    description: >
+      Largest lead of the reference over the measured base [m, m, rad]. A late control cycle
+      alone makes 5 mm.
+    read_only: true
+    validation:
+      fixed_size<>: [3]
+      lower_element_bounds<>: [0.0]
+  command_timeout:
+    type: double
+    default_value: 0.5
+    description: The base stops when the last command is older than this [s of simulation time].
+    read_only: true
+    validation:
+      gt<>: [0.0]

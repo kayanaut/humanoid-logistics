@@ -1,8 +1,62 @@
 # hl_navigation
 
-Nav2 configuration (MPPI omnidirectional), maps, collision monitor and the cmd_vel gate.
+Nav2 for the G1 on its planar base, and the velocity gate, which alone moves the base.
 
-**Status:** Skeleton. Implementation starts in P2.
+**Status:** P2. Nav2 walks between the stations and around obstacles that are not on its map. **Later:** limits of a walking robot (P3).
 
+```bash
+ros2 launch hl_bringup p2.launch.py obstacles:=2                       # a delivery around two obstacles
+ros2 launch hl_bringup sim.launch.py locomotion_mode:=planar \
+    scenario:=p2_warehouse navigation:=true                            # Nav2 alone
+```
 
-See [architecture.md §11](../../docs/architecture.md#11-ros-2-package-layout) and the [roadmap](../../docs/roadmap.md).
+## Only the velocity gate publishes `/cmd_vel`
+
+`cmd_vel_gate` passes one source at a time. A command passes only while every source above it has been silent for 0.3 s.
+
+| Priority | Topic | Source |
+|---|---|---|
+| 1 | `/cmd_vel_teleop` | the operator |
+| 2 | `/hl/cmd_vel_skill` | `ApproachObject` and `Retreat` |
+| 3 | `/cmd_vel_nav` | Nav2, after its collision monitor |
+
+- **E-stop.** The gate closes. After the reset, a source that never stopped sending must first fall silent, so a reset cannot restart an old motion.
+- **Box in the hands.** The limits drop from 0.5 m/s, 0.2 m/s and 0.6 rad/s to 0.3 m/s, 0.1 m/s and 0.4 rad/s. The gate also sends the lower limit to Nav2 on `/speed_limit`.
+- **Silence.** The gate stops the base when the moving source stops sending. `/hl/cmd_vel_source` names the source.
+
+The skills bypass the collision monitor on purpose: the robot parks 0.30 m from the box, where a monitor would always stop it. They move at 0.25 m/s at most.
+
+## Nav2 knows the furniture and sees the rest
+
+| Part | Choice | Reason |
+|---|---|---|
+| Map | `floor_map.py` draws the table and the truck from the scenario; the dock leveler is a light shade that counts as free floor | anything else is unknown, as in a real hall |
+| Planner | NavFn, for a circle of 0.52 m | never picks a gap that the 0.92 m wide robot cannot pass |
+| Controller | MPPI, omnidirectional, 20 Hz | checks the true footprint; faces its way, because sidesteps are slow |
+| Costmaps | a 3D voxel layer on `/hl/navigation/points` | keeps a low obstacle that the box hides |
+| Collision monitor | slows down so that contact stays 1 s away | independent of the plan |
+| Behaviour tree | `config/navigate.xml`: plans at 1 Hz and tries four times | never spins or reverses blindly; the mission decides on a turn |
+
+Nav2 stops within 0.10 m and 0.10 rad of its goal. The approach skill corrects the rest.
+
+## The LiDAR sees the robot itself
+
+The LiDAR hangs upside down in the head. It sees the arms, and a held box hides the floor up to 3 m ahead. `lidar_filter.py` therefore removes the robot and its box from the cloud.
+
+Far returns stay in the cloud. A ray that ends 8 m away proves that the way there is free, so the costmap can forget a person or a pallet that has left.
+
+`/hl/manipulation/arms` says which volume to remove. It also sets the footprint: wide at the elbows with empty hands, longer with a box. Both shapes live in `hl_navigation/robot_body.py`.
+
+## All Nav2 servers share one process
+
+As separate processes, Nav2 sometimes never started, because the first answer to its lifecycle manager got lost. A standard component container lost such an answer once as well. `nav2_servers` therefore loads all servers itself, without a service call.
+
+One process needs two precautions at shutdown: the order of the servers (`src/nav2_servers.cpp`) and three libraries that stay loaded (`launch/navigation.launch.py`).
+
+## Tests
+
+- `test/test_velocity_gate.cpp`: priorities, scaling, stop lock and restart.
+- `test/test_navigation.py`: the map against the scenario, the filter, both footprints against the robot and every box, and limits that several files share.
+- `hl_gazebo/test/test_warehouse.py`: obstacles leave a way and never touch a waypoint.
+
+See [architecture.md §7](../../docs/architecture.md#7-interfaces-frames-and-timing), [§8](../../docs/architecture.md#8-safety-architecture) and the [roadmap](../../docs/roadmap.md).

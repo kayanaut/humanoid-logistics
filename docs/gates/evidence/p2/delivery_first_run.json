@@ -1,0 +1,104 @@
+{
+ "generated_utc": "2026-12-16T08:46:43.469007+00:00",
+ "workers": 2,
+ "mission": "delivery",
+ "complete_mcap_count": 20,
+ "complete_kpi_count": 20,
+ "detection_measured_count": 19,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "8691fc114c5226588557cfeda17d987b16698e0abfaa14a3935f4ad2d32991e6",
+ "snapshot_manifest": "build/snap_p2/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "trial_count": 20,
+ "successes": 19,
+ "success_rate": 0.95,
+ "success_rate_wilson_95": [
+  0.7638641064874331,
+  0.9911187805671267
+ ],
+ "elapsed_s": 768.288,
+ "trials_per_hour": 89.029,
+ "complete_trial_evidence_count": 19,
+ "infrastructure_failures": 1,
+ "infrastructure_failure_seeds": [
+  3
+ ],
+ "failure_stages": {
+  "grasp_verification": 1
+ },
+ "terminal_states": {
+  "SUCCEEDED": 19
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 17.847,
+  "detection_s": 3.685,
+  "ik_s": 0.226,
+  "planning_s": 0.355,
+  "execution_s": 11.365,
+  "shutdown_s": 3.317,
+  "wall_s": 75.638,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 48.847,
+  "mission_sim_s": 46.767
+ },
+ "real_time_factor_median": 0.965,
+ "real_time_factor_min": 0.824,
+ "step_medians_sim_s": {
+  "walk_to_table": 4.69,
+  "approach_box": 3.66,
+  "pick": 10.46,
+  "leave_table": 2.91,
+  "walk_to_truck": 11.11,
+  "approach_slot": 3.99,
+  "place": 7.94,
+  "leave_truck": 2.3,
+  "check_delivery": 0.15,
+  "accepted": 0.86
+ },
+ "mission_sim_s": {
+  "median": 46.767,
+  "p90": 50.361,
+  "max": 56.808
+ },
+ "forced_shutdowns": 2,
+ "pose_error_median_m": 0.004689737738421977,
+ "pose_error_p90_m": 0.0048470333445731015,
+ "pose_yaw_error_median_deg": 0.09998942641184026,
+ "pose_yaw_error_p90_deg": 0.12239007246091979,
+ "audit": {
+  "checked": 19,
+  "errors": [
+   {
+    "seed": 3,
+    "error": "no median for empty data"
+   },
+   {
+    "error": "missing or duplicated seed"
+   }
+  ]
+ }
+}

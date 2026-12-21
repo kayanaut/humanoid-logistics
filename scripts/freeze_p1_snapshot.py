@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Archive and identify the exact P1 source, container, scenario, and run settings."""
+"""Archive and identify the exact source, container, scenario, and run settings."""
 
 import argparse
 import datetime
@@ -12,7 +12,10 @@ import tarfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DEFAULT_SCENARIO = pathlib.Path('src/hl_gazebo/config/p1_cell.yaml')
+SCENARIOS = {  # by mission
+    'stationary': pathlib.Path('src/hl_gazebo/config/p1_cell.yaml'),
+    'delivery': pathlib.Path('src/hl_gazebo/config/p2_warehouse.yaml'),
+}
 
 
 def _run(*command):
@@ -22,7 +25,9 @@ def _run(*command):
 
 def _source_files():
     raw = _run('git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z')
-    return [pathlib.Path(item) for item in raw.split('\0') if item]
+    # git still lists a file that was deleted or renamed but not committed yet.
+    return [pathlib.Path(item) for item in raw.split('\0')
+            if item and (ROOT / item).is_file()]
 
 
 def _tree_hash(files):
@@ -59,7 +64,9 @@ def main(argv=None):
     parser.add_argument('--output-dir', type=pathlib.Path,
                         default=pathlib.Path('build/p1_speedup/frozen'))
     parser.add_argument('--image', default='humanoid-logistics/dev:jazzy')
-    parser.add_argument('--scenario', type=pathlib.Path, default=DEFAULT_SCENARIO)
+    parser.add_argument('--mission', choices=list(SCENARIOS), default='stationary')
+    parser.add_argument('--scenario', type=pathlib.Path,
+                        help='default: the scenario of the mission')
     parser.add_argument('--seeds', default='0,1,4,6')
     parser.add_argument('--grasp-mode', default='assisted')
     parser.add_argument('--grasp-only', action='store_true')
@@ -89,10 +96,11 @@ def main(argv=None):
     archive_path = output / 'p1_source_snapshot.tar.gz'
     tree_hash, file_hashes = _tree_hash(_source_files())
     archive_hash = _archive(_source_files(), archive_path)
-    scenario_path = (ROOT / args.scenario).resolve()
+    scenario_path = (ROOT / (args.scenario or SCENARIOS[args.mission])).resolve()
     scenario_hash = hashlib.sha256(scenario_path.read_bytes()).hexdigest()
     settings = {
         'seeds': args.seeds,
+        'mission': args.mission,
         'grasp_mode': args.grasp_mode,
         'grasp_only': args.grasp_only,
         'object_source': args.object_source,

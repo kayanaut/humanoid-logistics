@@ -16,7 +16,7 @@ if(BUILD_TESTING)
   find_package(launch_testing_ament_cmake REQUIRED)
   set(_domain 61)
   foreach(_test test_pd_step_response test_controller_ownership_runtime test_mcap_roundtrip
-      test_estop_during_pick test_moveit_execution)
+      test_estop_during_pick test_moveit_execution test_planar_base)
     # ENV is passed through to ament_add_test; it must come before LABELS (a list argument).
     add_launch_test(test/${_test}.py
       TARGET ${_test}

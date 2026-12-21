@@ -141,6 +141,30 @@ def test_world_contents(tmp_path):
     assert len(textures) == len(BOXES['markers']['faces'])
 
 
+def rotation(roll, pitch, yaw):
+    cr, sr, cp, sp = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    return [[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+            [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+            [-sp, cp * sr, cp * cr]]
+
+
+def test_markers_lie_flat_on_their_faces(tmp_path):
+    """Until 2026-12-16 the panels of the four side faces stood edge-on, so no camera read them."""
+    record = scenario.sample(0, CONFIG)
+    root = ET.fromstring(scenario.render_world(record, CONFIG, tmp_path))
+    box = next(m for m in root.iter('model') if m.get('name') == 'box')
+    for face, axes in scenario.FACE_AXES.items():
+        visual = box.find(f"link/visual[@name='marker_{face}']")
+        pose = [float(v) for v in visual.find('pose').text.split()]
+        matrix = rotation(*pose[3:])
+        for column, axis in enumerate(axes):
+            assert [row[column] for row in matrix] == pytest.approx(axis, abs=1e-4), face
+        normal = axes[2]
+        for i in range(3):
+            assert pose[i] == pytest.approx(normal[i] * (record.box.size[i] / 2.0 + 0.0005))
+
+
 def test_marker_ids_are_unique_and_textures_current(tmp_path):
     record = scenario.sample(0, CONFIG)
     ids = list(record.box.markers.values())

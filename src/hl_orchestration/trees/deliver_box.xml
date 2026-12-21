@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<!--
+  Carry one box from the pick table to the truck and come back (P2). The mission manager fills the
+  blackboard from the scenario: the waypoint in front of each station, its heading, the box, its
+  slot and the start. Nav2 walks to the waypoints, with the arms at home or around the box.
+
+  The names of the leaves are the mission steps in /hl/mission/status and in the KPI table.
+  Recover runs its first child again after a failure; its second child prepares each new attempt.
+  Every limit stands in this file (docs/architecture.md, section 9.4).
+-->
+<root BTCPP_format="4" main_tree_to_execute="DeliverBox">
+  <BehaviorTree ID="DeliverBox">
+    <Sequence>
+      <SubTree ID="AcquireBox" _autoremap="true"/>
+      <SubTree ID="DeliverToTruck" _autoremap="true"/>
+      <SubTree ID="ReturnToStart" _autoremap="true"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="AcquireBox">
+    <Sequence>
+      <Recover name="go_to_table" retries="2">
+        <NavigateToPose name="walk_to_table" goal="{pick_station_front}"/>
+        <SubTree ID="LookAgain" _autoremap="true"/>
+      </Recover>
+      <Recover name="find_box" retries="2">
+        <DetectObject name="detect_object" pose="{object_pose}" size="{object_size}"
+                      source="{object_source}" min_height="0.6"/>
+        <NavigateToPose name="change_viewpoint" goal="{second_viewpoint}"/>
+      </Recover>
+      <Fallback>
+        <Recover name="take_box" retries="2" attempt="{take_attempt}">
+          <Sequence>
+            <ApproachObject name="approach_box" object_id="{object_id}" pose="{object_pose}"
+                            heading="{pick_station_heading}" standoff="0.30"
+                            offsets="0.0;0.02;-0.01" attempt="{take_attempt}"/>
+            <DetectObject name="detect_parked" pose="{object_pose}" size="{object_size}"
+                          source="{object_source}" min_height="0.6"/>
+            <Pick name="pick" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
+            <Retreat name="leave_table" distance="0.5"/>
+            <IsHolding name="check_hold"/>
+          </Sequence>
+          <Sequence>
+            <Retreat name="step_back_from_box" distance="0.2"/>
+            <DetectObject name="detect_again" pose="{object_pose}" size="{object_size}"
+                          source="{object_source}" min_height="0.6"/>
+          </Sequence>
+        </Recover>
+        <ForceFailure>
+          <Retreat name="give_up_at_table" distance="0.5"/>
+        </ForceFailure>
+      </Fallback>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="DeliverToTruck">
+    <Sequence>
+      <ReactiveSequence>
+        <IsHolding name="watch_box"/>
+        <Recover name="go_to_truck" retries="2">
+          <NavigateToPose name="walk_to_truck" goal="{place_station_front}"/>
+          <SubTree ID="LookAgain" _autoremap="true"/>
+        </Recover>
+      </ReactiveSequence>
+      <Fallback>
+        <Recover name="put_box" retries="2" attempt="{put_attempt}">
+          <Sequence>
+            <ApproachObject name="approach_slot" pose="{target_pose}"
+                            heading="{place_station_heading}" standoff="0.33"
+                            offsets="0.0;0.02;-0.01" attempt="{put_attempt}"/>
+            <Place name="place" pose="{target_pose}" size="{object_size}" mode="{grasp_mode}"/>
+          </Sequence>
+          <Sequence>
+            <IsHolding name="check_box"/>
+            <Retreat name="step_back_from_slot" distance="0.2"/>
+          </Sequence>
+        </Recover>
+        <ForceFailure>
+          <Retreat name="give_up_at_truck" distance="0.5"/>
+        </ForceFailure>
+      </Fallback>
+      <Retreat name="leave_truck" distance="0.5"/>
+      <IsPlaced name="check_delivery" pose="{target_pose}"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="ReturnToStart">
+    <Sequence>
+      <SetPosture name="lower_arms" posture="home"/>
+      <Recover name="go_to_start" retries="2">
+        <NavigateToPose name="walk_to_start" goal="{start}"/>
+        <SubTree ID="LookAgain" _autoremap="true"/>
+      </Recover>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Before a new attempt to walk: give whoever stands in the way time to leave. Then turn on the
+       spot, so that the LiDAR sees what the arms or the box hid before. The turn comes last, so
+       the map is fresh when the robot plans again. -->
+  <BehaviorTree ID="LookAgain">
+    <Sequence>
+      <Wait name="wait_for_path" seconds="5"/>
+      <ForceSuccess>
+        <NavigateToPose name="look_aside" goal="{look_aside}"/>
+      </ForceSuccess>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Runs after a failed step, but not after a cancel: a held box goes back to the table, and
+       empty arms go home. -->
+  <BehaviorTree ID="SafeAbort">
+    <IfThenElse>
+      <IsHolding name="check_hands"/>
+      <Sequence name="SafeSetDown">
+        <Recover name="bring_back" retries="1">
+          <NavigateToPose name="walk_back_to_table" goal="{pick_station_front}"/>
+          <SubTree ID="LookAgain" _autoremap="true"/>
+        </Recover>
+        <ApproachObject name="approach_table" pose="{object_pose}"
+                        heading="{pick_station_heading}" standoff="0.33"/>
+        <Recover name="put_back" retries="1">
+          <Place name="set_down" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
+        </Recover>
+        <Retreat name="leave_set_down" distance="0.5"/>
+        <SetPosture name="lower_arms_after_set_down" posture="home"/>
+      </Sequence>
+      <SetPosture name="lower_arms_after_failure" posture="home"/>
+    </IfThenElse>
+  </BehaviorTree>
+</root>

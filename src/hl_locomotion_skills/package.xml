@@ -3,12 +3,23 @@
 <package format="3">
   <name>hl_locomotion_skills</name>
   <version>1.0.0</version>
-  <description>Locomotion skills: ApproachObject and Retreat actions.</description>
+  <description>Locomotion skills next to the furniture: ApproachObject and Retreat.</description>
   <maintainer email="hl-maintainers@example.com">humanoid-logistics maintainers</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>hl_common</exec_depend>
+  <exec_depend>hl_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 

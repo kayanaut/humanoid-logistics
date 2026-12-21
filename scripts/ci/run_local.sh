@@ -34,7 +34,8 @@ rsync -a --delete \
   "${ROOT}/" "${COPY}/"
 
 set +e
-docker run --rm \
+MEMORY="${HL_MEMORY_LIMIT:-5g}"  # fail in the container instead of freezing the host
+docker run --rm --memory "${MEMORY}" --memory-swap "${MEMORY}" \
   -v "${COPY}:/workspaces/humanoid-logistics" \
   -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
   "${IMAGE}" \

@@ -72,16 +72,37 @@ def summarize(rows, seeds, elapsed, snapshot, root=Path('.')):
         'time_medians_s': {},
     }
     for key in ('startup_s', 'detection_s', 'ik_s', 'planning_s', 'execution_s',
-                'shutdown_s', 'wall_s', 'queue_time_s', 'mission_cycle_s'):
+                'shutdown_s', 'wall_s', 'queue_time_s', 'mission_cycle_s', 'mission_sim_s'):
         samples = [r['timings'][key] for r in valid if key in r['timings']]
         if samples:
             report['time_medians_s'][key] = statistics.median(samples)
+    factors = [r['real_time_factor'] for r in valid if 'real_time_factor' in r]
+    report['real_time_factor_median'] = statistics.median(factors) if factors else None
+    report['real_time_factor_min'] = min(factors) if factors else None
+    steps = [r['steps_sim_s'] for r in valid if r.get('success') and r.get('steps_sim_s')]
+    if steps:
+        # Over the successful missions: a failed one ends early and would shorten the median.
+        report['step_medians_sim_s'] = {
+            step: round(statistics.median(s[step] for s in steps if step in s), 2)
+            for step in dict.fromkeys(name for s in steps for name in s)}
+        times = [r['timings']['mission_sim_s'] for r in valid
+                 if r.get('success') and 'mission_sim_s' in r['timings']]
+        report['mission_sim_s'] = {'median': statistics.median(times),
+                                   'p90': _percentile(times, .9), 'max': max(times)}
+    broken = [r for r in valid if r.get('fault')]
+    if broken:
+        report['faults'] = {
+            name: {'trials': n, 'ended_as_expected': sum(
+                r['fault'] == name and bool(r['as_expected']) for r in broken)}
+            for name, n in Counter(r['fault'] for r in broken).items()}
+    report['forced_shutdowns'] = sum(bool(r.get('forced_shutdown')) for r in rows)
     for key in ('pose_error_median_m', 'pose_yaw_error_median_deg'):
         values = [r[key] for r in valid if key in r]
         report[key] = statistics.median(values) if values else None
         report[key.replace('median', 'p90')] = _percentile(values, .9)
     profile = all(
-        r['grasp_mode'] == 'assisted' and r['object_source'] == 'fiducial'
+        r.get('mission', 'stationary') == 'stationary'
+        and r['grasp_mode'] == 'assisted' and r['object_source'] == 'fiducial'
         and r['camera'] and r['lidar'] and not r['grasp_only']
         and r.get('state') in ('SUCCEEDED', 'FAILED', 'CANCELED')
         and 'pose_error_median_m' in r and 'pose_yaw_error_median_deg' in r
@@ -116,7 +137,7 @@ def write_report(folder, report):
     summary = {k: v for k, v in report.items() if k not in ('tasks', 'trials')}
     (folder / 'kpi_report.json').write_text(json.dumps(summary, indent=2) + '\n')
     lines = [
-        '# P1 campaign results', '',
+        '# Campaign results', '',
         f"{report['successes']} of {len(report['seeds'])} trials succeeded in "
         f"{report['elapsed_s']} s. The run produced {report['complete_trial_evidence_count']} "
         f"complete records and {report['infrastructure_failures']} infrastructure failures.", '',

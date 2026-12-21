@@ -1,0 +1,11 @@
+fault,seed,step,expected,failure_code,as_expected,recoveries,mission_sim_s,real_time_factor,failure_reason,forced_shutdown,bag
+estop,0,walk_to_table,success,,True,0,75.318,0.901,,False,build/runs/stops/estop/task_seed_0/seeds/0/estop/bags/20261216T184130Z_p2_estop_seed_0/20261216T184130Z_p2_estop_seed_0_0.mcap
+estop,1,approach_box,success,,True,0,74.285,0.897,,False,build/runs/stops/estop/task_seed_1/seeds/1/estop/bags/20261216T184130Z_p2_estop_seed_1/20261216T184130Z_p2_estop_seed_1_0.mcap
+estop,2,pick,success,,False,,,,mission action timed out; node exception or process death move_group-20 manipulation_server.py-21; no terminal action result; missing or inconsistent terminal KPI; no rgb data; no depth data; no lidar data; missing or inconsistent safety state; invalid pose_error_median_m; invalid pose_yaw_error_median_deg; missing detection latency,True,build/runs/stops/estop/task_seed_2/seeds/2/estop/bags/20261216T184324Z_p2_estop_seed_2/20261216T184324Z_p2_estop_seed_2_0.mcap
+estop,3,leave_table,success,,True,0,76.875,0.902,,False,build/runs/stops/estop/task_seed_3/seeds/3/estop/bags/20261216T184324Z_p2_estop_seed_3/20261216T184324Z_p2_estop_seed_3_0.mcap
+estop,4,walk_to_truck,success,,True,0,76.64,0.716,,False,build/runs/stops/estop/task_seed_4/seeds/4/estop/bags/20261216T184526Z_p2_estop_seed_4/20261216T184526Z_p2_estop_seed_4_0.mcap
+estop,5,approach_slot,success,,True,0,76.326,0.772,,False,build/runs/stops/estop/task_seed_5/seeds/5/estop/bags/20261216T184745Z_p2_estop_seed_5/20261216T184745Z_p2_estop_seed_5_0.mcap
+estop,6,place,success,,True,0,78.67,0.76,,False,build/runs/stops/estop/task_seed_6/seeds/6/estop/bags/20261216T184904Z_p2_estop_seed_6/20261216T184904Z_p2_estop_seed_6_0.mcap
+estop,7,leave_truck,success,MISPLACED,False,0,64.931,0.859,'is_placed failed: the box is out of sight after the retreat',True,build/runs/stops/estop/task_seed_7/seeds/7/estop/bags/20261216T184959Z_p2_estop_seed_7/20261216T184959Z_p2_estop_seed_7_0.mcap
+estop,8,lower_arms,success,,True,0,80.41,0.738,,False,build/runs/stops/estop/task_seed_8/seeds/8/estop/bags/20261216T185115Z_p2_estop_seed_8/20261216T185115Z_p2_estop_seed_8_0.mcap
+estop,9,walk_to_start,success,,True,0,77.788,0.806,,False,build/runs/stops/estop/task_seed_9/seeds/9/estop/bags/20261216T185156Z_p2_estop_seed_9/20261216T185156Z_p2_estop_seed_9_0.mcap

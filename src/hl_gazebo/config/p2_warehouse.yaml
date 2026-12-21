@@ -1,0 +1,93 @@
+# The P2 warehouse (WP2.1, first slice): a pick table and the open side of a truck on a flat floor.
+# The robot starts at the world origin, walks to the table, and carries the box to the truck.
+# All lengths in m, angles in degrees, masses in kg.
+#
+# Poses of the furniture and of the box are in the frame of their station: the place on the floor
+# where the robot's pelvis nominally stands at work, x towards the furniture. The measured pick
+# and place tolerances (docs/performance/p2_parking_tolerance.md) cover every draw.
+
+world_name: warehouse
+seed_default: 0
+robot_posture: home
+
+# [x, y, heading] in the world
+stations:
+  start: [0.0, 0.0, 0.0]
+  pick: [2.0, 0.0, 0.0]
+  place: [0.4, 2.4, 90.0]
+
+table:
+  front_x: 0.15
+  depth: 0.60
+  y_min: -0.60
+  y_max: 0.60
+  top_height: [0.75, 0.75]
+  thickness: 0.03
+  leg_inset: 0.10
+  colour: [0.65, 0.48, 0.30]
+
+shelf:
+  kind: truck
+  front_x: 0.15
+  depth: 0.80
+  width: 1.50
+  top_height: [0.75, 0.85]
+  thickness: 0.03
+  wall_height: 0.80
+  setback: 0.25          # of the chassis, so that the feet fit below the deck
+  underride: 0.20        # free height below the chassis
+  colour: [0.45, 0.42, 0.38]
+  body_colour: [0.30, 0.42, 0.55]
+  # The robot keeps the box orientation from the pick, relative to its own heading.
+  slot_yaw: 0.0
+  preserve_box_yaw: true
+  slots:
+    - {x: 0.33, y: -0.20}
+    - {x: 0.33, y: 0.00}
+    - {x: 0.33, y: 0.20}
+
+# The steel plate between the dock and the truck. It is flush with the floor: only its look and the
+# map show it, and the robot walks over it as over the rest of the floor.
+dock_leveler:
+  length: 1.20
+  width: 1.50
+  stripe: 0.08           # width of the warning stripe along both sides
+  colour: [0.42, 0.44, 0.47]
+  stripe_colour: [0.85, 0.65, 0.08]
+
+# Third-person camera for GIFs and videos (sim.launch.py media_camera:=true). Pose: x y z [m],
+# roll pitch yaw [rad].
+media_camera:
+  pose: [3.40, -1.50, 2.20, 0.0, 0.36, 2.20]
+  hfov: 1.2
+  width: 960
+  height: 540
+  rate: 10.0
+  topic: /media_camera/image
+
+box:
+  name: box
+  types: [tote_300, tote_260, flat_300]
+  x: [0.30, 0.325]       # 0.15 to 0.175 m behind the table edge
+  y: [-0.15, 0.15]       # the approach centres the robot on the box
+  yaw: [-12.0, 12.0]
+  mass: [0.5, 2.0]
+  mu: [0.4, 0.6]
+
+# Light of the hall (sim.launch.py lighting:=varied), from a dim hall to full sun through the
+# dock door. 1.0 is full brightness. Shadows stay off, because they slow the cameras down.
+lighting:
+  ambient: [0.15, 0.80]
+  sun: [0.10, 1.00]
+  tilt: [0.0, 60.0]      # of the sunlight against the vertical
+
+# The hall on the robot's floor map: [x_min, y_min, x_max, y_max]
+floor: [-2.0, -2.0, 4.0, 4.5]
+
+# Obstacles that are not on the map (sim.launch.py obstacles:=N): the first stands between the
+# table and the truck, the second on the way back to the start.
+obstacles:
+  station_distance: 0.5      # m, of the waypoint in front of each station
+  along: [0.45, 0.55]        # part of the way
+  aside: [-0.15, 0.15]       # m
+  size: [[0.25, 0.40], [0.25, 0.40], [0.40, 1.20]]

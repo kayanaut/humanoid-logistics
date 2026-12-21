@@ -84,16 +84,34 @@ def robot_collision():
     return RobotCollision(robot_urdf(), pelvis_height())
 
 
-def to_pelvis(world_pose):
-    """Convert [x, y, z, yaw] in the world to an SE3 in the pelvis frame."""
+def nominal_base():
+    """Return the pelvis pose of a robot that stands at the world origin."""
+    return pin.SE3(np.eye(3), np.array([0.0, 0.0, pelvis_height()]))
+
+
+def base_at(x, y, yaw):
+    """Return the world pose of the pelvis for a robot standing at (x, y) [m] with yaw [rad]."""
+    return pin.SE3(pin.rpy.rpyToMatrix(0.0, 0.0, yaw), np.array([x, y, pelvis_height()]))
+
+
+def to_pelvis(world_pose, base=None):
+    """Convert [x, y, z, yaw] in the world to an SE3 in the pelvis frame of `base`."""
     x, y, z, yaw = world_pose
-    return pin.SE3(pin.rpy.rpyToMatrix(0.0, 0.0, yaw), np.array([x, y, z - pelvis_height()]))
+    pose = pin.SE3(pin.rpy.rpyToMatrix(0.0, 0.0, yaw), np.array([x, y, z]))
+    return (base or nominal_base()).inverse() * pose
+
+
+def pelvis_to_floor(pose):
+    """Convert a pelvis-frame pose to the frame on the floor below it, as RobotCollision uses."""
+    result = pose.copy()
+    result.translation[2] += pelvis_height()
+    return result
 
 
 def scenario_obstacles(record, config=None):
     """Return the static boxes of a scenario's world (without the ground) and its target box."""
     from hl_gazebo import scenario
-    config = config or scenario.load_config()
+    config = config or scenario.load_config(record.name)
     marker_dir = scenario.share_dir() / 'models' / 'markers'
     world = static_boxes(scenario.render_world(record, config, marker_dir))
     x, y, z, yaw = record.box.pose

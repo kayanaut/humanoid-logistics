@@ -6,18 +6,35 @@
 [![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E)](https://docs.ros.org/en/jazzy/)
 [![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)](https://gazebosim.org/docs/harmonic/)
 
-**A simulated Unitree G1 moved boxes from a pick table to a mock truck shelf in 48 of 50 seeded trials (96%).** The robot stood in place, located boxes using visual markers and lifted them with both arms and a simulated wrist attachment.
+**A simulated Unitree G1 carries boxes from a table to a truck, around obstacles it has never seen.** In the latest test it delivered 20 of 20 boxes on a simulated moving base. The first release covers the stationary task: 48 of 50 boxes (96%) moved from a table to a shelf.
 
-[![Looping replay of the Unitree G1 lifting a marked box with both hands and placing it on the shelf](docs/media/p1/seed-49-success.gif)](docs/media/p1/seed-49-success.mp4)
+[![Looping replay of one delivery: the robot lifts the box at the table, carries it across the hall and places it in the truck](docs/media/p2/seed-3-delivery.gif)](docs/media/p2/seed-3-delivery.mp4)
 
-*The video is from the trial 49.*
+*Trial 3 at four times real speed. The robot glides on a virtual base and does not walk yet.*
+
+## The robot finds its way to a truck and recovers from faults
+
+[![Floor plan of three deliveries: the robot walks from the start to the table, around two obstacles to the truck, and back to the start](docs/media/p2/navigation_tracks.png)](docs/media/p2/navigation_tracks.png)
+
+*Three deliveries from above. The robot learns about the grey obstacles only from its LiDAR.*
+
+- The robot delivered **20 of 20** boxes around two unknown obstacles per hall and returned to its start. We ran these 20 trials four times while fixing faults, and 76 of 80 succeeded. [Navigation report](docs/performance/p2_navigation.md)
+- It delivered a box after a median of **67.5 s** of simulation time and placed each one within **3.6 mm** of its slot.
+- It parked within 5 mm of its goal, while the pick accepts errors of 1.5 cm or more. [Parking tolerance](docs/performance/p2_parking_tolerance.md)
+- All **60 of 60** missions with an injected fault ended as expected, such as a blocked way or a dropped box. [Recovery report](docs/performance/p2_recovery.md)
+- An E-stop stopped the moving robot within 42 mm, with and without the box. It pauses the mission, which continues only after a reset and a resume. [Hazard log](docs/safety/hazard_log.md)
+
+These trials used known seeds. Gate G2 still needs 50 trials on unused seeds and a packaged demo. [Progress towards G2](docs/gates/G2_progress.md)
 
 ## Stationary handling passed its reliability gate
 
-- All 48 successful placements finished within **6.38 mm** of the target. Median box-position detection error was **4.56 mm**. [Trial report](docs/gates/G1_report.md) · [Per-trial results](docs/gates/evidence/p1/verified.csv)
-- The other two trials timed out while the controller aligned the box above the shelf. [Watch a timeout (seed 38)](docs/media/p1/seed-38-controller-timeout.mp4)
-- Without the wrist attachment, physics-only grasps held 46 of 50 boxes, but half tilted more than 10°. [Contact tuning](docs/performance/p1_contact_tuning.md)
-- An E-stop during a lift froze the arms within 0.07 s in three test runs, and the mission ended `FAILED`. [Hazard log](docs/safety/hazard_log.md)
+[![Looping replay of the Unitree G1 lifting a marked box with both hands and placing it on the shelf](docs/media/p1/seed-49-success.gif)](docs/media/p1/seed-49-success.mp4)
+
+*Trial 49. The robot stands in place and locates the box by its visual markers.*
+
+- The robot moved 48 of 50 boxes, all within **6.38 mm** of the target. The median error of the measured box position was **4.56 mm**. [Trial report](docs/gates/G1_report.md) · [Per-trial results](docs/gates/evidence/p1/verified.csv)
+- The other two trials timed out above the shelf. [Watch a timeout (seed 38)](docs/media/p1/seed-38-controller-timeout.mp4) The cause is fixed, and a later run completed 50 of 50. [Baseline](docs/performance/p2_baseline.md)
+- A simulated wrist attachment holds the box. Without it, physics-only grasps held 46 of 50 boxes, but half tilted more than 10°. [Contact tuning](docs/performance/p1_contact_tuning.md)
 - Four local workers cut elapsed time from **150.3 s to 62.9 s** on the same four trials, with matching outcomes. [Benchmark](docs/performance/p1_campaign_speedup.md)
 
 ## The roadmap moves from stationary handling to warehouse delivery
@@ -26,7 +43,7 @@
 | ----- | -------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | P0    | Control the G1 and record its sensors in Gazebo                                  | [G0 report](docs/gates/G0_report.md)            | Passed                                                                                                         |
 | P1    | Stationary two-handed pick and place                                             | [G1](docs/gates/G1_report.md) · ≥ 90% success | Passed at 96% · [Closeout](docs/roadmap.md#p1-closeout-verified-safety-planning-and-contact-and-prepared-v100) |
-| P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | Next · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2)                              |
+| P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | In progress · [Progress towards G2](docs/gates/G2_progress.md) · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2) |
 | P3    | Dynamic walking in Gazebo                                                        | G3 · Walking feasibility                      | Planned                                                                                                        |
 | P4    | Walk while carrying a box                                                        | G4 · ≥ 70% mission success                   | Planned                                                                                                        |
 | P5    | Remote monitoring, cloud simulation, and real-robot readiness                    | Feasibility report                             | Planned                                                                                                        |
@@ -50,36 +67,46 @@ scripts/dev.sh run "ros2 launch hl_bringup p1.launch.py seed:=49 headless:=true"
 scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/ExecuteMission '{mission_id: demo}'"
 ```
 
-Run the last command in a second terminal. Then connect Foxglove to `ws://127.0.0.1:8765` and import `src/hl_monitoring/layouts/mission_v1.json`. `scripts/dev.sh test` runs the unit tests and linters as CI does; the [runbook](docs/runbooks/dev_environment.md) covers simulator tests, campaigns and recording.
+Run the last command in a second terminal. For a delivery to the truck, start `p2.launch.py` instead of `p1.launch.py`. Then connect Foxglove to `ws://127.0.0.1:8765` and import `src/hl_monitoring/layouts/mission_v1.json`. `scripts/dev.sh test` runs the unit tests and linters as CI does; the [runbook](docs/runbooks/dev_environment.md) covers simulator tests, campaigns and recording.
 
 ## Documents
 
-**Technical**
+**Technical: how the system works**
 
-| Document                                                        | Content                                                         |
-| --------------------------------------------------------------- | --------------------------------------------------------------- |
-| [Architecture](docs/architecture.md)                             | layers, interfaces, timing, safety and decision records         |
-| [Runbook](docs/runbooks/dev_environment.md)                      | build, test, record and run campaigns in the container          |
-| [Performance notes](docs/performance/)                           | real-time factor, campaign speed-up and the squeeze-grasp spike |
-| [Contact tuning](docs/performance/p1_contact_tuning.md)          | physics-only grasp settings and their measured hold rate        |
-| [Policy contract](docs/policy_contract_wbc_agile_g1.md)          | what the candidate walking policy expects, and the gaps         |
-| [Errors and challenges](docs/errors_challenges_along_the_way.md) | problems met on the way, with causes and fixes                  |
+| Document | Content |
+| --- | --- |
+| [Architecture](docs/architecture.md) | layers, interfaces, timing, safety and decision records |
+| [Runbook](docs/runbooks/dev_environment.md) | build, test, record and run campaigns in the container |
+| [Policy contract](docs/policy_contract_wbc_agile_g1.md) | what the candidate walking policy expects, and the gaps |
+| [Errors and challenges](docs/errors_challenges_along_the_way.md) | 37 problems, grouped by cause, with their fixes |
+
+**Technical: what we measured**
+
+| Document | Content |
+| --- | --- |
+| [Navigation](docs/performance/p2_navigation.md) | deliveries around obstacles: success, time and clearance |
+| [Recovery](docs/performance/p2_recovery.md) | missions with injected faults, and how each one ended |
+| [First delivery](docs/performance/p2_first_delivery.md) | deliveries in an empty hall: success, time, stops, limits |
+| [Parking tolerance](docs/performance/p2_parking_tolerance.md) | how precisely the robot must park for a pick and a place |
+| [Baseline](docs/performance/p2_baseline.md) | 50 stationary missions that no longer depend on the laptop's load |
+| [Contact tuning](docs/performance/p1_contact_tuning.md) | physics-only grasp settings and their measured hold rate |
+| [Earlier performance notes](docs/performance/) | real-time factor, campaign speed-up and the squeeze-grasp spike |
 
 **Management**
 
-| Document                                                                   | Content                                             |
-| -------------------------------------------------------------------------- | --------------------------------------------------- |
-| [Roadmap](docs/roadmap.md)                                                  | phases, effort, gates, risks and open questions     |
-| [G0 report](docs/gates/G0_report.md) · [G1 report](docs/gates/G1_report.md) | results against each gate's criteria, with evidence |
-| [Release notes](docs/releases/)                                             | what each release delivers and its limits           |
-| [Dependency register](docs/dependency_register.md)                          | every dependency with its version and license       |
-| [Hazard log](docs/safety/hazard_log.md)                                     | hazards, controls and evidence                      |
+| Document | Content |
+| --- | --- |
+| [Roadmap](docs/roadmap.md) | phases, effort, gates, risks and open questions |
+| [G0 report](docs/gates/G0_report.md) · [G1 report](docs/gates/G1_report.md) · [G2 progress](docs/gates/G2_progress.md) | results against each gate's criteria, with evidence |
+| [Release notes](docs/releases/) | what each release delivers and its limits |
+| [Hazard log](docs/safety/hazard_log.md) | hazards, controls and evidence |
+| [Dependency register](docs/dependency_register.md) | every dependency with its version and license |
 
 **Industry**
 
-| Document                                      | Content                                                       |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| [Project context](docs/project_context.md)     | purpose, target users, requirements and constraints           |
+| Document | Content |
+| --- | --- |
+| [Project context](docs/project_context.md) | purpose, target users, requirements and constraints |
 | [Literature review](docs/literature_review.md) | research and industrial deployments of humanoids in logistics |
 
 ## Contributing

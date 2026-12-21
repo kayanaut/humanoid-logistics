@@ -9,7 +9,11 @@ bool success
 uint8 state
 string grasp_mode
 string object_source
+# Empty after a success, otherwise one of: NO_OBJECT, NAV, APPROACH, PLAN, GRASP, DROP, PLACE,
+# MISPLACED, CANCELED, UNAVAILABLE (a server does not answer) or INTERNAL. An E-stop only pauses.
+string failure_code
 string failure_reason
+# Simulation time, so the result does not depend on the host's speed.
 float32 duration_s
 ---
 string current_step

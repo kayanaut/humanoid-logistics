@@ -26,9 +26,15 @@ This node loads the system only on the first attach request, through the world's
 entity/system/add service, and forwards later requests to the system's Gazebo topics. In
 assisted mode the palms touch the box until the attach, and the joint carries it afterwards.
 
+Gazebo reports each change once. If no report follows a request within a second, the node forces
+a new one, so the skills always learn whether the box is attached.
+
 Parameters: world (name), robot (model name, default g1), box (model name, default box),
 parent_links (default right wrist-yaw link, which survives URDF-to-SDF fixed-joint merging).
 """
+
+import threading
+import time
 
 from gz.msgs10.boolean_pb2 import Boolean
 from gz.msgs10.empty_pb2 import Empty as GzEmpty
@@ -36,7 +42,8 @@ from gz.msgs10.entity_plugin_v_pb2 import EntityPlugin_V
 from gz.msgs10.scene_pb2 import Scene
 from gz.msgs10.stringmsg_pb2 import StringMsg
 from gz.transport13 import Node as GzNode
-import rclpy
+from hl_common.node_main import run
+from hl_gazebo.attachment import AttachmentRequest
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import Empty, String
@@ -66,10 +73,29 @@ class GraspAssist(Node):
             self.gz.subscribe(StringMsg, f'{GZ_PREFIX}/{link}/state',
                               lambda msg, parent_link=link: self.on_gz_state(msg, parent_link))
         self.loaded = False
+        # One request per joint: the single primary wrist (see manipulation_server ASSIST_LINKS).
+        self.request = AttachmentRequest()
+        self.lock = threading.Lock()  # Gazebo reports arrive on a transport thread
+        self.create_timer(0.25, self.check_report)
+
+    def send(self, command):
+        if command:
+            (self.gz_attach if command == 'attach' else self.gz_detach).publish(GzEmpty())
+
+    def check_report(self):
+        with self.lock:
+            wanted = self.request.wanted
+            command = self.request.overdue(time.monotonic()) if self.loaded else None
+        if command:
+            self.get_logger().warning(f"no '{wanted}' report from Gazebo: asking again")
+            self.send(command)
 
     def on_gz_state(self, msg, parent_link):
         self.state_pub.publish(String(data=f'{parent_link}:{msg.data}'))
         self.get_logger().info(f'grasp assist {parent_link}: {msg.data}')
+        with self.lock:
+            command = self.request.on_report(msg.data, time.monotonic())
+        self.send(command)
 
     def model_id(self, name):
         ok, scene = self.gz.request(f'/world/{self.world}/scene/info', GzEmpty(), GzEmpty,
@@ -101,36 +127,29 @@ class GraspAssist(Node):
         self.loaded = True
 
     def on_attach(self, _msg):
+        with self.lock:
+            self.request.request('attached', time.monotonic())
         try:
             if self.loaded:
-                self.gz_attach.publish(GzEmpty())
+                self.send('attach')
             else:
                 self.load()  # the system attaches when it loads
+                with self.lock:
+                    if self.request.wanted:  # loading took time: count from here
+                        self.request.request('attached', time.monotonic())
         except RuntimeError as error:
             self.get_logger().error(f'attach failed: {error}')
 
     def on_detach(self, _msg):
         if self.loaded:
-            self.gz_detach.publish(GzEmpty())
+            with self.lock:
+                self.request.request('detached', time.monotonic())
+            self.send('detach')
 
-
-def main():
-    rclpy.init()
-    node = GraspAssist()
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    except RuntimeError as error:
-        if rclpy.ok():
-            raise
-        node.get_logger().debug(f'ignoring executor shutdown race: {error}')
-    finally:
-        # Release Gazebo Transport callbacks before ROS tears the node down.
-        node.gz = None
-        node.destroy_node()
-        rclpy.try_shutdown()
+    def destroy_node(self):
+        self.gz = None      # end the Gazebo Transport callbacks before ROS tears the node down
+        super().destroy_node()
 
 
 if __name__ == '__main__':
-    main()
+    run(GraspAssist)

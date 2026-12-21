@@ -1,6 +1,6 @@
 # Errors and challenges along the way
 
-Each problem below now has a fix in the repository. In P0, four problems kept the robot from showing or moving as expected; none was a fault in the simulation itself. In P1, collision checks found three geometry conflicts in the new cell before any of them reached the simulator. The P1 closeout found four more problems in its tests and contact sweeps. Each entry gives the symptom, the cause and the fix.
+Each problem below now has a fix in the repository. In P0, four problems kept the robot from showing or moving as expected; none was a fault in the simulation itself. In P1, collision checks found three geometry conflicts in the new cell before any of them reached the simulator. The P1 closeout found four more problems in its tests and contact sweeps. The start of P2 traced four start-up and timing faults that had looked like host overload, and one that could lock the E-stop. The first delivery on the moving base exposed six more; one of them, the unreadable side markers, dates from P1. Navigation and recovery added eight. Each entry gives the symptom, the cause and the fix.
 
 ## Foxglove drew the legs sticking out, because it loads STL meshes Y-up
 
@@ -81,3 +81,136 @@ The palms contact 0.06 m above each box centre. The slot centre sits 0.04 m insi
 - **Symptom.** A `<gazebo reference="*_rubber_hand">` block with `mu1` and `mu2` left the generated SDF unchanged.
 - **Cause.** The URDF-to-SDF step merges each rubber hand into its wrist link, together with the palm pad collision. The tags still name the removed link, so the converter drops them.
 - **Fix.** None is needed for G1. DART combines friction with the minimum, and the pads keep the default μ = 1.0, above the box range of 0.4–0.6. The box μ therefore sets the grip, as `p1_contact_tuning.md` records.
+
+## P2: MoveIt canceled shelf moves that the controller would have accepted
+
+- **Symptom.** G1 seeds 38 and 43 failed above the shelf with MoveIt error code -6. Both passed when repeated.
+- **Cause.** MoveIt ends a move about 0.5 s after its planned end, but the loaded right wrist needs up to about 0.6 s to settle. Seed 43 finished this move in 1.28–1.31 s against a limit of 1.26 s, so chance decided the outcome. One worker at full simulation speed showed the same 1.3 s.
+- **Fix.** `moveit_controllers.yaml` turns MoveIt's execution limit off. The trajectory controller now decides, with its own limit of 1.0 s and its unchanged 0.05 rad/s tolerance. `moveit_executor.py` cancels a move that has no result after 120 s of simulation time.
+
+## P2: move_group timed its first move with a clock that read zero
+
+- **Symptom.** G1 seed 4 lost its first move after 1.7 s of simulation time, although MoveIt's limit was 3.5 s. The automatic retry succeeded.
+- **Cause.** A node's ROS clock reads zero until its first `/clock` message, which can arrive seconds late under load. MoveIt noted zero as the start time, so the first real clock value made the move look about 11 s old. Holding `/clock` back from `move_group` for 1 s into the move reproduced the timeout.
+- **Fix.** Turning MoveIt's limit off, as above, also removes this fault. A longer limit did not: with a 5 s margin, the same test still timed out. The mission manager had the same zero clock for 2.4 s in one mission, so it now waits for `/clock` before it starts.
+
+## P2: the box was attached, but the skill never learned it
+
+- **Symptom.** Two trials ended with "timed out waiting for assisted wrist attachment": seed 18 in a P1 shutdown experiment and seed 4 on 2026-12-16.
+- **Cause.** Gazebo's DetachableJoint reports each change once, and it sent this report before the subscriber was connected. The recording shows the box rising from 0.850 m to 0.947 m with the arm. The retry therefore moved a box that the skill believed was free.
+- **Fix.** `grasp_assist.py` waits 1 s for the report, then requests a detach and a new attach, which forces two new reports. If the skill still gets no confirmation, it frees the box before it fails. `test_attachment.py` covers the lost report.
+
+## P2: an E-stop pressed at the wrong moment could never be reset
+
+- **Symptom.** On 2026-12-16 `test_estop_during_pick.py` stopped the arms as expected, but the supervisor refused the reset with "controller_manager watchdog has not recovered".
+- **Cause.** The supervisor asks `controller_manager` for its state on one tick and reads the answer on the next. A latched stop ended this cycle, so a request in flight stayed pending forever. About half of all stops fell into this window; the three P1 evidence runs missed it. Version 1.0.0 has this fault: it stops safely, but needs a restart to continue.
+- **Fix.** `safety_supervisor.py` now finishes the pending request while the stop is latched. `test_supervisor_reset.py` presses the stop with and without a pending request; it failed before the fix.
+
+## P2: recordings sometimes missed messages that are sent only once
+
+- **Symptom.** One recording of a successful mission, seed 11, held no `MISSION_STARTED` event, so the audit verified 49 of 50. Later, one `test_mcap_roundtrip.py` run recorded no `/robot_description`.
+- **Cause.** The recorder may subscribe before it has found the publisher. It then asks for new messages only, and anything sent before the connection is lost. `/hl/events` did not keep earlier messages at all.
+- **Fix.** `record_qos.yaml` makes the recorder request earlier messages on every topic that sends once, in both profiles. Both publishers of `/hl/events` keep their last 50 messages. `test_monitoring.py` checks that each profile covers these topics.
+
+## P2: only the top marker of the box was readable
+
+- **Symptom.** The first deliveries with the camera found no box from the waypoint, and two others lost it after the retreat. With ground-truth poses the same seeds succeeded.
+- **Cause.** The four side markers of the box stood edge-on since P1: `scenario.py` used a rotation matrix by rows where the pose needed its columns. The pinned robot looks at the box from above, so P1 never needed the sides.
+- **Fix.** `scenario.py` builds each panel from its axes, and `test_markers_lie_flat_on_their_faces` checks all five faces. The eight regression seeds of P1 ran again on the corrected boxes.
+
+## P2: the base turned correctly but reported its speed 24% too low
+
+- **Symptom.** At a commanded 0.6 rad/s, `/odom` reported 0.46 rad/s, while the yaw angle grew by exactly 0.6 rad/s. The waist and hip joints reported speeds although they stood still.
+- **Cause.** The virtual yaw drive was too stiff for the 1 ms step. Within one step the waist and the hips give way, so the drive pushes against the pelvis alone (0.11 kg·m²), not against the whole robot (0.85 kg·m²). The yaw rate then alternated between steps, and the reader always saw the same half.
+- **Fix.** The drive has a rotor inertia of 1 kg·m² now. `test_planar_base_gains_are_stable_and_damped` checks every damped mode of the whole robot; the first version of this test took the robot as one rigid body.
+
+## P2: the robot model had 29 joints, so the base controller could not start
+
+- **Symptom.** `planar_base_controller` failed to activate, because its three virtual joints did not exist.
+- **Cause.** `controller_manager` reads its joints from the `/robot_description` topic, not from the spawned model. `robot_state_publisher` published the model without virtual joints there.
+- **Fix.** In planar mode `robot_state_publisher` receives the spawned model. MoveIt keeps the model with 29 joints.
+
+## P2: the base pushed a table with up to 3000 N
+
+- **Symptom.** In a test that drove the robot against the table, the base kept pushing and later shot back.
+- **Cause.** The reference position moved on while the robot stood still, and the stiff position loop turned the distance into force.
+- **Fix.** The reference now waits at most 20 mm ahead of the measured base, and the drive is limited to 300 N and 100 N·m. `test_planar_base.cpp` covers the waiting reference.
+
+## P2: the E-stop reason was lost when a skill stopped first
+
+- **Symptom.** After an E-stop during a walk with the box, the mission ended with "Goal handle is not known to this client" instead of "E-stop engaged".
+- **Cause.** The walking skill reads the same stop lock and had already ended its goal. The mission manager then canceled a goal that no longer existed, and the library answered with an exception.
+- **Fix.** The mission manager cancels running goals only and accepts that a goal may end in the same moment. `test_deliver_box.py` lets the skill end before the mission, with four different delays.
+
+## P2: one delivery started to walk before the robot knew where it stood
+
+- **Symptom.** Seed 3 of the first 20 deliveries ended before its first step with "the robot is not localised". The other 19 succeeded.
+- **Cause.** The mission began before the locomotion server had received the static transform `map → odom`. The skill read the missing transform as a lost robot.
+- **Fix.** Every walking skill now waits up to 10 s for the transform and then fails with the same reason. `test_locomotion_server.py` sends the transform late and covers both outcomes.
+
+## P2: the robot drove into an obstacle and then could not plan a way out
+
+- **Symptom.** In the first drives with obstacles, the robot touched one on seed 0 and stayed stuck. Three other seeds passed with only 6 to 10 cm of clearance.
+- **Cause.** The planner moves a point, and it took a gap that the 0.92 m wide robot does not fit through. Beside the obstacle, two things then hid it: the LiDAR filter removed a volume wider than the body, and the costmap cleared every cell below the footprint.
+- **Fix.** The planner now plans for a circle of 0.52 m radius. The filter removes only the volume that the arms fill in their reported state, and the costmaps no longer clear the footprint. `test_navigation.py` compares both footprints with the robot model and every box.
+
+## P2: Nav2 sometimes never started, and crashed when it stopped
+
+- **Symptom.** In one of about eleven starts, Nav2 waited for its first server forever. At shutdown it hung or ended with a segmentation fault.
+- **Cause.** As separate processes, the lifecycle manager sometimes missed the first answer of a server. At shutdown there were three causes: heartbeats between servers that were already gone, a controller that stopped after the collision monitor it publishes to, and plugin libraries that unloaded before their objects.
+- **Fix.** All servers share one process without heartbeats, the collision monitor loads first, and three libraries stay loaded. `behavior_server` is gone, because it crashed too and the robot should not turn or reverse blindly. Twelve of twelve stops were clean.
+
+## P2: the robot could not plan its way home from the truck
+
+- **Symptom.** After the first delivery with Nav2, every plan back to the start failed.
+- **Cause.** The robot stepped back 0.35 m, which left it 0.50 m from the truck. The planner needs 0.52 m around its starting point.
+- **Fix.** The robot now steps back 0.5 m, as it does at the table.
+
+## P2: one arm plan could compute for more than three minutes
+
+- **Symptom.** In 395 recorded missions, the search for an arm posture took up to 219.7 s. A search that failed took up to 169 s, so no recovery could start in time.
+- **Cause.** The search restarts from up to 1000 random postures and gave each one 400 iterations. A posture that works converges within 42 iterations; all the others only burned time.
+- **Fix.** A restart now gets 60 iterations, and the search ends after 500 restarts. The 73 recorded cases end as before, and the longest takes 4.2 s offline. `test_ik_planner.py` guards the limits.
+
+## P2: the robot still saw a wall that had already gone
+
+- **Symptom.** A wall blocked the hall for 25 s and then left. The robot tried three times, found no path and brought the box back.
+- **Cause.** Two things kept the wall on the map. The LiDAR filter dropped returns beyond 5 m, and those rays would have shown the free space. The held box also hid the lower part of the wall, so the costmap kept it on purpose.
+- **Fix.** Far returns now stay in the cloud. Before each new attempt, the robot waits 5 s, then turns by 100° on the spot and looks past the box. `test_navigation.py` and `test_deliver_box.py` cover both changes, and the fault `path_blocked_briefly` repeats the case.
+- **Order mattered.** The first version turned first and waited afterwards. In seeds 0 and 1, the wall left during the wait, so the robot never saw the free path, and its last attempts failed with "no free path". Only 2 of 5 missions passed. With the wait first, 5 of 5 passed.
+
+## P2: the campaign called correct missions wrong, because the failure code came last
+
+- **Symptom.** The robot ended all five missions without a detector correctly, with the code `NO_OBJECT`. The fault campaign counted none of them as expected.
+- **Cause.** The mission manager publishes the final status first and the failure code just after it. The KPI logger had already written the row, so the code stayed empty.
+- **Fix.** The logger now adds a late code to the finished row. `test_monitoring.py` sends the two messages in both orders, and all five repeated missions counted as expected.
+
+## P2: one lost answer kept a mission from ever starting
+
+- **Symptom.** In the first run of 20 deliveries with Nav2, seed 0 stood still for 300 s. The log said "Failed to send goal response (timeout)". This was the only such case in 333 launches.
+- **Cause.** ROS 2 could not deliver the answer to the mission goal, so it dropped the goal. The mission manager had already marked a mission as running, and would have refused every later goal too.
+- **Fix.** The mission manager now marks a mission as running only when it starts. The skill clients send a goal again after 5 s without an answer, and the campaign runner after 20 s. `test_deliver_box.py` and `test_p1_report.py` keep a server silent on purpose. We also forced the lost answer on the real mission manager, and it accepted the next goal.
+
+## P2: Ctrl-C during a mission crashed the mission manager
+
+- **Symptom.** Stopping the simulation in the middle of a mission ended the mission manager with exit code -6 or -11. No campaign showed it, because each one waits for the mission to end.
+- **Cause.** Ctrl-C closed the ROS context first. The running mission then canceled goals and destroyed clients that no longer existed.
+- **Fix.** The mission manager now ends the mission before the context closes: it cancels the running skill and sends the result. `test_deliver_box.py` stops it during a walk and checks the exit code.
+
+## P2: an E-stop during a pick could leave MoveIt waiting forever
+
+- **Symptom.** In the first campaign with a pausing E-stop, seed 2 stopped during the pick. After the reset, no arm moved again, and `move_group` crashed at the next goal.
+- **Cause.** The stop switches the arm controller off, and the controller reports its aborted move up to 50 ms later. It reports nothing if a cancel arrives in between, and our cancel came after 12 ms. MoveIt then waited for a report that never came.
+- **Fix.** `moveit_executor.py` now sends a cancel after 0.1 s, or after 0.5 s while the E-stop holds. `test_moveit_executor.py` checks both delays.
+
+## P2: a resumed retreat walked its full distance again
+
+- **Symptom.** In the same campaign, seed 7 stopped while the robot stepped back from the truck. After the resume, the mission failed with `MISPLACED`, although the box stood in its place.
+- **Cause.** The resumed step walked the full 0.5 m a second time. The robot then stood too far away for the camera to see the box. A pause by the operator had the same effect.
+- **Fix.** The mission manager remembers how far the robot still has to go and asks only for the rest. `test_20b` in `test_deliver_box.py` pauses a retreat and checks the three distances.
+
+## P2: a build next to two simulators froze the laptop
+
+- **Symptom.** The laptop stopped responding and had to be switched off. A campaign was lost, but no source file.
+- **Cause.** A C++ build started up to 20 compilers while two simulators ran. The system log shows memory pressure just before the freeze.
+- **Fix.** Builds in the container use four jobs, and each container gets at most 5 GB of memory. Builds and campaigns now run one after the other. One simulator needs 1.6 GB, and two of them left 3.8 GB free.

@@ -5,6 +5,7 @@ string grasp_mode
 bool success
 bool is_holding
 string grasp_mode
+string failure_code              # PLAN: no joint target or no path; empty: any other reason
 string failure_reason
 geometry_msgs/PoseStamped grasp_pose
 ---

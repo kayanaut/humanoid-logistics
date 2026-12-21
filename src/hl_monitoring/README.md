@@ -2,7 +2,7 @@
 
 Live and recorded observability (ADR-7): the Foxglove bridge, the Engineering layout, MCAP recording of trials, and a check that Foxglove receives what it needs.
 
-**Status:** P0 observability plus P1 mission events, KPI reports, campaign recording and the Mission layout implemented.
+**Status:** implemented for P0, P1 and the P2 delivery.
 
 ## Foxglove connects to a local bridge
 
@@ -35,9 +35,13 @@ ros2 run hl_monitoring record_trial.py --label pick_test --duration 60
 
 The P0 profile records the robot state, the sensors, the diagnostics and the log: everything the layout shows. It leaves out `/clock`, because every message carries its own time. With camera and LiDAR on, a trial needs about 20 MB per simulated second (`docs/performance/p0_baseline.md`).
 
-The lean P1 profile records robot state, scenario, detections, pose-error samples, mission status/events, grasp-assist state, safety stop state, controller activity and ROS logs. `scripts/kpi_logger.py` writes one row per mission and updates JSON and Markdown summaries with success rate and confidence interval, cycle-time percentiles, failure reasons and fiducial error. The P1 launch adds the Mission layout in `layouts/mission_v1.json`.
+The lean P1 profile records robot state, scenario, detections, pose-error samples, mission status/events, grasp-assist state, safety stop state, controller activity and ROS logs. `scripts/kpi_logger.py` writes one row per mission and updates JSON and Markdown summaries with success rate and confidence interval, cycle-time percentiles, failure reasons and fiducial error. The Mission layout, `layouts/mission_v1.json`, belongs to P1 and P2.
 
-The KPI logger checks for nonempty RGB, depth and LiDAR messages once per launch. The recorder requests latched safety, scenario and attachment states. The [campaign audit](../hl_experiments/scripts/audit_p1.py) checks terminal events, hold duration and placement directly from MCAP.
+Four buttons in that layout let an operator act: **E-STOP**, **Reset E-stop**, **Pause mission** and **Resume mission**. They call services, so they work only on a live simulation. An E-stop pauses the mission; to go on, press **Reset E-stop** and then **Resume mission**.
+
+The P2 profile (`config/record_p2.yaml`) adds `/odom`, `/cmd_vel` and the states of the virtual joints to the P1 profile.
+
+The KPI logger checks for nonempty RGB, depth and LiDAR messages once per launch. The recorder requests earlier messages on every topic that sends once, as listed in `config/record_qos.yaml`. Each KPI row gives the cycle time in wall time and in simulation time (`cycle_sim_s`). The column `steps_sim_s` gives the duration of every mission step, for example `pick=10.37;place=8.43`. For a delivery, `failure_code` names the cause of a failure, `recoveries` counts the repeated attempts, and the step `paused` holds the time of a pause. The [campaign audit](../hl_experiments/scripts/audit_p1.py) checks terminal events, hold duration and placement directly from MCAP.
 
 ## Tests
 

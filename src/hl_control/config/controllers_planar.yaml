@@ -1,0 +1,29 @@
+# Controllers that locomotion mode L1 'planar' adds to controllers_pinned.yaml: the upper body and
+# the legs keep the owners they have in L0, and the base gets one of its own (architecture §5.1).
+
+controller_manager:
+  ros__parameters:
+    planar_base_controller:
+      type: hl_control/PlanarBaseController
+    base_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+# /cmd_vel [base_footprint] -> virtual x, y and yaw joints. The envelope is walking-like.
+planar_base_controller:
+  ros__parameters:
+    joints: [base_x_joint, base_y_joint, base_yaw_joint]
+    max_velocity: [0.5, 0.2, 0.6]       # m/s, m/s, rad/s
+    max_acceleration: [0.5, 0.4, 1.0]   # m/s^2, m/s^2, rad/s^2
+    stop_deceleration: [1.5, 1.0, 3.0]  # after a timeout and on an E-stop
+    max_lead: [0.02, 0.02, 0.04]         # m, m, rad: the reference waits for a blocked base
+    command_timeout: 0.5                # s
+
+# The virtual joints go to ~/joint_states, not to /joint_states: the robot model that MoveIt and
+# robot_state_publisher use has no such joints. hl_state_estimation turns them into odometry.
+base_state_broadcaster:
+  ros__parameters:
+    update_rate: 100  # Hz
+    use_local_topics: true
+    publish_dynamic_joint_states: false
+    interfaces: [position, velocity]
+    joints: [base_x_joint, base_y_joint, base_yaw_joint]

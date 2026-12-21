@@ -185,6 +185,46 @@
       "isSynced": true,
       "xAxisVal": "timestamp",
       "sidebarDimension": 200
+    },
+    "CallService!estop": {
+      "serviceName": "/hl/safety/set_estop",
+      "requestPayload": "{\"engaged\": true, \"reason\": \"operator, Foxglove\"}",
+      "layout": "vertical",
+      "buttonText": "E-STOP",
+      "buttonTooltip": "Stops the base and the arms and pauses the mission",
+      "buttonColor": "#d92d20",
+      "editingMode": false,
+      "timeoutSeconds": 10
+    },
+    "CallService!reset": {
+      "serviceName": "/hl/safety/reset",
+      "requestPayload": "{\"engaged\": false, \"reason\": \"operator, Foxglove\"}",
+      "layout": "vertical",
+      "buttonText": "Reset E-stop",
+      "buttonTooltip": "Releases the stop lock; clear the scene first. The mission stays paused",
+      "buttonColor": "#667085",
+      "editingMode": false,
+      "timeoutSeconds": 10
+    },
+    "CallService!pause": {
+      "serviceName": "/hl/mission/pause",
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "buttonText": "Pause mission",
+      "buttonTooltip": "Cancels the running step and waits",
+      "buttonColor": "#b54708",
+      "editingMode": false,
+      "timeoutSeconds": 10
+    },
+    "CallService!resume": {
+      "serviceName": "/hl/mission/resume",
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "buttonText": "Resume mission",
+      "buttonTooltip": "Starts the paused step again; after an E-stop, reset it first",
+      "buttonColor": "#067647",
+      "editingMode": false,
+      "timeoutSeconds": 10
     }
   },
   "globalVariables": {},
@@ -194,7 +234,27 @@
   },
   "layout": {
     "direction": "row",
-    "first": "3D!hl_scene",
+    "first": {
+      "direction": "column",
+      "first": "3D!hl_scene",
+      "second": {
+        "direction": "row",
+        "first": {
+          "direction": "row",
+          "first": "CallService!estop",
+          "second": "CallService!reset",
+          "splitPercentage": 50
+        },
+        "second": {
+          "direction": "row",
+          "first": "CallService!pause",
+          "second": "CallService!resume",
+          "splitPercentage": 50
+        },
+        "splitPercentage": 50
+      },
+      "splitPercentage": 85
+    },
     "second": {
       "direction": "column",
       "first": {

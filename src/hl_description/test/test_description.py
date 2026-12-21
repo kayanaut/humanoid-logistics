@@ -38,6 +38,7 @@ XACRO_FILE = PACKAGE / 'urdf' / 'g1.urdf.xacro'
 ACTUATORS = yaml.safe_load((PACKAGE / 'config' / 'joint_actuators.yaml').read_text())['joints']
 POSTURES = yaml.safe_load((PACKAGE / 'config' / 'postures.yaml').read_text())
 STAND = POSTURES['postures']['stand']
+PLANAR = yaml.safe_load((PACKAGE / 'config' / 'planar_base.yaml').read_text())['joints']
 PHYSICS_DT = 0.001  # s, the Gazebo step (hl_gazebo/worlds)
 
 
@@ -69,7 +70,8 @@ def stand_q():
 
 @pytest.mark.parametrize('sim', [False, True])
 @pytest.mark.parametrize('variant,world_attachment', [
-    ('pinned', False), ('pinned', True), ('floating', False), ('floating', True)])
+    ('pinned', False), ('pinned', True), ('planar', False), ('floating', False),
+    ('floating', True)])
 def test_variants_expand(variant, world_attachment, sim):
     root = ET.fromstring(expand(variant=variant, world_attachment=world_attachment, sim=sim))
     weld = root.find("joint[@name='world_to_pelvis']")
@@ -92,9 +94,67 @@ def test_pelvis_height_override():
     assert z == pytest.approx(0.95)
 
 
+def test_planar_base_carries_the_pelvis():
+    """Virtual x, y and yaw joints attach the pelvis to the world at standing height."""
+    root = ET.fromstring(expand(variant='planar', world_attachment=True, sim=True,
+                                base_pose='1.0 2.0 0.5'))
+    chain = [(j.get('name'), j.get('type'), j.find('parent').get('link'),
+              j.find('child').get('link'), j.find('axis').get('xyz'))
+             for j in root.findall('joint') if j.get('name') in PLANAR]
+    assert chain == [
+        ('base_x_joint', 'prismatic', 'world', 'base_x_link', '1 0 0'),
+        ('base_y_joint', 'prismatic', 'base_x_link', 'base_y_link', '0 1 0'),
+        ('base_yaw_joint', 'continuous', 'base_y_link', 'pelvis', '0 0 1')]
+    height = root.find("joint[@name='base_yaw_joint']/origin").get('xyz').split()[2]
+    assert float(height) == pytest.approx(POSTURES['pinned']['pelvis_height'])
+
+    driven = {j.get('name'): j for j in root.findall('ros2_control/joint')}
+    assert set(driven) == {*ACTUATORS, *PLANAR}
+    for name, start in zip(PLANAR, (1.0, 2.0, 0.5)):
+        initial = driven[name].find("state_interface[@name='position']/param")
+        assert float(initial.text) == start
+        assert {c.get('name') for c in driven[name].findall('command_interface')} == {
+            'position', 'velocity'}
+
+
+def test_virtual_joints_exist_only_in_the_simulated_planar_robot():
+    """The robot model of MoveIt and robot_state_publisher is the same in every variant."""
+    planar = expand(variant='planar', world_attachment=False, sim=True)
+    assert planar == expand(variant='pinned', world_attachment=False, sim=True)
+
+
+@pytest.mark.parametrize('posture', ['stand', 'home'])
+def test_planar_base_gains_are_stable_and_damped(posture):
+    """
+    The explicit 1 ms step must damp every mode of the robot on its virtual joints.
+
+    The limit of stability is kd dt / I = 2; above 1 the velocity alternates between the steps.
+    Until 2026-12-16 the test took the robot as one rigid body and missed a mode at 1.8: the waist
+    and the hips give way within a step, so the yaw drive pushes against the pelvis alone.
+    """
+    pin = pytest.importorskip('pinocchio')
+    model = pin.buildModelFromXML(expand(variant='planar', world_attachment=True, sim=True))
+    q, damping = pin.neutral(model), np.zeros(model.nv)
+    for index, name in enumerate(model.names):
+        if name in ACTUATORS:
+            q[model.joints[index].idx_q] = POSTURES['postures'][posture].get(name, 0.0)
+        if name in ACTUATORS or name in PLANAR:
+            damping[model.joints[index].idx_v] = {**ACTUATORS, **PLANAR}[name]['kd']
+    inertia = np.triu(pin.crba(model, model.createData(), q))
+    inertia += np.triu(inertia, 1).T
+    modes = np.linalg.eigvals(np.linalg.solve(inertia, np.diag(damping))).real * PHYSICS_DT
+    assert max(modes) < 0.5
+
+    # Below the natural frequency of the drive the other joints hold: the robot moves as one body.
+    for name, gains in PLANAR.items():
+        index = model.joints[model.getJointId(name)].idx_v
+        ratio = gains['kd'] / (2.0 * math.sqrt(gains['kp'] * inertia[index, index]))
+        assert 0.9 < ratio < 1.4, name
+
+
 def test_unsupported_variant_fails():
-    with pytest.raises(Exception, match='planar'):
-        expand(variant='planar')
+    with pytest.raises(Exception, match='hovering'):
+        expand(variant='hovering')
 
 
 # --- joints, mass, inertia ---------------------------------------------------------------------

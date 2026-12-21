@@ -8,4 +8,13 @@
       joint that no skill or policy drives.
     </description>
   </class>
+  <class
+    name="hl_control/PlanarBaseController"
+    type="hl_control::PlanarBaseController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Drives the virtual x, y and yaw joints of the kinematic base from /cmd_vel, within speed and
+      acceleration limits. It stops on a command timeout and on the E-stop.
+    </description>
+  </class>
 </library>

@@ -14,10 +14,12 @@
   <exec_depend>hl_control</exec_depend>
   <exec_depend>hl_description</exec_depend>
   <exec_depend>hl_gazebo</exec_depend>
+  <exec_depend>hl_locomotion_skills</exec_depend>
   <exec_depend>hl_manipulation</exec_depend>
   <exec_depend>hl_moveit_config</exec_depend>
   <exec_depend>hl_gz_plugins</exec_depend>
   <exec_depend>hl_monitoring</exec_depend>
+  <exec_depend>hl_navigation</exec_depend>
   <exec_depend>hl_orchestration</exec_depend>
   <exec_depend>hl_perception</exec_depend>
   <exec_depend>hl_safety</exec_depend>
@@ -34,9 +36,11 @@
   <test_depend>control_msgs</test_depend>
   <test_depend>controller_manager_msgs</test_depend>
   <test_depend>forward_command_controller</test_depend>
+  <test_depend>geometry_msgs</test_depend>
   <test_depend>hl_msgs</test_depend>
   <test_depend>launch_testing</test_depend>
   <test_depend>moveit_msgs</test_depend>
+  <test_depend>nav_msgs</test_depend>
   <test_depend>pinocchio</test_depend>
   <test_depend>shape_msgs</test_depend>
   <test_depend>launch_testing_ament_cmake</test_depend>

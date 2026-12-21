@@ -8,9 +8,11 @@ find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
+  "action/ApproachObject.action"
   "action/ExecuteMission.action"
   "action/Pick.action"
   "action/Place.action"
+  "action/Retreat.action"
   "action/SetPosture.action"
   "msg/MissionEvent.msg"
   "msg/MissionStatus.msg"

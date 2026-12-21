@@ -2,7 +2,7 @@
 # set; skills move between sets with one STRICT switch_controller call (deactivate the
 # controllers that leave, activate the ones that enter). test/test_joint_ownership.py checks
 # that every set claims each of the 29 joints exactly once, and that both sides of every swap
-# claim identical joints.
+# claim identical joints. A mode may add the controllers of an extra_controllers_file.
 
 pinned:
   controllers_file: controllers_pinned.yaml
@@ -14,5 +14,22 @@ pinned:
   # Controllers that are loaded and configured but start inactive.
   inactive: [upper_body_trajectory_controller]
   # Each swap: [controllers that leave, controllers that enter], in one STRICT switch.
+  swaps:
+    - [[arms_freeze_controller, waist_yaw_freeze_controller], [upper_body_trajectory_controller]]
+
+# L1: the same upper body and legs on a base that moves. The base controller stays active all the
+# time: it holds the robot in place while the arms work.
+planar:
+  controllers_file: controllers_pinned.yaml
+  extra_controllers_file: controllers_planar.yaml
+  extra_joints: [base_x_joint, base_y_joint, base_yaw_joint]
+  broadcasters: [joint_state_broadcaster, imu_sensor_broadcaster, base_state_broadcaster]
+  initial: arms_idle
+  sets:
+    arms_idle: [legs_freeze_controller, waist_yaw_freeze_controller, arms_freeze_controller,
+                planar_base_controller]
+    upper_body_acquired: [legs_freeze_controller, upper_body_trajectory_controller,
+                          planar_base_controller]
+  inactive: [upper_body_trajectory_controller]
   swaps:
     - [[arms_freeze_controller, waist_yaw_freeze_controller], [upper_body_trajectory_controller]]

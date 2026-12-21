@@ -1,0 +1,111 @@
+{
+ "generated_utc": "2026-12-16T16:46:59.178779+00:00",
+ "workers": 2,
+ "mission": "delivery",
+ "launch_args": [
+  "obstacles:=2"
+ ],
+ "complete_mcap_count": 20,
+ "complete_kpi_count": 19,
+ "detection_measured_count": 19,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "3bfe021526c4a845b056ca219ece6e8dfdaea6ffa8edb0e30d3f0c1b3fc69b2d",
+ "snapshot_manifest": "build/snap_p2/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "trial_count": 20,
+ "successes": 18,
+ "success_rate": 0.9,
+ "success_rate_wilson_95": [
+  0.6989617935882066,
+  0.9721341060158467
+ ],
+ "elapsed_s": 1323.551,
+ "trials_per_hour": 48.959,
+ "complete_trial_evidence_count": 18,
+ "infrastructure_failures": 2,
+ "infrastructure_failure_seeds": [
+  0,
+  16
+ ],
+ "failure_stages": {
+  "timeout": 1,
+  "measurement_infrastructure": 1
+ },
+ "terminal_states": {
+  "SUCCEEDED": 18
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 17.488500000000002,
+  "detection_s": 8.0175,
+  "ik_s": 0.208,
+  "planning_s": 0.3675,
+  "execution_s": 14.51,
+  "shutdown_s": 4.4295,
+  "wall_s": 121.8845,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 92.88300000000001,
+  "mission_sim_s": 87.227
+ },
+ "real_time_factor_median": 0.946,
+ "real_time_factor_min": 0.859,
+ "step_medians_sim_s": {
+  "walk_to_table": 8.95,
+  "approach_box": 3.73,
+  "pick": 10.5,
+  "leave_table": 2.9,
+  "walk_to_truck": 27.34,
+  "approach_slot": 4.01,
+  "place": 8.09,
+  "leave_truck": 2.9,
+  "check_delivery": 0.1,
+  "lower_arms": 3.65,
+  "walk_to_start": 15.78,
+  "step_back_from_slot": 1.75
+ },
+ "mission_sim_s": {
+  "median": 87.227,
+  "p90": 92.484,
+  "max": 107.732
+ },
+ "forced_shutdowns": 1,
+ "pose_error_median_m": 0.004820546027345005,
+ "pose_error_p90_m": 0.004967142795280058,
+ "pose_yaw_error_median_deg": 0.13440000736754165,
+ "pose_yaw_error_p90_deg": 0.1915712381662772,
+ "audit": {
+  "checked": 19,
+  "errors": [
+   {
+    "seed": 0,
+    "error": "[Errno 2] No such file or directory: 'build/runs/p2/task_seed_0/seeds/0/p2/kpi/trials.csv'"
+   },
+   {
+    "error": "missing or duplicated seed"
+   }
+  ]
+ }
+}

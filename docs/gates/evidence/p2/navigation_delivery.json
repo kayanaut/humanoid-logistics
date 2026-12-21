@@ -1,0 +1,97 @@
+{
+ "generated_utc": "2026-12-16T20:45:09.668937+00:00",
+ "workers": 2,
+ "mission": "delivery",
+ "launch_args": [
+  "obstacles:=2"
+ ],
+ "complete_mcap_count": 20,
+ "complete_kpi_count": 20,
+ "detection_measured_count": 20,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "1952cee2c357f3aff9197012531a5a55b63e39d338b6642ac21f6677463b609f",
+ "snapshot_manifest": "build/snap_p2/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "trial_count": 20,
+ "successes": 20,
+ "success_rate": 1.0,
+ "success_rate_wilson_95": [
+  0.8388698745050667,
+  0.9999999999999998
+ ],
+ "elapsed_s": 1541.811,
+ "trials_per_hour": 46.698,
+ "complete_trial_evidence_count": 20,
+ "infrastructure_failures": 0,
+ "infrastructure_failure_seeds": [],
+ "failure_stages": {},
+ "terminal_states": {
+  "SUCCEEDED": 20
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 18.918,
+  "detection_s": 10.9435,
+  "ik_s": 0.225,
+  "planning_s": 0.4685,
+  "execution_s": 17.0215,
+  "shutdown_s": 4.4915,
+  "wall_s": 154.381,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 120.9685,
+  "mission_sim_s": 86.763
+ },
+ "real_time_factor_median": 0.6895,
+ "real_time_factor_min": 0.641,
+ "step_medians_sim_s": {
+  "walk_to_table": 8.73,
+  "approach_box": 3.74,
+  "pick": 10.52,
+  "leave_table": 2.9,
+  "walk_to_truck": 27.41,
+  "approach_slot": 3.81,
+  "place": 7.92,
+  "leave_truck": 2.9,
+  "check_delivery": 0.1,
+  "lower_arms": 3.6,
+  "walk_to_start": 15.71,
+  "accepted": 0.07
+ },
+ "mission_sim_s": {
+  "median": 86.763,
+  "p90": 94.294,
+  "max": 96.062
+ },
+ "forced_shutdowns": 2,
+ "pose_error_median_m": 0.004797881434871667,
+ "pose_error_p90_m": 0.004953600709964559,
+ "pose_yaw_error_median_deg": 0.15009088055744377,
+ "pose_yaw_error_p90_deg": 0.17817412668742924,
+ "audit": {
+  "checked": 20,
+  "errors": []
+ }
+}

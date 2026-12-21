@@ -158,9 +158,7 @@ class Attempt:
                             yaw, tilt)
 
     def on_scenario(self, msg):
-        data = yaml.safe_load(msg.data)
-        data['box'] = scenario_lib.Box(**data['box'])
-        self.record = scenario_lib.Scenario(**data)
+        self.record = scenario_lib.from_dict(yaml.safe_load(msg.data))
 
     def on_image(self, msg):
         if self.capture and msg.encoding in ('rgb8', 'bgr8'):

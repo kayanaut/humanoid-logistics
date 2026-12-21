@@ -9,7 +9,7 @@
   claim them (config/joint_actuators.yaml). A joint that no controller claims is unpowered.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:='' gain_overrides:=''">
+  <xacro:macro name="g1_ros2_control" params="posture controllers_file controllers_overrides:='' gain_overrides:='' base_joints base_pose">
     <xacro:property name="actuators"
       value="${xacro.load_yaml('$(find hl_description)/config/joint_actuators.yaml')['joints']}"/>
     <xacro:property name="initial"
@@ -41,6 +41,24 @@
       </xacro:if>
     </xacro:macro>
 
+    <xacro:macro name="base_lowcmd_joints" params="names starts">
+      <xacro:if value="${names}">
+        <joint name="${names[0]}">
+          <command_interface name="position"/>
+          <command_interface name="velocity"/>
+          <state_interface name="position">
+            <param name="initial_value">${starts[0]}</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+          <param name="kp">${base_joints[names[0]]['kp']}</param>
+          <param name="kd">${base_joints[names[0]]['kd']}</param>
+          <param name="effort_limit">${base_joints[names[0]]['effort']}</param>
+        </joint>
+        <xacro:base_lowcmd_joints names="${names[1:]}" starts="${starts[1:]}"/>
+      </xacro:if>
+    </xacro:macro>
+
     <ros2_control name="G1LowCmdSystem" type="system">
       <hardware>
         <plugin>hl_gz_plugins/LowCmdSystem</plugin>
@@ -55,6 +73,8 @@
         <param name="stats_period">1.0</param>
       </hardware>
       <xacro:g1_lowcmd_joints names="${list(actuators.keys())}"/>
+      <!-- Virtual joints of the planar variant; none in the other variants. -->
+      <xacro:base_lowcmd_joints names="${list(base_joints.keys())}" starts="${base_pose}"/>
       <sensor name="imu_in_pelvis">
         <state_interface name="orientation.x"/>
         <state_interface name="orientation.y"/>

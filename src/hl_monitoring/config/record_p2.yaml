@@ -1,0 +1,35 @@
+# Lean P2 campaign profile: the P1 profile plus the path and the velocity commands of the robot, and
+# the joints and the odometry of its base. Raw RGB/depth and point clouds are omitted to keep the recordings of a campaign small; the
+# detector outputs and pose-error samples remain available for reproducing the mission KPIs.
+
+storage: mcap
+storage_preset_profile: zstd_fast
+use_sim_time: true
+qos_overrides: record_qos.yaml
+topics:
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+  - /base_state_broadcaster/joint_states
+  - /odom
+  - /cmd_vel
+  - /cmd_vel_nav
+  - /hl/cmd_vel_skill
+  - /hl/cmd_vel_source
+  - /hl/navigation/collision_monitor_state
+  - /local_costmap/published_footprint
+  - /plan
+  - /imu/data
+  - /diagnostics
+  - /hl/sim/scenario
+  - /hl/sim/ground_truth/poses
+  - /hl/objects
+  - /hl/perception/pose_error
+  - /hl/mission/status
+  - /hl/events
+  - /hl/safety/estop
+  - /hl/grasp_assist/state
+  - /hl/manipulation/arms
+  - /controller_manager/activity
+  - /rosout

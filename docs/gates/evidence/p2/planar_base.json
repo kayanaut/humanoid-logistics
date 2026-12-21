@@ -1,0 +1,36 @@
+{
+  "seed": 0,
+  "limits": {
+    "commanded": 5.0,
+    "limit": {
+      "x": 0.5,
+      "y": 0.2,
+      "yaw": 0.6
+    },
+    "peak": {
+      "x": 0.5038,
+      "y": 0.2022,
+      "yaw": 0.6032
+    }
+  },
+  "estop_while_walking": {
+    "step": "walk_to_table",
+    "speed_at_stop_m_s": 0.354,
+    "standstill_after_sim_s": 0.24,
+    "stopping_distance_m": 0.042,
+    "drift_under_commands_m": 0.0001,
+    "mission_failure_reason": "E-stop engaged",
+    "new_goal_while_latched_accepted": false,
+    "allowed_distance_m": 0.1583
+  },
+  "estop_with_the_box": {
+    "step": "walk_to_truck",
+    "speed_at_stop_m_s": 0.351,
+    "standstill_after_sim_s": 0.238,
+    "stopping_distance_m": 0.0413,
+    "drift_under_commands_m": 0.0001,
+    "box_slip_m": 0.0009,
+    "mission_failure_reason": "E-stop engaged",
+    "allowed_distance_m": 0.1583
+  }
+}

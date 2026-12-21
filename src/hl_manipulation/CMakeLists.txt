@@ -15,6 +15,9 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_kinematics test/test_kinematics.py TIMEOUT 300)
+  ament_add_pytest_test(test_ik_planner test/test_ik_planner.py TIMEOUT 60)
+  ament_add_pytest_test(test_deadline test/test_deadline.py TIMEOUT 60)
+  ament_add_pytest_test(test_moveit_executor test/test_moveit_executor.py TIMEOUT 60)
   ament_add_pytest_test(test_cell_clearance test/test_cell_clearance.py TIMEOUT 600)
   ament_add_pytest_test(test_contact_parameters test/test_contact_parameters.py TIMEOUT 300)
   # move_group on the saved robot model, without Gazebo: runs in CI.

@@ -22,31 +22,22 @@ running tree over the Groot2 protocol, as the Groot2 monitor does.
 
 import ctypes
 import ctypes.util
+import os
 import struct
-import threading
+import sys
 import time
-import unittest
 
-from geometry_msgs.msg import Vector3
-from hl_msgs.action import ExecuteMission, Pick, Place
-from hl_msgs.msg import MissionEvent, MissionStatus
+from hl_msgs.msg import MissionStatus
 from launch import LaunchDescription
 from launch_ros.actions import Node as LaunchNode
 import launch_testing.actions
 import pytest
-import rclpy
-from rclpy.action import ActionClient, ActionServer, CancelResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
-from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import Bool, String
-from vision_msgs.msg import Detection3D, Detection3DArray
+from std_msgs.msg import Bool
+
+sys.path.insert(0, os.path.dirname(__file__))
+from mission_mocks import MissionTestCase  # noqa: E402, I100
 
 GROOT_PORT = 1767
-LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
-                     reliability=ReliabilityPolicy.RELIABLE)
-SCENARIO = 'seed: 0\nslot_pose: [-0.1, -0.29, 0.7, -1.57]\nbox:\n  size: [0.3, 0.2, 0.2]\n'
 
 
 @pytest.mark.launch_test
@@ -56,85 +47,6 @@ def generate_test_description():
                    parameters=[{'groot_enabled': True, 'groot_port': GROOT_PORT}]),
         launch_testing.actions.ReadyToTest(),
     ])
-
-
-class Mocks(Node):
-    """Scripted Pick and Place servers, detections, scenario record and E-stop lock."""
-
-    def __init__(self):
-        super().__init__('mission_mocks')
-        group = ReentrantCallbackGroup()
-        self.pick_plan, self.place_plan = [], []
-        self.pick_calls = self.place_calls = self.cancels = 0
-        self.pick_started = threading.Event()
-        self.detect = True
-        self.scenario_pub = self.create_publisher(String, '/hl/sim/scenario', LATCHED)
-        self.scenario_pub.publish(String(data=SCENARIO))
-        self.estop_pub = self.create_publisher(Bool, '/hl/safety/estop', LATCHED)
-        self.estop_pub.publish(Bool(data=False))
-        self.objects_pub = self.create_publisher(Detection3DArray, '/hl/objects', 10)
-        self.create_timer(0.1, self._publish_objects, callback_group=group)
-        ActionServer(self, Pick, '/hl/manipulation/pick', self._pick,
-                     cancel_callback=self._cancel, callback_group=group)
-        ActionServer(self, Place, '/hl/manipulation/place', self._place,
-                     cancel_callback=self._cancel, callback_group=group)
-
-    def script(self, pick=(), place=(), detect=True):
-        self.pick_plan, self.place_plan = list(pick), list(place)
-        self.pick_calls = self.place_calls = self.cancels = 0
-        self.pick_started.clear()
-        self.detect = detect
-
-    def _publish_objects(self):
-        array = Detection3DArray()
-        array.header.frame_id = 'map'
-        array.header.stamp = self.get_clock().now().to_msg()
-        if self.detect:
-            detection = Detection3D()
-            detection.bbox.center.position.x = 0.28
-            detection.bbox.center.position.z = 0.88
-            detection.bbox.center.orientation.w = 1.0
-            detection.bbox.size = Vector3(x=0.3, y=0.2, z=0.2)
-            array.detections.append(detection)
-        self.objects_pub.publish(array)
-
-    def _cancel(self, _handle):
-        self.cancels += 1
-        return CancelResponse.ACCEPT
-
-    def _run(self, handle, outcome, result, flag):
-        if outcome == 'hang':
-            while not handle.is_cancel_requested:
-                time.sleep(0.02)
-            handle.canceled()
-            return result
-        time.sleep(0.2)
-        if outcome == 'ok':
-            result.success = True
-            setattr(result, flag, True)
-            handle.succeed()
-        elif outcome == 'unverified':
-            result.success = True
-            handle.succeed()
-        elif outcome == 'abort':
-            handle.abort()
-        else:
-            result.failure_reason = f'mock {outcome}'
-            handle.abort()
-        return result
-
-    def _pick(self, handle):
-        self.pick_calls += 1
-        self.pick_started.set()
-        outcome = self.pick_plan.pop(0) if self.pick_plan else 'failure'
-        return self._run(handle, outcome, Pick.Result(grasp_mode=handle.request.grasp_mode),
-                         'is_holding')
-
-    def _place(self, handle):
-        self.place_calls += 1
-        outcome = self.place_plan.pop(0) if self.place_plan else 'failure'
-        return self._run(handle, outcome, Place.Result(grasp_mode=handle.request.grasp_mode),
-                         'is_placed')
 
 
 def groot2_full_tree(port, timeout_ms=3000):
@@ -183,64 +95,7 @@ def groot2_full_tree(port, timeout_ms=3000):
     return parts[1].decode()
 
 
-class TestMissionManager(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        rclpy.init()
-        cls.mocks = Mocks()
-        cls.client = Node('mission_test_client')
-        cls.events, cls.statuses = [], []
-        cls.client.create_subscription(MissionEvent, '/hl/events', cls.events.append, 50)
-        cls.client.create_subscription(MissionStatus, '/hl/mission/status',
-                                       cls.statuses.append, 50)
-        cls.mission = ActionClient(cls.client, ExecuteMission, '/hl/mission/execute')
-        cls.executor = MultiThreadedExecutor(num_threads=6)
-        cls.executor.add_node(cls.mocks)
-        cls.executor.add_node(cls.client)
-        cls.spinner = threading.Thread(target=cls.executor.spin, daemon=True)
-        cls.spinner.start()
-        assert cls.mission.wait_for_server(timeout_sec=60.0)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.executor.shutdown()
-        cls.mocks.destroy_node()
-        cls.client.destroy_node()
-        rclpy.shutdown()
-
-    def wait(self, condition, timeout):
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            if condition():
-                return True
-            time.sleep(0.02)
-        return condition()
-
-    def send(self, mission_id):
-        self.events.clear()
-        future = self.mission.send_goal_async(ExecuteMission.Goal(
-            mission_id=mission_id, grasp_mode='assisted', object_source='sim_ground_truth'))
-        self.assertTrue(self.wait(future.done, 10.0))
-        return future.result()
-
-    def finish(self, handle, timeout=30.0):
-        future = handle.get_result_async()
-        self.assertTrue(self.wait(future.done, timeout), 'mission did not end')
-        return future.result().result
-
-    def run_mission(self, mission_id, timeout=30.0, **plan):
-        self.mocks.script(**plan)
-        handle = self.send(mission_id)
-        self.assertTrue(handle.accepted)
-        result = self.finish(handle, timeout)
-        terminal = 'MISSION_SUCCEEDED' if result.success else 'MISSION_FAILED'
-        self.assertTrue(self.wait(lambda: any(
-            e.name == terminal and e.mission_id == mission_id for e in self.events), 5.0))
-        self.assertTrue(self.wait(lambda: any(
-            s.mission_id == mission_id and s.state == result.state for s in self.statuses),
-            5.0))
-        return result
+class TestMissionManager(MissionTestCase):
 
     def test_01_success(self):
         result = self.run_mission('success', pick=['ok'], place=['ok'])
@@ -290,19 +145,22 @@ class TestMissionManager(unittest.TestCase):
         self.assertGreaterEqual(self.mocks.cancels, 1)
 
     def test_08_estop_during_pick(self):
+        """The mission waits; a cancel ends it, and no new one starts while the lock holds."""
         self.mocks.script(pick=['hang'])
         handle = self.send('estop')
         self.assertTrue(handle.accepted)
         self.assertTrue(self.wait(self.mocks.pick_started.is_set, 30.0))
         self.mocks.estop_pub.publish(Bool(data=True))
-        result = self.finish(handle)
-        self.assertEqual(result.state, MissionStatus.FAILED)
-        self.assertEqual(result.failure_reason, 'E-stop engaged')
-        self.assertGreaterEqual(self.mocks.cancels, 1)
+        self.assertTrue(self.wait(lambda: self.mocks.cancels == 1, 5.0))
+        self.assertTrue(self.wait(
+            lambda: self.statuses[-1].state == MissionStatus.PAUSED, 5.0))
+        handle.cancel_goal_async()
+        self.assertEqual(self.finish(handle).state, MissionStatus.CANCELED)
         refused = self.send('while_latched')
         self.assertFalse(refused.accepted)
         self.mocks.estop_pub.publish(Bool(data=False))
         time.sleep(0.5)
+        self.assertEqual(self.mocks.pick_calls, 1)
 
     def test_09_missing_detection_fails_after_retries(self):
         # Let an empty /hl/objects message replace the last detection in the mission cache.

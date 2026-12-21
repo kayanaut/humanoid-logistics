@@ -1,8 +1,8 @@
 # hl_gazebo
 
-The Gazebo worlds and the bridge between Gazebo and ROS 2. From P1 on, every simulation runs in a seeded pick-and-place cell: one seed fixes the table and shelf heights, the box and its pose, so a trial can be repeated exactly.
+The Gazebo worlds and the bridge between Gazebo and ROS 2. Every mission runs in a seeded world: one seed fixes the heights of the furniture, the box and its pose, so a trial can be repeated exactly.
 
-**Status:** P1 (WP1.1), implemented: the seeded cell `config/p1_cell.yaml`, the box catalogue `config/boxes.yaml`, ArUco textures, ground truth and the grasp-assist bridge. The P0 cell `worlds/cell.sdf` stays for the P0 tests.
+**Status:** implemented: the P1 cell `config/p1_cell.yaml`, the P2 warehouse `config/p2_warehouse.yaml`, the box catalogue `config/boxes.yaml`, ArUco textures, ground truth and the grasp-assist bridge. The P0 cell `worlds/cell.sdf` stays for the P0 tests.
 
 ## One seed renders one cell
 
@@ -20,6 +20,47 @@ The Gazebo worlds and the bridge between Gazebo and ROS 2. From P1 on, every sim
 | Markers | ArUco DICT_4X4_50, 0.10 m squares on the top and four side faces; marker id = 5 b + face index | — |
 
 The robot spawns in the posture `robot_posture: home` (hl_description `config/postures.yaml`), with its hands raised beside the table. In `stand`, its hands would sit under the table top.
+
+## The warehouse adds stations, so the robot can walk between them
+
+`config/p2_warehouse.yaml` describes a flat hall with a pick table and the open side of a truck. Each piece of furniture is described in the frame of its station: the place where the robot stands at work, facing it. The record on `/hl/sim/scenario` carries the stations, and the mission walks to them.
+
+| Element | Geometry | Random per seed |
+|---|---|---|
+| Start | world origin, facing +x | — |
+| Pick station | (2.0, 0.0) m, facing 0° | — |
+| Place station | (0.4, 2.4) m, facing 90° | — |
+| Table | 0.15 m ahead of the station, 0.75 m high | — |
+| Truck deck | 0.15 m ahead of the station | 0.75–0.85 m high |
+| Dock leveler | 1.20 × 1.50 m plate with yellow sides in front of the truck, flush with the floor and without collision | — |
+| Slots | 0.33 m ahead of the station | −0.20, 0.00 or 0.20 m to the side |
+| Box | 0.30–0.325 m ahead of the station | y ±0.15 m, yaw ±12°; type, mass and friction as in P1 |
+
+    ros2 launch hl_bringup p2.launch.py seed:=7
+
+Three launch arguments make the hall harder. None of them changes the box, the slot or the deck height of a seed:
+
+| Argument | Effect |
+|---|---|
+| `lighting:=varied` (default for P2) | the seed draws the brightness of the hall and of the sun, and the direction of the sunlight |
+| `obstacles:=1` or `2` | boxes stand in the way that are not on the robot's map |
+| `fault:=NAME` | one thing breaks during the delivery |
+
+## Faults, stops and pauses repeat exactly
+
+`hl_gazebo/faults.py` lists the faults, when they strike and how the mission must end. The seed picks the step and the moment. `scripts/fault_injector.py` watches the mission, breaks one thing and logs `FAULT_INJECTED`. After a stop it also plays the operator, who resets the E-stop and resumes the mission.
+
+| Fault | What breaks | The mission must end |
+|---|---|---|
+| `detector_dropout`, `detector_lost` | the camera detector, for 35 s or for good | delivered; `NO_OBJECT` |
+| `path_blocked_briefly`, `path_blocked` | a wall closes the hall, for 25 s or for good | delivered; `NAV` |
+| `box_dropped_at_table`, `box_dropped` | the box leaves the hands | delivered; `DROP` |
+| `lidar_dropout` | the LiDAR cloud, for 10 s | delivered |
+| `odometry_lost` | the odometry, for 10 s while the robot moves | delivered, after a reset and a resume |
+| `estop` | the operator presses the E-stop for 5 s, at any step | delivered, after a reset and a resume |
+| `pause` | the operator pauses for 5 s, at any step | delivered |
+
+    ros2 launch hl_bringup p2.launch.py seed:=3 fault:=box_dropped
 
 ## The ranges come from reach and clearance checks
 
@@ -42,9 +83,14 @@ The adjacent table and shelf share a level 0.75 m deck. The box centre stays ove
 
 The grasp assist installs one Gazebo `DetachableJoint` on the right wrist-yaw link after contact. One anchor keeps the model's kinematic topology a tree; MoveIt guides both arms along the rigid-grasp targets. Physics mode leaves the box free and relies on contact friction.
 
+Gazebo reports each attachment change once. If no report arrives within 1 s, `grasp_assist.py` detaches and attaches again to force a new one.
+
 ## Tests
 
 - `test/test_world.py` checks the P0 world's physics and systems, `gz sdf -k`, and that every bridge entry is well formed and points the right way.
+- `test/test_attachment.py` checks that a lost attachment report is requested again.
+- `test/test_warehouse.py` checks 1000 seeds against the measured reach, the free space along the walks, the obstacles, the light, and the rendered world.
+- `test/test_faults.py` checks that every fault names real steps and codes, and that a seed repeats its fault.
 - `test/test_scenario.py` checks that a seed always gives the same files, that 1000 seeds stay in range, that the box, table and shelf clear the body and each other, that marker ids are unique, and that `gz sdf -k` accepts rendered worlds.
 
-See [architecture.md §6.1](../../docs/architecture.md#61-world-hl_gazebo) and the [roadmap](../../docs/roadmap.md).
+See [architecture.md §6.1](../../docs/architecture.md#61-every-box-and-slot-lies-inside-the-measured-reach-of-the-robot) and the [roadmap](../../docs/roadmap.md).

@@ -28,11 +28,27 @@ from moveit_msgs.srv import ApplyPlanningScene, GetPlanningScene
 from rclpy.action import ActionClient
 from rosidl_runtime_py.convert import message_to_ordereddict
 
+from .deadline import Deadline
 from .kinematics import UPPER_BODY_JOINTS
+
+MOVE_TIMEOUT = 120.0  # s of simulation time, far above any planned move
+CONNECT_ATTEMPTS = 5  # tries of the first move while move_group finds the controller
+CONNECT_WAIT = 1.0    # s between them
+UNMOVED = 0.005       # rad, largest joint change of a move that never started
+# An E-stop deactivates the trajectory controller, which then aborts its goal. The controller
+# reports that up to 50 ms later (action_monitor_rate), and never if a cancel arrives in between:
+# move_group then waits forever. So a cancel waits for the E-stop message, and an E-stop's abort
+# goes first. Both are wall time, like the controller's timer.
+CANCEL_DELAY = 0.1    # s before a cancel goes to move_group
+ABORT_GRACE = 0.5     # s the controller has to report its abort while the E-stop is engaged
 
 
 class MovePlanError(RuntimeError):
     """Raised when MoveIt cannot plan or execute a manipulation target."""
+
+
+class ControllerNotConnected(MovePlanError):
+    """move_group refused its first move because it had not found the controller yet."""
 
 
 class MoveItExecutor:
@@ -41,7 +57,7 @@ class MoveItExecutor:
     def __init__(self, node, action_name='/move_action'):
         self.node = node
         self.client = ActionClient(node, MoveGroup, action_name)
-        self.active_goal = None
+        self.connected = False  # True once move_group has reached the trajectory controller
         self.capture_dir = os.environ.get('HL_MOVEIT_CAPTURE_DIR', '')
         self.captured_success = False
         self.captured_attached_success = False
@@ -155,8 +171,36 @@ class MoveItExecutor:
         self.node.get_logger().info(f'P1 replay case saved: {path}')
         return has_attached_object
 
-    async def move(self, positions, *, planning_time=4.0, velocity_scale=0.12):
-        """Plan and execute one full upper-body target; raise MovePlanError on failure."""
+    async def move(self, positions, *, planning_time=4.0, velocity_scale=0.12,
+                   canceled=lambda: False):
+        """
+        Plan and execute one full upper-body target; raise MovePlanError on failure.
+
+        move_group may need seconds to discover the trajectory controller. It aborts a move that
+        comes earlier, before the arms start, so the first move is repeated until it connects.
+        A move ends early once `canceled` returns True.
+        """
+        for attempt in range(1, CONNECT_ATTEMPTS + 1):
+            try:
+                result = await self._move_once(
+                    positions, planning_time, velocity_scale, canceled)
+            except ControllerNotConnected as error:
+                if attempt == CONNECT_ATTEMPTS or canceled() or self.node.estop_engaged:
+                    raise
+                self.node.get_logger().warning(f'{error}; trying again in {CONNECT_WAIT:.0f} s')
+                time.sleep(CONNECT_WAIT)
+            else:
+                self.connected = True
+                return result
+
+    def _unmoved(self, before):
+        """Return True when no upper-body joint has moved since `before`."""
+        now = getattr(self.node, 'joints', None) or {}
+        return bool(before) and all(
+            abs(now.get(name, float('inf')) - before.get(name, 0.0)) <= UNMOVED
+            for name in UPPER_BODY_JOINTS)
+
+    async def _move_once(self, positions, planning_time, velocity_scale, canceled):
         deadline = time.monotonic() + 30.0
         while not self.client.server_is_ready():
             if time.monotonic() >= deadline:
@@ -193,6 +237,7 @@ class MoveItExecutor:
         start_joint_state = self._current_joint_state() if self.capture_dir else {}
         if should_capture:
             capture_scene = await self._capture_scene()
+        joints_before = dict(getattr(self.node, 'joints', None) or {})
         action_started = time.monotonic()
         monitor_started = None
         last_state = None
@@ -215,51 +260,67 @@ class MoveItExecutor:
                                 result_code=MoveItErrorCodes.FAILURE,
                                 result_message='move_group rejected the joint target')
             raise MovePlanError('move_group rejected the joint target')
-        self.active_goal = sent
-        try:
-            result = await sent.get_result_async()
-            code = result.result.error_code.val
-            action_finished = time.monotonic()
-            if monitor_started is not None:
-                planning_elapsed = monitor_started - action_started
-                execution_elapsed = action_finished - monitor_started
-            else:
-                planning_elapsed = result.result.planning_time or action_finished - action_started
-                execution_elapsed = 0.0
+        result = self._wait_for_result(sent, lambda: monitor_started is not None, canceled)
+        code = result.result.error_code.val
+        action_finished = time.monotonic()
+        if monitor_started is not None:
+            planning_elapsed = monitor_started - action_started
+            execution_elapsed = action_finished - monitor_started
+        else:
+            planning_elapsed = result.result.planning_time or action_finished - action_started
+            execution_elapsed = 0.0
+        self.node.get_logger().info(
+            f'P1_TIMING stage=planning elapsed_s={planning_elapsed:.3f} '
+            f'outcome={"success" if code == MoveItErrorCodes.SUCCESS else "failure"}')
+        if execution_elapsed > 0.0:
             self.node.get_logger().info(
-                f'P1_TIMING stage=planning elapsed_s={planning_elapsed:.3f} '
+                f'P1_TIMING stage=execution elapsed_s={execution_elapsed:.3f} '
                 f'outcome={"success" if code == MoveItErrorCodes.SUCCESS else "failure"}')
-            if execution_elapsed > 0.0:
-                self.node.get_logger().info(
-                    f'P1_TIMING stage=execution elapsed_s={execution_elapsed:.3f} '
-                    f'outcome={"success" if code == MoveItErrorCodes.SUCCESS else "failure"}')
-            passed = result.status == GoalStatus.STATUS_SUCCEEDED and \
-                code == MoveItErrorCodes.SUCCESS
-            if not passed and capture_scene is None:
-                capture_scene = await self._capture_scene()
-            scene_has_attached = False
-            should_save_pass = (not self.captured_success or
-                                (capture_scene is not None and
-                                 bool(capture_scene.scene.robot_state.attached_collision_objects)
-                                 and not self.captured_attached_success))
-            if capture_scene is not None and (not passed or should_save_pass):
-                scene_has_attached = self._save_case(
-                    goal, capture_scene, start_joint_state, passed=passed,
-                    result_code=code, result_message=result.result.error_code.message)
-                if passed:
-                    self.captured_success = True
-                    self.captured_attached_success |= scene_has_attached
-            if result.status == GoalStatus.STATUS_CANCELED:
-                raise MovePlanError('move_group motion was canceled')
-            if result.status != GoalStatus.STATUS_SUCCEEDED or code != MoveItErrorCodes.SUCCESS:
-                raise MovePlanError(
-                    f'move_group returned status {result.status}, error code {code}')
-            return result.result
-        finally:
-            self.active_goal = None
+        passed = result.status == GoalStatus.STATUS_SUCCEEDED and \
+            code == MoveItErrorCodes.SUCCESS
+        if not passed and capture_scene is None:
+            capture_scene = await self._capture_scene()
+        scene_has_attached = False
+        should_save_pass = (not self.captured_success or
+                            (capture_scene is not None and
+                             bool(capture_scene.scene.robot_state.attached_collision_objects)
+                             and not self.captured_attached_success))
+        if capture_scene is not None and (not passed or should_save_pass):
+            scene_has_attached = self._save_case(
+                goal, capture_scene, start_joint_state, passed=passed,
+                result_code=code, result_message=result.result.error_code.message)
+            if passed:
+                self.captured_success = True
+                self.captured_attached_success |= scene_has_attached
+        if result.status == GoalStatus.STATUS_CANCELED:
+            raise MovePlanError('move_group motion was canceled')
+        if result.status != GoalStatus.STATUS_SUCCEEDED or code != MoveItErrorCodes.SUCCESS:
+            # Feedback reaches MONITOR only after planning succeeded and the arms started.
+            stage = 'planning' if monitor_started is None else 'execution'
+            message = f'move_group {stage} failed: status {result.status}, error code {code}'
+            if (code == MoveItErrorCodes.CONTROL_FAILED and not self.connected and
+                    self._unmoved(joints_before)):
+                raise ControllerNotConnected(message)
+            raise MovePlanError(message)
+        return result.result
 
-    def cancel_active(self):
-        """Request cancellation of the current planning/execution goal, if one exists."""
-        if self.active_goal is not None:
-            return self.active_goal.cancel_goal_async()
-        return None
+    def _wait_for_result(self, sent, executing, canceled):
+        """Return the action result; cancel the goal on request or when it never ends."""
+        future = sent.get_result_async()
+        deadline = Deadline(self.node.get_clock(), MOVE_TIMEOUT)
+        requested = None  # wall time of the cancel request; infinite once it was sent
+        while not future.done():
+            if requested is None and canceled():
+                requested = time.monotonic()
+            if requested is not None:
+                delay = ABORT_GRACE if self.node.estop_engaged else CANCEL_DELAY
+                if time.monotonic() - requested >= delay:
+                    sent.cancel_goal_async()
+                    requested = float('inf')
+            if deadline.expired():
+                sent.cancel_goal_async()
+                stage = 'execution' if executing() else 'planning'
+                raise MovePlanError(f'move_group {stage} failed: no result, '
+                                    f'{deadline.describe()}')
+            time.sleep(0.01)
+        return future.result()

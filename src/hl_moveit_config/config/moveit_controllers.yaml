@@ -2,6 +2,12 @@ moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControll
 # The Gazebo upper-body controller can settle a fraction of a degree after reporting its action
 # complete. Allow up to 0.02 rad at trajectory handoff while retaining MoveIt's start-state check.
 trajectory_execution.allowed_start_tolerance: 0.02
+# The trajectory controller judges each move: it aborts a goal that has not settled within its
+# goal_time (1.0 s, controllers_pinned.yaml). MoveIt's own limit is off for two reasons. It
+# canceled loaded moves that were still settling. It also reads move_group's ROS clock, which
+# stays at zero until the first /clock message: a move that started before it looked seconds late.
+# moveit_executor.py keeps a deadline for a controller or a move_group that never answers.
+trajectory_execution.execution_duration_monitoring: false
 moveit_simple_controller_manager:
   controller_names:
     - upper_body_trajectory_controller

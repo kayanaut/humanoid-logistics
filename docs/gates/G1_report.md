@@ -34,6 +34,8 @@ CPU-only replays of each saved request returned three valid plans with at least 
 
 Both seeds passed separate two-worker diagnostics at 25% and 55% scaling for this move. The diagnostic did not isolate a speed benefit. Keep 55% for the accepted configuration and investigate tracking under load.
 
+**Update, 2026-12-16:** MoveIt canceled both moves, not the trajectory controller. Its limit sat inside the normal settling time of the loaded wrist, so chance decided the outcome. P2 turned this limit off. The gate result above stays as measured, and the fixed tree completed [50 of 50 missions](../performance/p2_baseline.md). [Cause and fix](../errors_challenges_along_the_way.md#p2-moveit-canceled-shelf-moves-that-the-controller-would-have-accepted)
+
 ## The report covers stationary assisted handling
 
 The robot used a right-wrist attachment and coordinated both hands. The headless simulation rendered the RGB-D camera and GPU LiDAR. Each trial checked nonempty RGB, depth and point-cloud messages.

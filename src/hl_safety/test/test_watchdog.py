@@ -20,7 +20,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from hl_safety.watchdog import (  # noqa: E402, I100
-    controller_fault, FREEZE, freeze_switch, is_frozen, LEGS, TRAJECTORY, Watchdog)
+    BASE, CAMERA, controller_fault, FREEZE, freeze_switch, is_frozen, LEGS, LIDAR, MISSION,
+    ODOMETRY, TRAJECTORY, Watchdog)
 
 RUNNING = {LEGS: 'active', TRAJECTORY: 'active', FREEZE[0]: 'inactive',
            FREEZE[1]: 'inactive'}
@@ -45,6 +46,38 @@ def test_stale_joint_states_engage_the_stop():
     assert watchdog.poll(21.5, None, True)[0] == 'request'
     action, reason = watchdog.poll(21.6, request_done=True, service_ready=True)
     assert action == 'engage' and 'joint_states stale' in reason
+
+
+def test_lost_odometry_or_mission_manager_engages_the_stop():
+    for name in (ODOMETRY, MISSION):
+        watchdog = started_watchdog()
+        watchdog.beat(name, 20.0)
+        watchdog.joint_state(21.6)
+        assert watchdog.poll(21.5, None, True)[0] == 'request'
+        action, reason = watchdog.poll(21.6, request_done=True, service_ready=True)
+        assert action == 'engage' and name in reason
+
+
+def test_a_mission_that_ended_may_fall_silent():
+    watchdog = started_watchdog()
+    watchdog.beat(MISSION, 20.0)
+    watchdog.forget(MISSION)
+    watchdog.joint_state(25.0)
+    assert watchdog.poll(25.0, None, True)[0] == 'request'
+
+
+def test_lost_perception_is_reported_once_and_never_stops_the_robot():
+    watchdog = started_watchdog()
+    for name in (CAMERA, LIDAR):
+        watchdog.beat(name, 20.0)
+    assert watchdog.changes(21.0) == []
+    watchdog.beat(CAMERA, 21.6)
+    watchdog.joint_state(21.6)
+    assert watchdog.changes(21.7) == [(LIDAR, True)]
+    assert watchdog.changes(21.8) == []
+    assert watchdog.poll(21.8, None, True)[0] == 'request'
+    watchdog.beat(LIDAR, 22.0)
+    assert watchdog.changes(22.1) == [(LIDAR, False)]
 
 
 def test_fresh_joint_states_lead_to_a_controller_request():
@@ -81,6 +114,26 @@ def test_controller_faults():
     assert 'no active upper-body' in controller_fault({**RUNNING, TRAJECTORY: 'inactive'})
 
 
+def test_the_planar_base_needs_its_controller():
+    assert BASE in controller_fault(RUNNING, planar=True)
+    assert BASE in controller_fault({**RUNNING, BASE: 'inactive'}, planar=True)
+    assert controller_fault({**RUNNING, BASE: 'active'}, planar=True) is None
+
+
+def test_no_reset_while_the_base_moves():
+    watchdog = Watchdog(0.0)
+    watchdog.joint_state(1.0)
+    assert 'moves' in watchdog.reset_blocker(1.0, False, base_speed=0.2)
+    assert watchdog.reset_blocker(1.0, False, base_speed=0.001) is None
+
+
+def test_no_reset_without_odometry():
+    """Nobody can tell then whether the base stands still."""
+    watchdog = started_watchdog()
+    watchdog.beat(ODOMETRY, 10.0)
+    assert 'odometry' in watchdog.reset_blocker(20.0, request_pending=False)
+
+
 def test_freeze_switch_hands_the_upper_body_to_the_freeze_set():
     assert freeze_switch(RUNNING) == (list(FREEZE), [TRAJECTORY])
     assert freeze_switch(FROZEN) == ([], [])
@@ -94,3 +147,20 @@ def test_reset_needs_fresh_joint_states_and_no_pending_request():
     assert 'not recovered' in watchdog.reset_blocker(20.5, request_pending=True)
     assert 'not fresh' in watchdog.reset_blocker(25.0, request_pending=False)
     assert 'not fresh' in Watchdog(0.0).reset_blocker(20.0, request_pending=False)
+
+
+def test_latched_stop_finishes_a_pending_check():
+    """Without this, a check in flight at the stop would block every reset."""
+    watchdog = started_watchdog()
+    assert watchdog.poll_latched(20.0, None) == 'idle'
+    assert watchdog.poll(20.1, None, True) == ('request', None)
+    assert watchdog.poll_latched(20.5, False) == 'idle'
+    assert watchdog.poll_latched(20.6, True) == 'clear'
+
+
+def test_latched_stop_asks_a_silent_controller_manager_again():
+    watchdog = started_watchdog()
+    watchdog.poll(20.1, None, True)
+    assert watchdog.poll_latched(21.7, False) == 'request'
+    assert watchdog.poll_latched(21.8, False) == 'idle'
+    assert watchdog.reset_blocker(20.5, request_pending=True) is not None

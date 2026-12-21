@@ -1,16 +1,45 @@
 # hl_experiments
 
-Experiment runners that measure the simulation. P0 provides the performance baseline and an arm demo; P1 adds the grasp spike and seeded mission campaign.
+Experiment runners that measure the simulation. P0 provides the performance baseline and an arm demo; P1 adds the grasp spike and seeded mission campaign; P2 adds delivery campaigns and the parking sweep.
 
 Use [the P1 comparison procedure](../../docs/performance/p1_campaign_speedup.md) for frozen runs, CPU-only replays, and Slurm arrays. See [the G1 report](../../docs/gates/G1_report.md) for the measured results.
 
 `scripts/run_p1_campaign.py` launches one isolated seeded mission at a time, records the lean MCAP profile, and saves campaign CSV/JSON plus the KPI logger's automatic Markdown/JSON report. `scripts/squeeze_spike.py` measures physics-only and assisted lift trials, including lift, slip, tilt and joint effort.
+
+## The same tools run stationary missions and deliveries
+
+`--mission stationary` (the default) runs the P1 cell; `--mission delivery` runs the warehouse on the planar base. The option exists in `freeze_p1_snapshot.py`, `run_p1_local_array.py` and `run_p1_campaign.py`. A delivery also records the parking errors and the duration of every step.
+
+```bash
+python3 scripts/freeze_p1_snapshot.py --mission delivery --output-dir build/snap --seeds 0-19
+python3 scripts/run_p1_local_array.py --mission delivery --seeds 0-19 --workers 2 \
+  --output build/runs/delivery --snapshot-manifest build/snap/baseline_snapshot.json
+```
+
+`scripts/navigation_report.py` reads the recordings of a delivery campaign. It writes one row per walk with the path, the speed and the smallest clearance, and it can draw all tracks on a floor plan.
+
+## A fault campaign breaks one thing per delivery
+
+```bash
+cd "$(scripts/campaign_tree.sh my_faults)"
+python3 scripts/run_fault_campaign.py            # 60 deliveries; results in build/runs/faults
+```
+
+The faults and the expected ends stand in [`hl_gazebo/faults.py`](../hl_gazebo/hl_gazebo/faults.py). A trial counts as expected only if the fault really happened and the mission ended with the expected code. The trial rows carry the columns `fault`, `as_expected`, `failure_code` and `recoveries`.
+
+`scripts/parking_sweep.py` places the robot beside its ideal parking position and plans picks or placements there, without Gazebo. The [parking tolerance](../../docs/performance/p2_parking_tolerance.md) reports the results.
 
 ## Campaign reports keep one result per seed
 
 `scripts/p1_report.py` combines the verified trials and reports the median of the per-seed fiducial medians. The success denominator includes every requested seed. The throughput numerator includes only complete records.
 
 `scripts/audit_p1.py` independently reads each MCAP, hashes it and checks the recorded outcome. `scripts/reconcile_p1.py` accepts audited retries only after a forced Gazebo shutdown. Any change in mission or safety outcome invalidates that retry.
+
+Each row records the mission time in simulation time (`mission_sim_s`) and wall time (`mission_cycle_s`), plus the real-time factor. A forced Gazebo shutdown has its own column and does not change the mission result. The [P2 baseline](../../docs/performance/p2_baseline.md) uses these columns.
+
+## Campaigns run from a copied tree
+
+`scripts/campaign_tree.sh NAME` copies the working tree to `build/campaigns/NAME` and builds it there. The original tree stays free for edits while a campaign runs.
 
 ## The arm demo moves the pinned robot
 

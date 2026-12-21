@@ -1,0 +1,42 @@
+# These topics send a message once, or before the recorder connects. The recorder subscribes even
+# if it has not found the publisher yet, and its default settings then miss earlier messages.
+/robot_description:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+/tf_static:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 100
+/hl/safety/estop:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10
+/hl/sim/scenario:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+/hl/grasp_assist/state:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10
+/hl/events:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 50
+/hl/manipulation/arms:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10
+/hl/cmd_vel_source:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10

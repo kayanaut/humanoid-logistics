@@ -119,9 +119,7 @@ class TestMoveItExecution(unittest.TestCase):
 
     @classmethod
     def _on_scenario(cls, msg):
-        data = yaml.safe_load(msg.data)
-        data['box'] = scenario_lib.Box(**data['box'])
-        cls.record = scenario_lib.Scenario(**data)
+        cls.record = scenario_lib.from_dict(yaml.safe_load(msg.data))
 
     def owners(self):
         owners = {name: [] for name in actuators()}

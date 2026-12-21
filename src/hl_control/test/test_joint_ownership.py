@@ -33,6 +33,7 @@ BROADCASTER_TYPES = {
 }
 JOINT_CONTROLLER_TYPES = {
     'hl_control/FreezeController',
+    'hl_control/PlanarBaseController',
     'joint_trajectory_controller/JointTrajectoryController',
     'forward_command_controller/ForwardCommandController',
 }
@@ -60,6 +61,11 @@ class Mode:
         self.spec = ACTIVATION[name]
         self.params = load(CONFIG / self.spec['controllers_file'])
         cm = self.params['controller_manager']['ros__parameters']
+        if 'extra_controllers_file' in self.spec:
+            extra = load(CONFIG / self.spec['extra_controllers_file'])
+            cm.update(extra.pop('controller_manager')['ros__parameters'])
+            assert not set(extra) & set(self.params), 'a controller is configured twice'
+            self.params.update(extra)
         self.update_rate = cm['update_rate']
         self.types = {
             key: value['type'] for key, value in cm.items() if isinstance(value, dict)}
@@ -104,6 +110,7 @@ def test_broadcasters_claim_no_joints(mode):
 
 
 def test_each_set_owns_every_joint_exactly_once(mode, actuated_joints):
+    actuated_joints = actuated_joints + mode.spec.get('extra_joints', [])
     for set_name, members in mode.spec['sets'].items():
         owners = {}
         for controller in members:
@@ -145,11 +152,19 @@ def test_trajectory_controllers_send_position_and_velocity(mode):
 
 
 def test_joint_states_follow_the_description_order(mode, actuated_joints):
+    params = mode.controller_params('joint_state_broadcaster')
+    assert params['joints'] == actuated_joints
+    assert params['interfaces'] == ['position', 'velocity', 'effort']
+
+
+def test_virtual_joints_stay_off_the_joint_states_topic(mode):
+    """The robot model of MoveIt and robot_state_publisher has only the 29 real joints."""
     for controller, controller_type in mode.types.items():
-        if controller_type == 'joint_state_broadcaster/JointStateBroadcaster':
+        if (controller_type == 'joint_state_broadcaster/JointStateBroadcaster' and
+                controller != 'joint_state_broadcaster'):
             params = mode.controller_params(controller)
-            assert params['joints'] == actuated_joints
-            assert params['interfaces'] == ['position', 'velocity', 'effort']
+            assert params['joints'] == mode.spec['extra_joints']
+            assert params['use_local_topics'] is True
 
 
 def test_step_test_controller_owns_all_joints(actuated_joints):

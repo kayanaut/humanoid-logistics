@@ -14,37 +14,49 @@
 # limitations under the License.
 
 """
-Latched P1 E-stop and controller/joint-state watchdog (safety tier T2).
+Latched E-stop and watchdogs (safety tier T2).
 
 The decisions live in hl_safety.watchdog; this node wires them to ROS. An engaged stop hands
 the upper body to the freeze controllers in one STRICT switch, and retries the switch on every
-watchdog tick until list_controllers confirms the freeze set owns the arms.
+watchdog tick until list_controllers confirms the freeze set owns the arms. The base needs no
+switch: hl_planar_base_controller reads the same latched topic and stops within its limits.
+
+Heartbeats: /joint_states, /odom, the mission status during a mission, the camera detector and the
+LiDAR cloud. hl_safety.watchdog says which loss latches the stop and which is only reported.
+
+The node does not use simulated time: following /clock at 1 kHz kept it busy for 0.9 of a CPU
+core. The limits are wall time anyway, and the events take the stamp of the last joint states.
 """
 
-import signal
-import threading
 import time
 
+from builtin_interfaces.msg import Time
 from controller_manager_msgs.srv import ListControllers, SwitchController
-from hl_msgs.msg import MissionEvent
+from hl_common.node_main import run
+from hl_msgs.msg import MissionEvent, MissionStatus
 from hl_msgs.srv import SetEStop
-from hl_safety.watchdog import controller_fault, freeze_switch, is_frozen, Watchdog
-import rclpy
+from hl_safety.watchdog import (CAMERA, controller_fault, freeze_switch, is_frozen, LIDAR, MISSION,
+                                ODOMETRY, Watchdog)
+from nav_msgs.msg import Odometry
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from rclpy.signals import SignalHandlerOptions
-from sensor_msgs.msg import JointState
-from std_msgs.msg import Bool
+from rclpy.qos import (DurabilityPolicy, qos_profile_sensor_data, QoSProfile,
+                       ReliabilityPolicy)
+from sensor_msgs.msg import JointState, PointCloud2
+from std_msgs.msg import Bool, Header
+
+MISSION_RUNS = (MissionStatus.RUNNING, MissionStatus.PAUSED, MissionStatus.RECOVERING)
 
 
 class SafetySupervisor(Node):
 
-    def __init__(self):
-        super().__init__('hl_safety_supervisor')
+    def __init__(self, **kwargs):
+        super().__init__('hl_safety_supervisor', **kwargs)
         self.declare_parameter('watchdog_period', 0.5)
         self.declare_parameter('joint_state_timeout', 1.5)
         self.declare_parameter('startup_grace', 10.0)
+        self.declare_parameter('locomotion_mode', 'pinned')
+        self.planar = self.get_parameter('locomotion_mode').value == 'planar'
         self.period = float(self.get_parameter('watchdog_period').value)
         self.watchdog = Watchdog(time.monotonic(),
                                  float(self.get_parameter('joint_state_timeout').value),
@@ -53,7 +65,10 @@ class SafetySupervisor(Node):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
         self.estop_pub = self.create_publisher(Bool, '/hl/safety/estop', latched)
-        self.event_pub = self.create_publisher(MissionEvent, '/hl/events', 20)
+        # Transient local, like the mission manager: the recorder may connect late.
+        self.event_pub = self.create_publisher(MissionEvent, '/hl/events', QoSProfile(
+            depth=50, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            reliability=ReliabilityPolicy.RELIABLE))
         self.list_client = self.create_client(ListControllers,
                                               '/controller_manager/list_controllers',
                                               callback_group=self.group)
@@ -64,8 +79,21 @@ class SafetySupervisor(Node):
                                                  self._set_estop, callback_group=self.group)
         self.reset_service = self.create_service(SetEStop, '/hl/safety/reset', self._reset,
                                                  callback_group=self.group)
+        self.stamp = Time()      # simulation time of the last joint states
         self.create_subscription(JointState, '/joint_states', self._on_joint_state, 10,
                                  callback_group=self.group)
+        self.base_speed = 0.0
+        if self.planar:
+            self.create_subscription(Odometry, '/odom', self._on_odometry, 1,
+                                     callback_group=self.group)
+        self.create_subscription(MissionStatus, '/hl/mission/status', self._on_mission, 10,
+                                 callback_group=self.group)
+        # Only the arrival counts, so these messages stay serialized.
+        for kind, topic, name in ((Header, '/hl/perception/alive', CAMERA),
+                                  (PointCloud2, '/hl/navigation/points', LIDAR)):
+            self.create_subscription(
+                kind, topic, lambda _msg, name=name: self.watchdog.beat(name, time.monotonic()),
+                qos_profile_sensor_data, callback_group=self.group, raw=True)
         self.estop = False
         self.frozen = False
         self.reason = ''
@@ -74,12 +102,24 @@ class SafetySupervisor(Node):
         self.timer = self.create_timer(self.period, self._watchdog, callback_group=self.group)
         self.estop_pub.publish(Bool(data=False))
 
-    def _on_joint_state(self, _msg):
+    def _on_joint_state(self, msg):
+        self.stamp = msg.header.stamp
         self.watchdog.joint_state(time.monotonic())
+
+    def _on_odometry(self, msg):
+        self.watchdog.beat(ODOMETRY, time.monotonic())
+        twist = msg.twist.twist
+        self.base_speed = max(abs(twist.linear.x), abs(twist.linear.y), abs(twist.angular.z))
+
+    def _on_mission(self, msg):
+        if msg.state in MISSION_RUNS:
+            self.watchdog.beat(MISSION, time.monotonic())
+        else:
+            self.watchdog.forget(MISSION)
 
     def _event(self, severity, name, detail):
         event = MissionEvent()
-        event.header.stamp = self.get_clock().now().to_msg()
+        event.header.stamp = self.stamp
         event.mission_id = ''
         event.name = name
         event.severity = severity
@@ -92,12 +132,24 @@ class SafetySupervisor(Node):
     def _watchdog(self):
         if self._switching:
             return
+        now = time.monotonic()
+        for name, lost in self.watchdog.changes(now):
+            self._event(MissionEvent.WARNING if lost else MissionEvent.INFO,
+                        'PERCEPTION_LOST' if lost else 'PERCEPTION_RESTORED', name)
+            self.get_logger().warning(f'{name}: {"no data" if lost else "data again"}')
+        future = self._watchdog_future
         if self.estop:
+            # A check may be in flight when the stop engages. Finish it here, or it would count as
+            # pending forever and block every reset.
+            action = self.watchdog.poll_latched(now, None if future is None else future.done())
+            if action == 'clear':
+                self._watchdog_future = None
+                self.watchdog.request_finished()
+            elif action == 'request' and self.list_client.service_is_ready():
+                self._watchdog_future = self.list_client.call_async(ListControllers.Request())
             if not self.frozen:
                 self._try_freeze()
             return
-        now = time.monotonic()
-        future = self._watchdog_future
         action, reason = self.watchdog.poll(now, None if future is None else future.done(),
                                             self.list_client.service_is_ready())
         if action == 'engage':
@@ -111,7 +163,7 @@ class SafetySupervisor(Node):
             response = future.result()
             states = None if response is None else {
                 controller.name: controller.state for controller in response.controller}
-            fault = controller_fault(states)
+            fault = controller_fault(states, self.planar)
             if fault:
                 self._engage(fault)
 
@@ -177,6 +229,7 @@ class SafetySupervisor(Node):
         self.estop = True
         self.frozen = False
         self.reason = reason
+        self.watchdog.forget(MISSION)     # until its next beat: a dead manager stays silent
         self._publish_state()
         self._event(MissionEvent.ERROR, 'ESTOP_ENGAGED', reason)
         self.get_logger().error(f'E-stop engaged: {reason}')
@@ -200,8 +253,8 @@ class SafetySupervisor(Node):
             response.accepted = False
             response.message = 'reset request must set engaged=false'
             return response
-        blocker = self.watchdog.reset_blocker(time.monotonic(),
-                                              self._watchdog_future is not None)
+        blocker = self.watchdog.reset_blocker(
+            time.monotonic(), self._watchdog_future is not None, self.base_speed)
         if blocker is None and self.estop and not self.frozen:
             blocker = 'arms are not frozen yet'
         if blocker:
@@ -218,32 +271,12 @@ class SafetySupervisor(Node):
         response.message = 'stop lock cleared; freeze controllers remain active'
         return response
 
-
-def main():
-    # Finish the current callback before SIGINT tears down the ROS context.
-    stop = threading.Event()
-    signal.signal(signal.SIGINT, lambda *_: stop.set())
-    rclpy.init(signal_handler_options=SignalHandlerOptions.SIGTERM)
-    node = SafetySupervisor()
-    executor = rclpy.get_global_executor()
-    executor.add_node(node)
-    try:
-        while rclpy.ok() and not stop.is_set():
-            executor.spin_once(timeout_sec=0.1)
-    except KeyboardInterrupt:
-        pass
-    except RuntimeError as error:
-        if rclpy.ok():
-            raise
-        node.get_logger().debug(f'ignoring executor shutdown race: {error}')
-    finally:
-        node.timer.cancel()
-        if node._watchdog_future is not None and not node._watchdog_future.done():
-            node._watchdog_future.cancel()
-        executor.remove_node(node)
-        node.destroy_node()
-        rclpy.try_shutdown()
+    def destroy_node(self):
+        self.timer.cancel()
+        if self._watchdog_future is not None and not self._watchdog_future.done():
+            self._watchdog_future.cancel()
+        super().destroy_node()
 
 
 if __name__ == '__main__':
-    main()
+    run(SafetySupervisor)

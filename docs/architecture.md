@@ -1,6 +1,6 @@
 # System Architecture: How the Humanoid Logistics Simulation Works
 
-**Status:** v0.2, 2026-12-11. This is the current architecture; phases add components to it, not layers.
+**Status:** v0.3, 2026-12-16. This is the current architecture; phases add components to it, not layers.
 **Companion documents:** [literature_review.md](literature_review.md) · [roadmap.md](roadmap.md) · [project_context.md](project_context.md)
 
 The simulation runs as six layers, from the Gazebo world (L0) up to the mission API (L5), plus a safety supervisor, observability and an experiment runner beside them. This document describes each layer in enough detail to build it: operating modes, interfaces, timing, safety, orchestration and data. The decision record is at the end (§13).
@@ -55,8 +55,8 @@ Commands flow down from the mission to the joints, and sensor data flows back up
 | **L1 Platform / HAL**     | Turns joint commands into torques; exposes sensors as ROS 2                        | `hl_gz_lowcmd_system` (a custom `gz_ros2_control` system), `ros_gz_bridge`, `robot_state_publisher`                                                                       | 500–1000 Hz control, sensors at native rates |
 | **L2 Real-time control**  | Balance or base motion, arm trajectories, joint ownership, controller-level safety | `controller_manager`, `hl_planar_base_controller` / `hl_policy_controller`, `hl_safety_controller`, `hl_freeze_controller`, `JointTrajectoryController`, broadcasters | 50 Hz policy inside a 500–1000 Hz loop       |
 | **L3 Robot intelligence** | Perceive, localise, plan motion and paths, run skills                              | Perception and `hl_object_pose_source`, state estimation, Nav2, MoveIt 2, `hl_manipulation`, `hl_locomotion_skills`                                                         | 5–30 Hz                                      |
-| **L4 Orchestration**      | Sequence skills into a mission, handle failures, report status                     | `hl_mission_manager`, BT executor (BT.CPP v4, BehaviorTree.ROS2), Groot2                                                                                                        | BT ticks at 10–20 Hz                         |
-| **L5 Application**        | Mission requests from an operator or a test                                        | `/hl/execute_mission` action, Foxglove panels                                                                                                                                   | On demand                                     |
+| **L4 Orchestration**      | Sequence skills into a mission, handle failures, report status                     | `hl_mission_manager`, BT executor (BT.CPP v4), Groot2                                                                                                        | BT ticks at 10–20 Hz                         |
+| **L5 Application**        | Mission requests from an operator or a test                                        | `/hl/mission/execute` action, Foxglove panels | On demand                                     |
 | **Cross-cutting**         | Safety supervisor, observability, experiments                                      | `hl_safety`, `hl_monitoring`, `hl_experiments`                                                                                                                              | 1–100 Hz                                     |
 
 ---
@@ -70,7 +70,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | Mode                               | Description variant                                                                                                                    | Controller on the legs                                                                                                                                                                                               | What it shows                                                        | Used in  |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
 | **L0 Pinned**                | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
-| **L1 Kinematic planar base** | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet are not in contact. | `hl_planar_base_controller` turns `/cmd_vel` into virtual-joint velocities, clamped to a walking-like envelope (for example \|vx\| ≤ 0.5 m/s, \|vy\| ≤ 0.2 m/s, \|wz\| ≤ 0.6 rad/s, with acceleration limits) | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
+| **L1 Kinematic planar base** | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
 | **L2 Dynamic walking**       | Floating base. The pelvis is welded only during the start-up ramp.                                                                     | `hl_policy_controller` (ONNX velocity policy at 50 Hz) chained into `hl_safety_controller`                                                                                                                       | The same mission, now with real balance                              | P3       |
 | **L3 Walking with payload**  | Same as L2                                                                                                                             | A payload-aware policy, or L2 plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
 
@@ -84,7 +84,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 
 ### 5.3 Perception sources
 
-`hl_object_pose_source` publishes `/hl/objects` (`vision_msgs/Detection3DArray`, poses in `odom`) from one configured source:
+`hl_object_pose_source` publishes `/hl/objects` (`vision_msgs/Detection3DArray`, poses in `map`) from one configured source:
 
 | `object_source`    | Input                                                                            | Use                                                          |
 | -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -96,11 +96,11 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 
 ## 6. Platform, simulation and HAL: what must be built
 
-### 6.1 The P1 cell keeps the box inside the checked reach envelope
+### 6.1 Every box and slot lies inside the measured reach of the robot
 
 - **Dock-height warehouse**, about 20 × 15 m. The floor is level with the truck bed, so there are no steps. It contains:
   - a **pick station**: a table or roller conveyor at 0.75–0.85 m with boxes on it;
-  - a **dock door with a dock leveler**;
+  - a **dock door with a dock leveler**: a plate that lies flush with the floor, so the planar base can cross it;
   - a **box truck** reversed onto the dock, doors open;
   - a **placement zone** inside the truck: a shelf or roll cage at 0.75–0.85 m. Placing on the floor is a stretch goal.
 - **Boxes:** 0.30 × 0.20 × 0.20 m, 0.5–2.0 kg, friction μ ≈ 0.5, fiducial markers on the faces.
@@ -113,6 +113,9 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
   The box centre samples x = 0.30–0.325 m, y = ±0.05 m, and yaw = ±12°. Mass ranges from 0.5–2.0 kg; friction ranges from μ = 0.4–0.6. The slot centre is (0.38, 0.00) m and preserves pickup yaw.
   The box catalogue contains three sizes. Tests check reach and cell clearances in `src/hl_manipulation/test/`. The campaign reports grasp and mission rates separately.
 
+- **P2 warehouse** (`config/p2_warehouse.yaml`, same renderer): a flat hall with a 0.75 m pick table and the open side of a truck, whose deck lies at 0.75–0.85 m. Each piece of furniture is described in the frame of its **station**, the place on the floor where the robot stands at work. The mission reads the stations from the scenario record.
+  The robot starts 2.0 m from the table. The truck stands 2.4 m to the side, turned by 90°, so every delivery contains a turn with the box. The seed also draws the light (`lighting:=varied`, the default for P2), from a dim hall to full sun through the dock door. Dock details follow with the full warehouse (WP2.1).
+
 ### 6.2 Robot description (`hl_description`)
 
 - **Source:** the official `unitree_ros/robots/g1_description` (BSD-3). The MVP uses `g1_29dof_rev_1_0.urdf`: 29 actuated joints and passive `*_rubber_hand` links. The Dex3-1 variant `g1_29dof_with_hand_rev_1_0.urdf` (43 joints) is optional later.
@@ -120,7 +123,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
   - the `ros2_control` tags;
   - Gazebo sensors: an `rgbd_camera` on `d435_link`, a `gpu_lidar` on `mid360_link`, and an `imu` on `imu_in_pelvis`;
   - simplified collision geometry (boxes for the feet and palm pads);
-  - three variants for the locomotion modes: `pinned`, `planar`, `floating`.
+  - three variants for the locomotion modes: `pinned`, `planar`, `floating`. The virtual joints of `planar` exist only in the simulated robot; MoveIt uses the same model in every mode.
 - **Tasks:** add the world attachment for each variant (the URDF's own `world` link and floating joint are commented out); check masses and inertias; tune foot and palm contact (μ, soft-contact parameters); check every joint limit and effort limit against `rt/lowcmd` conventions.
 
 ### 6.3 HAL plugin and controllers (`hl_gz_plugins`, `hl_control`)
@@ -147,6 +150,9 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | `joint_state_broadcaster`, `imu_sensor_broadcaster`        | —                         | always                                                                                                             |
 
 - **Upper body.** The two freeze controllers together claim the same 15 joints as the upper-body trajectory controller. They are swapped in **one** `switch_controller` call, so the joints are never left unclaimed.
+- **Planar base.** `hl_planar_base_controller` integrates `/cmd_vel` into position and velocity references, and the HAL drives the three virtual joints with the same PD law as the motors.
+  - The push is limited to 300 N and 100 N·m. If something blocks the base, the reference waits at most 20 mm ahead of it, so the robot cannot build up force against a table.
+  - The virtual yaw drive has a rotor inertia of 1 kg·m², because the waist and the hips give way within one physics step (ADR-15).
 - **Safety controller.** `hl_safety_controller` does three things:
   - it ramps the policy in from the held pose;
   - it clamps joint rates;
@@ -166,28 +172,30 @@ Project interfaces live under `/hl/`, and their types are in `hl_msgs`. QoS: **R
 | `/joint_states`                                                                      | `sensor_msgs/JointState`                         | `joint_state_broadcaster` → RSP, MoveIt, skills                         | 200 Hz, R                               |
 | `/imu/data`                                                                          | `sensor_msgs/Imu`                                | `imu_sensor_broadcaster` → state estimation, policy                     | 200–500 Hz, BE                         |
 | `/head_camera/color/image_raw`, `/head_camera/depth/image_raw`, `…/camera_info` | `sensor_msgs/Image`, `CameraInfo`              | bridge → perception, Foxglove                                             | 15–30 Hz, BE                           |
-| `/lidar/points`                                                                      | `sensor_msgs/PointCloud2`                        | bridge → costmaps, MoveIt octomap                                         | 10 Hz, BE                               |
-| `/hl/sim/ground_truth/objects`, `/hl/sim/ground_truth/odom`                        | `geometry_msgs/PoseArray`, `nav_msgs/Odometry` | bridge → object source, state estimation (**sim only**)             | 50 Hz                                   |
-| `/hl/objects`                                                                        | `vision_msgs/Detection3DArray` (in `odom`)     | `hl_object_pose_source` → skills, BT, Foxglove                          | 5–15 Hz, R                             |
-| `/odom`                                                                              | `nav_msgs/Odometry`                              | `hl_state_estimation` → Nav2, skills                                    | 50–100 Hz                              |
+| `/lidar/points`                                                                      | `sensor_msgs/PointCloud2`                        | bridge → `hl_navigation` LiDAR filter → costmaps and collision monitor                                         | 10 Hz, BE                               |
+| `/hl/sim/ground_truth/poses`, `/hl/sim/scenario` | `tf2_msgs/TFMessage`, `std_msgs/String` (YAML) | Gazebo bridge → object source; scenario → mission manager, manipulation (**sim only**) | 50 Hz; once, R, TL |
+| `/hl/objects`                                                                        | `vision_msgs/Detection3DArray` (in `map`)      | `hl_object_pose_source` → skills, BT, Foxglove                          | 5–15 Hz, R                             |
+| `/odom` | `nav_msgs/Odometry` | `hl_state_estimation` → Nav2, locomotion skills, safety supervisor | 100 Hz |
 | `/tf`, `/tf_static`                                                                | `tf2_msgs/TFMessage`                             | see §7.2                                                                  | —                                      |
-| `/navigate_to_pose`                                                                  | `nav2_msgs/action/NavigateToPose`                | BT → Nav2                                                                 | action                                  |
+| `/navigate_to_pose` | `nav2_msgs/action/NavigateToPose` | BT → Nav2 | action |
 | `/cmd_vel_nav`, `/hl/cmd_vel_skill`, `/cmd_vel_teleop`                           | `geometry_msgs/TwistStamped`*                    | Nav2 (after collision monitor), approach skill, teleop → `cmd_vel` gate | 20–50 Hz                               |
-| `/cmd_vel`                                                                           | `geometry_msgs/TwistStamped`*                    | `cmd_vel` gate → locomotion controller                                  | 20–50 Hz, with a 0.5 s timeout → zero |
+| `/cmd_vel` | `geometry_msgs/TwistStamped`* | `cmd_vel` gate, the only publisher → locomotion controller | 20–100 Hz, with a 0.5 s timeout → braking to zero |
+| `/hl/cmd_vel_source`, `/speed_limit` | `std_msgs/String`, `nav2_msgs/SpeedLimit` | `cmd_vel` gate → operator; Nav2 | on change, R, TL; 1 Hz |
 | `/hl/approach_object`, `/hl/retreat`                                               | `hl_msgs/action/ApproachObject`, `Retreat`     | BT → `hl_locomotion_skills`                                             | action                                  |
-| `/hl/pick`, `/hl/place`, `/hl/set_posture`                                       | `hl_msgs/action/Pick`, `Place`, `SetPosture` | BT → `hl_manipulation`                                                  | action                                  |
+| `/hl/manipulation/pick`, `/hl/manipulation/place`, `/hl/manipulation/set_posture` | `hl_msgs/action/Pick`, `Place`, `SetPosture` | BT → `hl_manipulation` | action |
+| `/hl/manipulation/arms` | `std_msgs/String`: `home`, `holding` or `reaching` | `hl_manipulation` → LiDAR filter and footprint, `cmd_vel` gate | on change, R, TL |
 | `/move_action`                                                                       | `moveit_msgs/action/MoveGroup`                   | `hl_manipulation` → `move_group`                                      | action                                  |
 | `/hl/grasp_assist/attach`, `/detach`                                               | `std_msgs/Empty` (bridged to Gazebo)             | `hl_manipulation` → DetachableJoint                                     | event                                   |
-| `/hl/execute_mission`                                                                | `hl_msgs/action/ExecuteMission`                  | operator or experiment runner → mission manager                           | action                                  |
+| `/hl/mission/execute` | `hl_msgs/action/ExecuteMission` | operator or experiment runner → mission manager | action |
 | `/hl/mission/pause`, `/hl/mission/resume`                                          | `std_srvs/Trigger`                               | operator → mission manager                                                | service                                 |
-| `/hl/mission_status`                                                                 | `hl_msgs/MissionStatus`                          | mission manager → Foxglove                                                | 2 Hz + on change, R, TL                 |
-| `/hl/events`                                                                         | `hl_msgs/MissionEvent`                           | mission manager, skills → KPI logger                                      | on event, R                             |
-| `/hl/safety/stop`                                                                    | `std_msgs/Bool` (lock)                           | safety supervisor → `cmd_vel` gate, mission manager                     | on change, R, TL                        |
-| `/hl/safety/trigger_stop`, `/hl/safety/reset`                                      | `std_srvs/Trigger`                               | operator (Foxglove) → safety supervisor                                   | service                                 |
-| `/hl/safety/state`                                                                   | `hl_msgs/SafetyState`                            | safety supervisor → Foxglove, mission manager                             | 10 Hz                                   |
+| `/hl/mission/status` | `hl_msgs/MissionStatus` (state, current step, progress) | mission manager → Foxglove, KPI logger | every BT tick, R |
+| `/hl/events`                                                                         | `hl_msgs/MissionEvent`                           | mission manager, safety supervisor → KPI logger                           | on event, R, TL (last 50)               |
+| `/hl/safety/estop` | `std_msgs/Bool` (lock) | safety supervisor → locomotion controller, `cmd_vel` gate, skills, mission manager | on change, R, TL |
+| `/hl/safety/set_estop`, `/hl/safety/reset` | `hl_msgs/srv/SetEStop` | operator (Foxglove) → safety supervisor | service |
+| `/hl/perception/alive`, `/hl/navigation/points` | `std_msgs/Header`, `sensor_msgs/PointCloud2` | detector, LiDAR filter → safety supervisor (heartbeats) | every image, BE; 10 Hz, BE |
 | `/diagnostics`                                                                       | `diagnostic_msgs/DiagnosticArray`                | all nodes → `diagnostic_aggregator` → Foxglove                         | 1 Hz                                    |
 
-\*Nav2 on Jazzy publishes `TwistStamped` by default (`enable_stamped_cmd_vel`). Every component in the chain is configured to match.
+\*Nav2 on Jazzy publishes a plain `Twist` unless `enable_stamped_cmd_vel` is set. Every component in the chain sets it.
 
 ### 7.2 TF tree and ownership
 
@@ -208,11 +216,11 @@ flowchart TD
   map -->|"static, from world config"| pick_station
 ```
 
-- **`map → odom`.** In simulation this is identity, or comes from ground truth. In P2 it can come from AMCL on a `/scan` derived from `/lidar/points` (via `pointcloud_to_laserscan`), so localisation can be benchmarked against ground truth.
+- **`map → odom`.** In simulation this is identity, or comes from ground truth. AMCL on the LiDAR can replace it, so localisation can be benchmarked against ground truth.
 - **`odom → base_footprint → pelvis`.** Published only by `hl_state_estimation`. The source depends on the mode:
-  - L0 and L1: ground truth, or the virtual-joint odometry;
+  - L0: static transforms; L1: odometry from the virtual joints at 100 Hz, with `map → odom` as identity;
   - L2 and later: an EKF over IMU and leg kinematics (`robot_localization`), reported against ground truth.
-- **Object poses** are *not* TF frames. They travel on `/hl/objects` in `odom`, so they do not move when the robot does.
+- **Object poses** are *not* TF frames. They travel on `/hl/objects` in `map`, so they do not move when the robot does.
 - **Arm chains.** In the URDF, both hands hang off `torso_link` through the 7-joint arm chains. The diagram abbreviates those chains.
 
 ### 7.3 Timing budget
@@ -238,14 +246,18 @@ flowchart TD
 | Tier                    | Where                               | Reaction time     | Mechanisms                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------- | ----------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **T1 Controller** | `ros2_control` (L1/L2)            | One control cycle | Torque clamps in the HAL; joint-rate clamps; `/cmd_vel` timeout → zero velocity; divergence or fall detection in `hl_safety_controller` → STRICT switch to the freeze controllers; joint ownership, so no joint is double-commanded.                                                                                                                                                                                                                                  |
-| **T2 Supervisor** | `hl_safety` node, its own process | ≤ 20 ms          | Operator E-stop (a Foxglove service call to `/hl/safety/set_estop`) → latched `/hl/safety/estop` lock, an arm freeze (one STRICT switch to the freeze controllers, retried until confirmed) and, from P2, the `cmd_vel` gate. Heartbeat watchdogs on `controller_manager`, state estimation, mission manager and perception. Fall detection from pelvis height and tilt. Mode-dependent speed limits (reduced while carrying). Nav2 `collision_monitor` slowdown and stop polygons. Publishes `/hl/safety/state` and diagnostics. |
-| **T3 Mission**    | BT and mission manager              | One BT tick       | `IsSafetyOk` condition at the root of a `ReactiveSequence`, so the tree halts on a stop lock. Per-skill timeouts. Bounded retries. A **safe abort** subtree: put the box down if it is held and the arms are free, retreat, stop, report.                                                                                                                                                                                                                         |
+| **T2 Supervisor** | `hl_safety` node, its own process | ≤ 20 ms          | Operator E-stop (a Foxglove service call to `/hl/safety/set_estop`) → latched `/hl/safety/estop` lock, an arm freeze (one STRICT switch to the freeze controllers, retried until confirmed) and a braking base: the locomotion controller reads the lock itself and stops within one braking distance. The `cmd_vel` gate closes as well. Heartbeat watchdogs on `controller_manager`, odometry and the mission manager latch the stop; those on the camera and the LiDAR report. Fall detection from pelvis height and tilt. Mode-dependent speed limits (reduced while carrying). Nav2 `collision_monitor` slowdown and stop polygons. Publishes its events and diagnostics. |
+| **T3 Mission**    | BT and mission manager              | One BT tick       | The mission manager reads the stop lock before every tick and pauses the mission. Per-skill timeouts. Bounded retries. A **safe abort** subtree: bring a held box back to the table, lower the arms, report.                                                                                                                                                                                                                         |
 
 **Rules**
 
 - T2 never depends on T3. Resetting the stop lock is an explicit operator action, `/hl/safety/reset`.
-- After a stop, the mission ends `FAILED` with the reason "E-stop engaged", and the mission manager rejects new goals until the reset. In L2 and later, a fall ends the trial and the simulation is reset.
-- P1 implements the operator E-stop and two watchdogs: stale `/joint_states` (1.5 s) and an unsafe controller set. `test_estop_during_pick.py` verifies them in the simulator; the [hazard log](safety/hazard_log.md) records the evidence.
+- A stop pauses the mission. The reset only permits motion; the robot moves again only after a separate resume, `/hl/mission/resume`. The mission manager refuses a resume and new missions until the reset.
+- In L2 and later, a fall ends the trial and the simulation is reset.
+- Four losses latch the stop after 1.5 s: joint states, a safe controller set, odometry, and the mission manager during a mission. Nobody else would react to them.
+- Two losses are only reported, as `PERCEPTION_LOST`: the camera detector and the LiDAR cloud. Their users already react: the mission step fails, and the collision monitor holds the robot.
+- `test_estop_during_pick.py`, `test_planar_base.py` and the fault campaign verify the stops in the simulator; the [hazard log](safety/hazard_log.md) records the evidence.
+- On an E-stop the planar base brakes at 1.5 m/s² and then ignores `/cmd_vel`. The supervisor refuses a reset while the base still moves faster than 0.01 m/s.
 - Safety events go to `/hl/events` and are counted in the KPIs (safety stops per trial).
 - The tier design follows established principles (protective stop, speed and separation limits) and is written down so it can later be mapped to ISO 25785-1 (see [literature_review.md §2](literature_review.md#2-industrial-context)).
 
@@ -270,112 +282,157 @@ sequenceDiagram
   MM->>SUP: preflight check
   SUP-->>MM: ok, no stop lock, controllers active
   MM->>BT: start tree DeliverBox
-  BT->>NAV: NavigateToPose(pick_station)
+  BT->>NAV: NavigateToPose(pick_station_front)
   NAV-->>BT: succeeded
   BT->>PER: wait for box in /hl/objects
-  PER-->>BT: Detection3D box pose in odom
-  BT->>LSK: ApproachObject(box, both arms)
-  LSK-->>BT: succeeded, box inside reach window
+  PER-->>BT: Detection3D box pose in map
+  BT->>LSK: ApproachObject(box, standoff 0.30 m)
+  LSK-->>BT: succeeded, parking errors
+  BT->>PER: box pose from the parked robot
   BT->>MAN: Pick(box, both arms)
   MAN-->>BT: succeeded, grasp mode physics or assisted
-  BT->>MAN: SetPosture(carry)
-  BT->>NAV: NavigateToPose(truck_slot_approach) with carry limits
+  BT->>LSK: Retreat(0.5 m), box held above the deck
+  BT->>NAV: NavigateToPose(truck_station_front)
   NAV-->>BT: succeeded
-  BT->>LSK: ApproachObject(truck_slot)
+  BT->>LSK: ApproachObject(truck_slot, standoff 0.33 m)
   BT->>MAN: Place(truck_slot)
-  MAN-->>BT: succeeded, box pose verified
+  MAN-->>BT: succeeded, box released
   BT->>LSK: Retreat(0.5 m)
-  BT->>NAV: NavigateToPose(home)
+  BT->>PER: IsPlaced: box within 5 cm of its slot
+  BT->>MAN: SetPosture(home)
+  BT->>NAV: NavigateToPose(start)
   BT-->>MM: success
   MM-->>OP: result and KPI record via /hl/events
 ```
 
-### 9.2 Behaviour tree (sketch, BT.CPP v4)
+### 9.2 Behaviour tree (shortened, BT.CPP v4)
 
 ```xml
 <root BTCPP_format="4" main_tree_to_execute="DeliverBox">
   <BehaviorTree ID="DeliverBox">
-    <ReactiveSequence>
-      <IsSafetyOk/>                                   <!-- re-checked every tick -->
-      <Sequence>
-        <IsSystemReady/>
-        <RetryUntilSuccessful num_attempts="3">
-          <SubTree ID="AcquireBox" _autoremap="true"/>
-        </RetryUntilSuccessful>
-        <SetPosture posture="carry"/>
-        <Fallback>
-          <SubTree ID="DeliverToTruck" _autoremap="true"/>
-          <Sequence>                                  <!-- safe abort -->
-            <SubTree ID="SafeSetDown" _autoremap="true"/>
-            <AlwaysFailure/>
-          </Sequence>
-        </Fallback>
-        <Retreat distance_m="0.5"/>
-        <NavigateToPose goal="{home}"/>
-      </Sequence>
-    </ReactiveSequence>
+    <Sequence>
+      <SubTree ID="AcquireBox"/>
+      <SubTree ID="DeliverToTruck"/>
+      <SubTree ID="ReturnToStart"/>
+    </Sequence>
   </BehaviorTree>
 
   <BehaviorTree ID="AcquireBox">
     <Sequence>
-      <NavigateToPose goal="{pick_station}"/>
-      <Fallback>
-        <WaitForObject object_id="{box_id}" timeout_s="5"/>
-        <SubTree ID="ScanForObject" _autoremap="true"/>   <!-- head/waist scan, alternate viewpoint -->
-      </Fallback>
-      <ApproachObject object_id="{box_id}" arm="both"/>
-      <Pick object_id="{box_id}" arm="both"/>
-      <IsHolding object_id="{box_id}"/>
+      <Recover name="go_to_table" retries="2">          <!-- child 2 prepares each retry -->
+        <NavigateToPose name="walk_to_table"/>
+        <SubTree ID="LookAgain"/>
+      </Recover>
+      <Recover name="find_box" retries="2">
+        <DetectObject name="detect_object"/>
+        <NavigateToPose name="change_viewpoint"/>
+      </Recover>
+      <Recover name="take_box" retries="2">
+        <Sequence>
+          <ApproachObject name="approach_box" standoff="0.30" offsets="0.0;0.02;-0.01"/>
+          <DetectObject name="detect_parked"/>
+          <Pick name="pick"/>                           <!-- verifies is_holding -->
+          <Retreat name="leave_table"/>
+          <IsHolding name="check_hold"/>
+        </Sequence>
+        <Sequence>
+          <Retreat name="step_back_from_box"/>
+          <DetectObject name="detect_again"/>
+        </Sequence>
+      </Recover>
     </Sequence>
   </BehaviorTree>
 
   <BehaviorTree ID="DeliverToTruck">
     <Sequence>
-      <NavigateToPose goal="{truck_slot_approach}"/>
-      <ApproachObject object_id="{truck_slot}" arm="both"/>
-      <Place surface_id="{truck_slot}" arm="both"/>
-      <IsPlaced object_id="{box_id}" target="{truck_slot}"/>
+      <ReactiveSequence>                                <!-- watches the box on every tick -->
+        <IsHolding name="watch_box"/>
+        <Recover name="go_to_truck" retries="2">
+          <NavigateToPose name="walk_to_truck"/>
+          <SubTree ID="LookAgain"/>
+        </Recover>
+      </ReactiveSequence>
+      <Recover name="put_box" retries="2">
+        <Sequence>
+          <ApproachObject name="approach_slot" standoff="0.33" offsets="0.0;0.02;-0.01"/>
+          <Place name="place"/>
+        </Sequence>
+        <Retreat name="step_back_from_slot"/>
+      </Recover>
+      <Retreat name="leave_truck"/>
+      <IsPlaced name="check_delivery"/>
     </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="SafeAbort">                         <!-- after a failed mission -->
+    <IfThenElse>
+      <IsHolding name="check_hands"/>
+      <Sequence name="SafeSetDown">
+        <NavigateToPose name="walk_back_to_table"/>
+        <ApproachObject name="approach_table"/>
+        <Place name="set_down"/>
+        <Retreat name="leave_set_down"/>
+        <SetPosture name="lower_arms_after_set_down"/>
+      </Sequence>
+      <SetPosture name="lower_arms_after_failure"/>
+    </IfThenElse>
   </BehaviorTree>
 </root>
 ```
 
-`AcquireBox`, `DeliverToTruck`, `SafeSetDown` and `ScanForObject` are separate tree files, which can be edited and monitored in Groot2. Action nodes use the `BehaviorTree.ROS2` `RosActionNode` wrappers.
+`trees/deliver_box.xml` holds the complete tree with every port and limit. Its node names are the steps in `/hl/mission/status` and in the KPI table, and Groot2 shows the running tree.
 
-### 9.3 Mission state machine (owned by `hl_mission_manager`)
+- **`Recover`** is our own control node. It runs its first child again after a failure, up to `retries` times, and reports the first child's reason when it gives up. Each retry publishes a `RECOVERY` event.
+- **`LookAgain`** waits 5 s, then turns the robot by 100° on the spot. The held box hides the floor in front of the robot, so only a turn shows whether an obstacle has left.
+- **The safety check is not a tree node.** The mission manager reads the stop lock before every tick, cancels the running skill and pauses the mission. A skill that fails because of the stop does not use up an attempt.
+
+### 9.3 Mission state machine (owned by the mission manager)
 
 ```mermaid
 stateDiagram-v2
   [*] --> IDLE
-  IDLE --> PREFLIGHT: ExecuteMission goal
-  PREFLIGHT --> RUNNING: checks pass
-  PREFLIGHT --> FAILED: checks fail
-  RUNNING --> RECOVERING: skill failure
-  RECOVERING --> RUNNING: recovery succeeded
-  RECOVERING --> FAILED: retries exhausted
-  RUNNING --> PAUSED: operator pause or stop lock
-  PAUSED --> RUNNING: resume
-  PAUSED --> ABORTED: cancel
-  RUNNING --> SUCCEEDED: box placed and verified
-  RUNNING --> ABORTED: cancel, fall or safety fault
-  SUCCEEDED --> IDLE
-  FAILED --> IDLE: reset
-  ABORTED --> IDLE: reset
+  IDLE --> RUNNING: ExecuteMission goal, no stop lock
+  RUNNING --> RECOVERING: a step failed, attempts left
+  RECOVERING --> RUNNING: the step works again
+  RUNNING --> PAUSED: operator pause or E-stop
+  PAUSED --> RUNNING: operator resume, no stop lock
+  RUNNING --> SUCCEEDED: box delivered, robot back
+  RUNNING --> RECOVERING: no attempts left, safe abort
+  RECOVERING --> FAILED: robot and box are in a safe place
+  RUNNING --> CANCELED: cancel
+  PAUSED --> CANCELED: cancel
+  SUCCEEDED --> [*]
+  FAILED --> [*]
+  CANCELED --> [*]
 ```
+
+A pause, a cancel and an E-stop also work while the mission recovers. A pause cancels the running skill; the resume starts the same step again. After an E-stop, the operator must first reset the stop lock. A new mission starts only without a stop lock.
+
+A failed mission names its cause in `failure_code`, so campaigns can count causes without reading texts. `ExecuteMission.action` lists the codes.
 
 ### 9.4 Recovery matrix
 
-| Failure                   | Detected by                                                           | Recovery (bounded)                                                                | Escalation                         |
-| ------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------- |
-| Box not detected          | `WaitForObject` timeout                                             | Head and waist scan, then a second viewpoint (≤ 2)                               | FAILED (`NO_OBJECT`)             |
-| Navigation failed         | Nav2 result code                                                      | Nav2 recoveries (clear costmap, wait, back up), then retry (≤ 2)                 | FAILED (`NAV`); hold position    |
-| Approach failed           | Action result or timeout                                              | `Retreat`, then approach again with an offset (≤ 2)                            | FAILED (`APPROACH`)              |
-| No IK or plan             | MoveIt error code                                                     | Alternative grasp side or posture; re-approach with an offset                     | FAILED (`PLAN`)                  |
-| Grasp lost or box dropped | `IsHolding`: hand–box distance, box pose against the palms, effort | If the box is on the floor or the table and visible: detect and pick again (≤ 1) | FAILED (`DROP`)                  |
-| Unexpected contact        | Collision monitor; effort spike                                       | Stop lock → PAUSED                                                               | Operator resumes or cancels        |
-| Fall (L2 and later)       | Pelvis height or tilt; divergence in the safety controller            | T1 freeze                                                                         | ABORTED; simulation reset          |
-| Heartbeat lost            | Supervisor watchdog                                                   | Stop lock                                                                         | ABORTED if not restored within 5 s |
-| Operator E-stop           | Foxglove service                                                      | Stop lock, arms frozen                                                            | Operator reset, then resume        |
+Every recovery is bounded. When its attempts end, the mission first goes into a safe state: a held box returns to its place on the table, and empty arms go home. Only then does the mission end.
+
+| Failure | Detected by | Recovery | When it gives up |
+| --- | --- | --- | --- |
+| Box not detected | no detection within 15 s | Second viewpoint 0.25 m aside (≤ 2 retries) | `NO_OBJECT` |
+| Way blocked | Nav2 result code | Nav2 forgets far obstacles and plans again (≤ 3); then the robot turns, waits 5 s and starts over (≤ 2) | `NAV` |
+| Approach failed | action result or timeout | Step back 0.2 m, then approach with another distance (≤ 2) | `APPROACH` |
+| No IK or no plan | planner, before the arms move | Step back and approach with another distance (≤ 2) | `PLAN` |
+| Grasp failed | `is_holding` after a 20 mm lift | Put the box down, step back, detect and pick again (≤ 2) | `GRASP` |
+| Box dropped at the table | `IsHolding` after the retreat | Step back, detect and pick again (≤ 2); a box on the floor is not picked up | `DROP` |
+| Box dropped on the way | `IsHolding` on every tick | None: the robot stops at once | `DROP` |
+| Place failed | `is_placed`, or no plan | Raise the box, step back and approach with another distance (≤ 2) | `PLACE` or `PLAN` |
+| Box beside its slot | `IsPlaced`, 5 cm | None | `MISPLACED` |
+| Camera lost | detector heartbeat, 1.5 s | The supervisor reports it; the next detection follows the first row | `NO_OBJECT` |
+| LiDAR lost | cloud heartbeat, 1.5 s | The collision monitor holds the robot until the cloud returns | `NAV` |
+| Odometry lost | heartbeat, 1.5 s | Stop lock: the base brakes, the arms freeze and the mission pauses; it continues after a reset and a resume | Only when the operator cancels |
+| Operator E-stop | `/hl/safety/set_estop` | As above | Only when the operator cancels |
+| Mission manager lost | heartbeat, 1.5 s | Stop lock: the base brakes and the arms freeze | The mission is lost; the operator restarts the stack |
+| Fall (L2 and later) | pelvis height or tilt | T1 freeze; the simulation is reset | The trial ends |
+
+`hl_gazebo/faults.py` injects these faults at seeded moments, and the fault campaign checks each end ([results](performance/p2_recovery.md)).
 
 ---
 
@@ -399,6 +456,7 @@ stateDiagram-v2
 
 - `hl_kpi_logger` subscribes to `/hl/events`, which carries phase start and end, retries, grasp mode, safety events and the outcome.
 - It writes one row per trial (CSV or Parquet) and an aggregate report with confidence intervals.
+- Skill and mission deadlines run in simulation time, so the load on the host does not decide an outcome. Each row records the mission time in both clocks and the real-time factor.
 - In simulation, perception pose error and localisation drift are measured against ground truth.
 - The KPI definitions are in [roadmap.md §5](roadmap.md#5-kpi-definitions).
 
@@ -407,7 +465,7 @@ stateDiagram-v2
 1. Start headless Gazebo: `gz sim -s -r`, with headless rendering for the camera.
 2. Spawn the scenario.
 3. Wait for the stack to be ready.
-4. Call `/hl/execute_mission`.
+4. Call `/hl/mission/execute`.
 5. Record the trial.
 6. Tear everything down.
 
@@ -424,18 +482,18 @@ humanoid-logistics/
 └── src/
     ├── hl_bringup/            # top-level launch: locomotion_mode, grasp_mode, object_source, world, headless
     ├── hl_description/        # G1 29-DoF xacro (from unitree_ros), sensors, ros2_control tags, pinned/planar/floating variants
-    ├── hl_gazebo/             # seeded P1 cell, box models, grasp assist, bridge config; later warehouse
+    ├── hl_gazebo/             # seeded worlds (P1 cell, P2 warehouse), box models, grasp assist, bridge config
     ├── hl_gz_plugins/         # hl_gz_lowcmd_system (PD HAL), scenario randomiser
     ├── hl_control/            # controller configs; planar base, policy, safety and freeze controllers; policy ONNX files
     ├── hl_state_estimation/   # odom / TF: ground truth, virtual-joint odometry, EKF
     ├── hl_perception/         # P1 sim-ground-truth and ArUco+depth sources; later learned detectors
-    ├── hl_navigation/         # Nav2 params (MPPI, omnidirectional), maps, collision monitor, cmd_vel gate
+    ├── hl_navigation/         # Nav2 (MPPI, omnidirectional), floor map, LiDAR filter, collision monitor, cmd_vel gate
     ├── hl_moveit_config/      # P1 SRDF, named postures, OMPL and Pilz planners
     ├── hl_manipulation/       # P1 Pick / Place / SetPosture actions and holding/placement checks
-    ├── hl_locomotion_skills/  # ApproachObject, Retreat
-    ├── hl_orchestration/      # P1 stationary BT and mission manager; later recovery matrix
+    ├── hl_locomotion_skills/  # ApproachObject and Retreat, next to the furniture
+    ├── hl_orchestration/      # mission manager, stationary and delivery trees; later recovery matrix
     ├── hl_safety/             # P1 E-stop lock and controller/joint-state watchdog
-    ├── hl_monitoring/         # Foxglove Mission layout, MCAP profiles and KPI logger
+    ├── hl_monitoring/         # Foxglove layouts, MCAP profiles and KPI logger
     ├── hl_experiments/        # P1 grasp spike and seeded mission campaign tools
     └── hl_msgs/               # P1 mission/skill actions, status/events and E-stop service
 ```
@@ -488,3 +546,4 @@ The layering above keeps all of these as additions, not rewrites.
 | ADR-12 | **Vendor the Unitree G1 description unmodified; derive every change with a deterministic generator** | Provenance and license compliance (BSD-3-Clause); upstream updates stay a diff; a test keeps the generated body in sync. | Accepted (P0) |
 | ADR-13 | **Model rotor armature as extra link inertia (rotor disk)** | SDF 1.11 has no armature. Without it, kd·dt/M exceeds 0.3 on the wrists and the explicit PD loop goes unstable at 1 kHz; with it, the ratio stays below 0.1. | Accepted (P0); align with the policy's 0.02 kg·m² in WP3.3 |
 | ADR-14 | **Start `gz sim` directly from the launch file, and bind gz-transport to loopback (`GZ_IP=127.0.0.1`)** | The `ros_gz_sim` shell wrapper orphans the Gazebo server on Ctrl-C. Multicast discovery fails behind a VPN and would expose the simulation to the network. | Accepted (P0) |
+| ADR-15 | **Give the virtual yaw drive a rotor inertia of 1 kg·m²** | Within one 1 ms step the waist and the hips give way, so the drive pushes against the pelvis alone (0.11 kg·m²). Its damping then sits at 1.8 of the stability limit of 2, and the yaw rate alternates between steps. With the rotor every damped mode stays below 0.4. | Accepted (P2) |

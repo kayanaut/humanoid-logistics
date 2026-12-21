@@ -17,6 +17,13 @@ x-ros-env: &ros-env
   P1_IMAGE_ID: ${P1_IMAGE_ID:-}
   HL_WS: /workspaces/humanoid-logistics
   COLCON_DEFAULTS_FILE: /workspaces/humanoid-logistics/colcon_defaults.yaml
+  # One C++ job needs up to 1 GB; without this, every package starts one job per CPU thread.
+  MAKEFLAGS: ${MAKEFLAGS:--j4}
+
+# A job that needs too much memory fails in its container instead of freezing the laptop.
+x-memory: &memory
+  mem_limit: ${HL_MEMORY_LIMIT:-5g}
+  memswap_limit: ${HL_MEMORY_LIMIT:-5g}
 
 x-gpu-env: &gpu-env
   NVIDIA_VISIBLE_DEVICES: ${P1_GPU_DEVICES:-all}
@@ -41,6 +48,7 @@ x-dev-build: &dev-build
 services:
   # Interactive development: GPU, X11 GUI (Gazebo client, RViz), host networking for Foxglove.
   dev:
+    <<: *memory
     image: humanoid-logistics/dev:jazzy
     build: *dev-build
     network_mode: host
@@ -64,6 +72,7 @@ services:
 
   # Headless simulation and experiments: GPU (EGL) sensor rendering, no display.
   sim:
+    <<: *memory
     image: humanoid-logistics/dev:jazzy
     build: *dev-build
     network_mode: host
@@ -79,6 +88,7 @@ services:
 
   # Planning replays use the same MoveIt image without requesting a GPU.
   planning:
+    <<: *memory
     image: humanoid-logistics/dev:jazzy
     build: *dev-build
     network_mode: host

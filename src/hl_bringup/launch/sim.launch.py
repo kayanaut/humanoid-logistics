@@ -16,7 +16,8 @@ Simulation bring-up of the humanoid logistics cell.
 
     ros2 launch hl_bringup sim.launch.py [locomotion_mode:=pinned] [headless:=false]
         [scenario:=p1_cell] [seed:=0] [grasp_assist:=true] [world:=<path to .sdf>] [posture:=]
-        [media_camera:=false]
+        [media_camera:=false] [navigation:=false] [obstacles:=0] [fault:=]
+        [lighting:=fixed]
         [camera:=true] [lidar:=true] [foxglove:=true] [record:=false] [cm_rate:=500]
         [armature:=true] [camera_rate:=15] [lidar_rate:=10]
 
@@ -30,9 +31,12 @@ Sequence: Gazebo with the world, robot_state_publisher -> spawn the G1 (gz_ros2_
 starts controller_manager with the PD HAL) -> controller spawners:
 broadcasters, the initial activation set of the locomotion mode as one group, inactive
 controllers -> ros_gz_bridge, the TF of the locomotion mode (hl_state_estimation), Foxglove and
-the recorder. With a scenario, hl_gazebo's scenario publisher and grasp assist start too.
+the recorder. With a scenario, hl_gazebo's scenario publisher and grasp assist start too, and Nav2
+(hl_navigation) with navigation:=true.
 
-Locomotion mode L0 'pinned' is available; L1 'planar' arrives in P2, L2/L3 in P3.
+Locomotion modes: L0 'pinned' welds the robot at base_pose; L1 'planar' starts there and drives on
+virtual joints from /cmd_vel, which the velocity gate of hl_navigation publishes. L2/L3 (walking)
+arrive in P3.
 """
 
 import pathlib
@@ -42,6 +46,7 @@ import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from hl_gazebo import scenario
+from hl_navigation import floor_map
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, EmitEvent,
                             ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
@@ -53,7 +58,7 @@ from launch_ros.actions import Node
 import xacro
 import yaml
 
-LOCOMOTION_MODES = ('pinned',)
+LOCOMOTION_MODES = ('pinned', 'planar')
 TRUE = ('true', '1', 'yes')
 
 
@@ -82,46 +87,61 @@ def launch_setup(context):
     workdir = pathlib.Path(tempfile.mkdtemp(prefix='hl_sim_'))
     scenario_file = None
     posture = 'stand'
+    base_pose = [0.0, 0.0, 0.0]
     if cfg['world']:
         world = pathlib.Path(cfg['world'])
     elif cfg['scenario']:
         world, record = scenario.write(int(cfg['seed']), workdir, cfg['scenario'],
-                                       media_camera=flag(context, 'media_camera'))
+                                       media_camera=flag(context, 'media_camera'),
+                                       obstacles=int(cfg['obstacles']),
+                                       lighting=cfg['lighting'])
         scenario_file = workdir / 'scenario.yaml'
         posture = scenario.load_config(cfg['scenario'])[0].get('robot_posture', posture)
+        base_pose = record.start_pose
     else:
         raise RuntimeError('set either scenario or world')
+    base_pose = cfg['base_pose'].split() or [repr(float(value)) for value in base_pose]
     world_name = ET.parse(world).getroot().find('world').get('name')
 
     activation = yaml.safe_load(
         (share('hl_control') / 'config' / 'activation_sets.yaml').read_text())[mode]
     controllers_file = share('hl_control') / 'config' / activation['controllers_file']
 
-    # The controller_manager rate is a launch argument; it overrides controllers_file.
-    overrides = workdir / 'controller_manager_overrides.yaml'
-    overrides.write_text(yaml.safe_dump(
-        {'controller_manager': {'ros__parameters': {'update_rate': int(cfg['cm_rate'])}}}))
+    # A second parameter file adds the controllers that only this mode has, and the
+    # controller_manager rate, which is a launch argument.
+    extra = {'controller_manager': {'ros__parameters': {}}}
+    if 'extra_controllers_file' in activation:
+        extra = yaml.safe_load((share('hl_control') / 'config' /
+                                activation['extra_controllers_file']).read_text())
+    extra['controller_manager']['ros__parameters']['update_rate'] = int(cfg['cm_rate'])
+    overrides = workdir / 'controller_overrides.yaml'
+    overrides.write_text(yaml.safe_dump(extra))
 
     # The stiff P1 arm gains apply to both grasp modes unless arm_gains:=default.
     gain_file = (str(share('hl_description') / 'config' / 'p1_gains.yaml')
-                 if flag(context, 'p1_stack') and cfg['arm_gains'] == 'p1' else '')
+                 if flag(context, 'mission_stack') and cfg['arm_gains'] == 'p1' else '')
     xacro_args = {
         'gain_overrides': gain_file,
-        'variant': 'pinned', 'sim': 'true', 'armature': cfg['armature'],
+        'variant': mode, 'sim': 'true', 'armature': cfg['armature'],
         'camera': cfg['camera'], 'lidar': cfg['lidar'],
         'camera_rate': cfg['camera_rate'], 'lidar_rate': cfg['lidar_rate'],
         'controllers_file': str(controllers_file), 'controllers_overrides': str(overrides),
         'pelvis_height': cfg['pelvis_height'],
+        'base_pose': ' '.join(base_pose),
         'posture': cfg['posture'] or posture,
     }
     model = str(share('hl_description') / 'urdf' / 'g1.urdf.xacro')
-    # robot_state_publisher gets the robot without the world weld: the TF chain
-    # odom -> base_footprint -> pelvis belongs to hl_state_estimation (architecture §7.2).
-    robot_description = xacro.process_file(
-        model, mappings={**xacro_args, 'world_attachment': 'false'}).toxml()
+    spawned_robot = xacro.process_file(
+        model, mappings={**xacro_args, 'world_attachment': 'true'}).toxml()
     spawn_file = workdir / 'g1_spawn.urdf'
-    spawn_file.write_text(xacro.process_file(
-        model, mappings={**xacro_args, 'world_attachment': 'true'}).toxml())
+    spawn_file.write_text(spawned_robot)
+    # The TF chain odom -> base_footprint -> pelvis belongs to hl_state_estimation (architecture
+    # §7.2). robot_state_publisher therefore gets the pinned robot without its world weld. It may
+    # keep the virtual joints of the planar robot: their states are not on /joint_states, so it
+    # publishes no TF for them. The HAL needs them, because controller_manager reads its joints
+    # from the same /robot_description.
+    robot_description = spawned_robot if mode == 'planar' else xacro.process_file(
+        model, mappings={**xacro_args, 'world_attachment': 'false'}).toxml()
 
     # gz is started directly rather than through ros_gz_sim's gz_sim.launch.py, which wraps it
     # in a shell: the shell does not forward SIGINT, so the server outlived every shutdown.
@@ -142,7 +162,7 @@ def launch_setup(context):
 
     initial_set = activation['sets'][activation['initial']]
     controllers = [
-        # Claim all joints before starting broadcasters or the P1 stack. This keeps the robot
+        # Claim all joints before starting broadcasters or the mission stack. This keeps the robot
         # under the configured freeze controller while the remaining controllers load.
         spawner(*initial_set, '--activate-as-group'),
         spawner('joint_state_broadcaster'),
@@ -150,6 +170,8 @@ def launch_setup(context):
         spawner('imu_sensor_broadcaster', '--controller-ros-args',
                 '-r /imu_sensor_broadcaster/imu:=/imu/data'),
     ]
+    controllers.extend(spawner(name) for name in activation['broadcasters']
+                       if name not in ('joint_state_broadcaster', 'imu_sensor_broadcaster'))
     if activation.get('inactive'):
         controllers.append(spawner(*activation['inactive'], '--inactive'))
 
@@ -161,10 +183,13 @@ def launch_setup(context):
     postures = yaml.safe_load(
         (share('hl_description') / 'config' / 'postures.yaml').read_text())
     pelvis_height = cfg['pelvis_height'] or repr(float(postures['pinned']['pelvis_height']))
+    tf_arguments = {'pelvis_height': pelvis_height}
+    if mode == 'pinned':
+        tf_arguments.update(zip(('base_x', 'base_y', 'base_yaw'), base_pose))
     tf = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             str(share('hl_state_estimation') / 'launch' / f'{mode}_tf.launch.py')),
-        launch_arguments={'pelvis_height': pelvis_height}.items())
+        launch_arguments=tf_arguments.items())
 
     def continue_after_success(next_actions):
         def _continue(event, _context):
@@ -187,6 +212,10 @@ def launch_setup(context):
             'GZ_SIM_RESOURCE_PATH', str(share('hl_description').parent)),  # package:// meshes
         gazebo, robot_state_publisher, spawn, bridge, tf, *controller_events,
     ]
+    if mode != 'pinned':
+        actions.append(Node(
+            package='hl_navigation', executable='cmd_vel_gate', output='screen',
+            parameters=[{'use_sim_time': True}]))
     if scenario_file:
         actions.append(Node(
             package='hl_gazebo', executable='scenario_publisher.py', output='screen',
@@ -195,8 +224,12 @@ def launch_setup(context):
         actions.append(Node(
             package='hl_gazebo', executable='grasp_assist.py', output='screen',
             parameters=[{'world': world_name, 'box': record.box.name}]))
-    if flag(context, 'p1_stack'):
-        p1_actions = [
+    if cfg['fault']:
+        actions.append(Node(
+            package='hl_gazebo', executable='fault_injector.py', output='screen',
+            parameters=[{'fault': cfg['fault'], 'seed': int(cfg['seed']), 'world': world_name}]))
+    if flag(context, 'mission_stack'):
+        stack = [
             IncludeLaunchDescription(PythonLaunchDescriptionSource(
                 str(share('hl_moveit_config') / 'launch' / 'move_group.launch.py'))),
             Node(
@@ -207,6 +240,7 @@ def launch_setup(context):
                     'use_sim_time': True,
                     'default_grasp_mode': cfg['grasp_mode'],
                     'gain_overrides': gain_file,
+                    'lift_m': float(cfg['lift_m']),
                     'ik_seed': int(cfg['ik_seed']),
                     'ik_seed_pick_lift': int(cfg['ik_seed_pick_lift']),
                     'ik_seed_place_carry': int(cfg['ik_seed_place_carry']),
@@ -222,7 +256,7 @@ def launch_setup(context):
                 package='hl_safety',
                 executable='safety_supervisor.py',
                 output='screen',
-                parameters=[{'use_sim_time': True}],
+                parameters=[{'locomotion_mode': mode}],
             ),
             Node(
                 package='hl_orchestration',
@@ -230,6 +264,7 @@ def launch_setup(context):
                 output='screen',
                 parameters=[{
                     'use_sim_time': True,
+                    'bt_xml': cfg['mission'],
                     'default_grasp_mode': cfg['grasp_mode'],
                     'groot_enabled': flag(context, 'groot2'),
                 }],
@@ -241,13 +276,33 @@ def launch_setup(context):
                 parameters=[{
                     'default_grasp_mode': cfg['grasp_mode'],
                     'object_source': cfg['object_source'],
+                    'locomotion_mode': mode,
                     'output_dir': cfg['kpi_output'],
                 }],
             ),
         ]
+        if mode != 'pinned':
+            stack.append(Node(
+                package='hl_locomotion_skills', executable='locomotion_server.py',
+                output='screen'))
         actions.append(RegisterEventHandler(OnProcessExit(
             target_action=controllers[-1],
-            on_exit=continue_after_success(p1_actions))))
+            on_exit=continue_after_success(stack))))
+    if flag(context, 'navigation'):
+        if not scenario_file or mode == 'pinned':
+            raise RuntimeError('navigation needs a scenario and a robot that moves')
+        config = scenario.load_config(cfg['scenario'])
+        floor = floor_map.write(workdir, config[0]['floor'], scenario.furniture(config, record),
+                                scenario.floor_marks(config, record))
+        actions.append(RegisterEventHandler(OnProcessExit(
+            target_action=controllers[-1],
+            on_exit=continue_after_success([IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(share('hl_navigation') / 'launch' / 'navigation.launch.py')),
+                launch_arguments={
+                    'map': str(floor),
+                    **({'params': cfg['navigation_params']} if cfg['navigation_params'] else {}),
+                }.items())]))))
     if scenario_file and flag(context, 'media_camera'):
         actions.append(Node(
             package='ros_gz_bridge', executable='parameter_bridge', name='media_camera_bridge',
@@ -270,7 +325,7 @@ def launch_setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('locomotion_mode', default_value='pinned',
-                              description=f'One of {LOCOMOTION_MODES} (P0)'),
+                              description=f'One of {LOCOMOTION_MODES}'),
         DeclareLaunchArgument('scenario', default_value='p1_cell',
                               description='hl_gazebo scenario rendered for the seed'),
         DeclareLaunchArgument('seed', default_value='0', description='Scenario seed'),
@@ -281,21 +336,39 @@ def generate_launch_description():
                                           '/hl/media_camera/image_raw (for GIFs and videos)'),
         DeclareLaunchArgument('posture', default_value='',
                               description="Spawn posture; empty: the scenario's or 'stand'"),
+        DeclareLaunchArgument('obstacles', default_value='0', choices=['0', '1', '2'],
+                              description='Seeded obstacles in the way that are not on the map'),
+        DeclareLaunchArgument('lighting', default_value='fixed', choices=['fixed', 'varied'],
+                              description='varied: the seed draws the light (p2_warehouse)'),
+        DeclareLaunchArgument('fault', default_value='',
+                              description='Break one thing during a delivery: a name in '
+                                          'hl_gazebo/faults.py'),
+        DeclareLaunchArgument('navigation', default_value='false', choices=['true', 'false'],
+                              description='Start Nav2 (hl_navigation)'),
+        DeclareLaunchArgument('navigation_params', default_value='',
+                              description='Nav2 parameter file; empty: hl_navigation/config'),
         DeclareLaunchArgument('grasp_assist', default_value='true', choices=['true', 'false'],
                               description='Load the grasp assist for the scenario box'),
-        DeclareLaunchArgument('p1_stack', default_value='false', choices=['true', 'false'],
+        DeclareLaunchArgument('mission_stack', default_value='false', choices=['true', 'false'],
                               description=(
                                   'Start MoveIt, manipulation, perception, safety, BT and KPI '
                                   'nodes')),
+        DeclareLaunchArgument('mission', default_value='stationary_mission',
+                              description='Mission stack: behaviour tree of hl_orchestration, by '
+                              'name or path'),
+        DeclareLaunchArgument('lift_m', default_value='0.10',
+                              description='Mission stack: how far the pick lifts the box [m]'),
         DeclareLaunchArgument('object_source', default_value='sim_ground_truth',
                               choices=['sim_ground_truth', 'fiducial']),
         DeclareLaunchArgument('grasp_mode', default_value='assisted',
                               choices=['physics', 'assisted']),
         DeclareLaunchArgument('arm_gains', default_value='p1', choices=['p1', 'default'],
-                              description='P1 stack: stiff hl_description/config/p1_gains.yaml '
+                              description='Mission stack: stiff '
+                              'hl_description/config/p1_gains.yaml '
                               'or the default motor gains'),
         DeclareLaunchArgument('manipulation_params', default_value='',
-                              description='P1 stack: extra parameter file for the skill server'),
+                              description='Mission stack: extra parameter file for the '
+                              'skill server'),
         DeclareLaunchArgument('ik_seed', default_value='42',
                               description='Deterministic seed for collision-aware IK search'),
         DeclareLaunchArgument('ik_seed_pick_lift', default_value='-1',
@@ -312,6 +385,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'pelvis_height', default_value='',
             description='Pinned pelvis height [m]; empty: hl_description/config/postures.yaml'),
+        DeclareLaunchArgument('base_pose', default_value='',
+                              description='Where the pinned robot stands, or the planar robot '
+                              'starts: "x y yaw" [m, rad]; empty: the scenario\'s start'),
         DeclareLaunchArgument('cm_rate', default_value='500',
                               description='controller_manager update rate [Hz]'),
         DeclareLaunchArgument('foxglove', default_value='true', choices=['true', 'false']),

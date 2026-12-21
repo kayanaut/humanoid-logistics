@@ -61,14 +61,18 @@ The table lists the packages our code uses directly, grouped by role. Versions a
 | Observability | `rosbag2`, `rosbag2_storage_mcap` | 0.26.11 | Apache-2.0 |
 | Observability | `diagnostic_aggregator`, `diagnostic_updater` | 4.2.7 | BSD-3-Clause |
 | Observability | `tf2_tools` | 0.36.23 | BSD |
-| Later phases | `moveit` | 2.12.4 | BSD-3-Clause |
-| Later phases | `navigation2`, `nav2_bringup` | 1.3.14 | Apache-2.0 |
-| Later phases | `behaviortree_cpp` | 4.11.0 | MIT |
+| Manipulation | `moveit` | 2.12.4 | BSD-3-Clause |
+| Navigation | `navigation2`: `nav2_map_server`, `nav2_planner` with `nav2_navfn_planner`, `nav2_controller` with `nav2_mppi_controller`, `nav2_costmap_2d`, `nav2_bt_navigator`, `nav2_collision_monitor`, `nav2_lifecycle_manager`, `nav2_msgs` | 1.3.14 | Apache-2.0, with BSD-3-Clause parts in `nav2_map_server`, `nav2_navfn_planner` and `nav2_costmap_2d`; MIT for `nav2_mppi_controller` |
+| Mission | `behaviortree_cpp` | 4.11.0 | MIT |
+| Perception | `cv_bridge`, `vision_msgs` | 4.1.0, 4.1.1 | Apache-2.0, with BSD parts in `cv_bridge` |
 | Later phases | `onnxruntime_vendor`, for the P3 policy runtime; not installed yet | 0.1.1 (ONNX Runtime 1.24.3) | Apache-2.0 for the vendor package; ONNX Runtime itself is MIT |
 | Testing | `launch_testing_ament_cmake` / `launch_testing_ros` | 3.4.13 / 0.26.13 | Apache-2.0 |
 | Testing | `ament_cmake_gtest`, `ament_cmake_gmock`, `ament_cmake_pytest` | 2.5.7 | Apache-2.0 |
 | Testing | `ament_lint_auto`, `ament_lint_common` | 0.17.5 | Apache-2.0 |
 | Python | `python3-numpy` | 1.26.4 | BSD-3-Clause, with Apache-2.0, MIT and zlib parts |
+| Python | `python3-opencv` (markers) | 4.6.0 | Apache-2.0 and BSD-3-Clause |
+| Python | `python3-matplotlib` (figures of the navigation report) | 3.6.3 | Matplotlib License (PSF-based) |
+| Python | `python3-pil` (images of the contact spike) | 10.2.0 | MIT (Expat) |
 | Python | `python3-yaml` (PyYAML) | 6.0.1 | MIT |
 | Python | `python3-psutil` | 5.9.8 | BSD-3-Clause |
 | Python | `python3-websockets` | 10.4 | BSD-3-Clause |
@@ -97,6 +101,7 @@ The root `LICENSE` holds the Apache-2.0 text, and every `package.xml` declares A
 | Image versions recorded | `docker/versions.lock`, 1,694 packages; the CI image matched it on 2026-12-07 |
 | Every `package.xml` dependency has a row | Done, 2026-12-07: nine rows added for ROS 2 core, `pluginlib`, `tf2_ros`, `control_msgs`, three Gazebo vendor packages and `git` |
 | Listed versions match `docker/versions.lock` | Done, 2026-12-07: all rows match |
+| Navigation, mission, perception, Pillow, OpenCV and Matplotlib rows | Added or extended 2026-12-16, with versions from `docker/versions.lock` |
 | Maintainer review | **Done, 2026-12-07** |
 
 **Keeping the register current.** Add a row before a new dependency enters the code. After an image rebuild, copy `/opt/hl/versions.lock` to `docker/versions.lock` and note new top-level packages here.

@@ -1,0 +1,16 @@
+# Step up to a box or a slot until it lies `standoff` ahead of the pelvis. The robot stays centred
+# on the target and faces `heading`, so it stands square to the furniture.
+string object_id                          # follow this box on /hl/objects; empty: target_pose only
+geometry_msgs/PoseStamped target_pose     # box or slot, in the map frame
+float32 heading                           # rad in the map frame
+float32 standoff                          # m, from the pelvis to the target along the heading
+---
+bool success
+string failure_reason
+# Parking error against the last measured target.
+float32 distance_error                    # m, positive: too far away
+float32 lateral_error                     # m, positive: the robot stands too far to its left
+float32 heading_error                     # rad
+---
+string stage
+float32 distance                          # m, left to walk

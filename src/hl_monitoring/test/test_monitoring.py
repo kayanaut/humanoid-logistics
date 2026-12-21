@@ -13,13 +13,20 @@
 # limitations under the License.
 """Unit tests of the recording profile and helpers, the Foxglove checker and the layout."""
 
+import csv
 import importlib.util
 import json
 import pathlib
 import struct
 import subprocess
 
+from hl_msgs.msg import MissionEvent, MissionStatus
+from hl_msgs.srv import SetEStop
 import pytest
+import rclpy
+from rclpy.parameter import Parameter
+from rosidl_runtime_py import set_message_fields
+from std_srvs.srv import Trigger
 import yaml
 
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent
@@ -48,6 +55,18 @@ def test_profile_and_command():
     topics = command[command.index('--topics') + 1:]
     assert topics == profile['topics']
     assert '/clock' not in topics
+
+
+@pytest.mark.parametrize('name', ['record_p0', 'record_p1'])
+def test_profiles_ask_for_messages_sent_before_the_recorder_connected(name):
+    """Seen on 2026-12-16: a recording without /robot_description, which is sent only once."""
+    profile = record_trial.load_profile(PACKAGE / 'config' / f'{name}.yaml')
+    overrides = yaml.safe_load((PACKAGE / 'config' / profile['qos_overrides']).read_text())
+    once = {'/robot_description', '/tf_static', '/hl/sim/scenario', '/hl/safety/estop',
+            '/hl/grasp_assist/state', '/hl/events'} & set(profile['topics'])
+    assert {'/robot_description', '/tf_static'} <= once
+    for topic in once:
+        assert overrides[topic]['durability'] == 'transient_local', topic
 
 
 def test_git_provenance_without_commits(tmp_path):
@@ -141,3 +160,63 @@ def test_layout_topics_are_recorded(layout):
     assert shown <= recorded, shown - recorded
     assert {'/lidar/points', '/head_camera/color/image_raw', '/head_camera/depth/image_raw',
             '/robot_description', '/joint_states', '/diagnostics'} <= shown
+
+
+def test_operator_buttons_send_requests_that_the_services_accept():
+    """A button with a wrong field would fail only when an operator needs it."""
+    mission = json.loads((PACKAGE / 'layouts' / 'mission_v1.json').read_text())
+    assert sorted(panels(mission['layout'])) == sorted(mission['configById'])
+    services = {'/hl/safety/set_estop': SetEStop, '/hl/safety/reset': SetEStop,
+                '/hl/mission/pause': Trigger, '/hl/mission/resume': Trigger}
+    requests = {}
+    for panel, config in mission['configById'].items():
+        if panel.startswith('CallService!'):
+            request = services[config['serviceName']].Request()
+            set_message_fields(request, json.loads(config['requestPayload']))
+            requests[config['serviceName']] = request
+    assert set(requests) == set(services)
+    assert requests['/hl/safety/set_estop'].engaged
+    assert not requests['/hl/safety/reset'].engaged
+
+
+@pytest.mark.parametrize('code_comes_last', (False, True))
+def test_kpi_row_separates_simulation_time_from_real_time(tmp_path, monkeypatch, code_comes_last):
+    """
+    The mission status carries simulation stamps; the logger itself runs on real time.
+
+    The failure code travels on another topic than the final status, so it can come later.
+    """
+    kpi_logger = load_script('kpi_logger')
+    real = [100.0]
+    monkeypatch.setattr(kpi_logger.time, 'monotonic', lambda: real[0])
+    rclpy.init()
+    try:
+        node = kpi_logger.KpiLogger(parameter_overrides=[
+            Parameter('output_dir', value=str(tmp_path))])
+        for step, stamp, state in (
+                ('pick', 10, MissionStatus.RUNNING), ('pick', 12, MissionStatus.RUNNING),
+                ('pick', 20, MissionStatus.PAUSED), ('place', 25, MissionStatus.RECOVERING)):
+            status = MissionStatus(mission_id='p1_x_seed_7', state=state, current_step=step)
+            status.header.stamp.sec = stamp
+            node._status(status)
+        node._event(MissionEvent(mission_id='p1_x_seed_7', name='RECOVERY'))
+        failed = MissionEvent(mission_id='p1_x_seed_7', name='MISSION_FAILED',
+                              detail='NAV: walk_to_table failed: no path')
+        if not code_comes_last:
+            node._event(failed)
+        real[0] = 140.0
+        status = MissionStatus(mission_id='p1_x_seed_7', state=MissionStatus.FAILED)
+        status.header.stamp.sec, status.header.stamp.nanosec = 30, 500_000_000
+        node._status(status)
+        if code_comes_last:
+            node._event(failed)
+        node.destroy_node()
+    finally:
+        rclpy.shutdown()
+    with (tmp_path / 'trials.csv').open(newline='') as stream:
+        row, = csv.DictReader(stream)
+    assert float(row['cycle_sim_s']) == 20.5
+    assert float(row['cycle_time_s']) == 40.0
+    assert row['steps_sim_s'] == 'pick=10.00;paused=5.00;place=5.50'
+    assert (row['failure_code'], row['recoveries']) == ('NAV', '1')
+    assert row['failure_reason'] == 'walk_to_table failed: no path'

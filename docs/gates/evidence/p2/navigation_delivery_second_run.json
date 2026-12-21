@@ -1,0 +1,97 @@
+{
+ "generated_utc": "2026-12-16T18:09:43.137660+00:00",
+ "workers": 2,
+ "mission": "delivery",
+ "launch_args": [
+  "obstacles:=2"
+ ],
+ "complete_mcap_count": 20,
+ "complete_kpi_count": 20,
+ "detection_measured_count": 20,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "e1837b8a664dcddb12be2db43ed327079016d6427d3e945fd408e4723ee14de4",
+ "snapshot_manifest": "build/snap_p2/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "trial_count": 20,
+ "successes": 20,
+ "success_rate": 1.0,
+ "success_rate_wilson_95": [
+  0.8388698745050667,
+  0.9999999999999998
+ ],
+ "elapsed_s": 1273.003,
+ "trials_per_hour": 56.559,
+ "complete_trial_evidence_count": 20,
+ "infrastructure_failures": 0,
+ "infrastructure_failure_seeds": [],
+ "failure_stages": {},
+ "terminal_states": {
+  "SUCCEEDED": 20
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 17.7325,
+  "detection_s": 8.0365,
+  "ik_s": 0.215,
+  "planning_s": 0.3775,
+  "execution_s": 14.778500000000001,
+  "shutdown_s": 4.657500000000001,
+  "wall_s": 126.15350000000001,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 98.13900000000001,
+  "mission_sim_s": 86.7875
+ },
+ "real_time_factor_median": 0.882,
+ "real_time_factor_min": 0.778,
+ "step_medians_sim_s": {
+  "walk_to_table": 8.97,
+  "approach_box": 3.73,
+  "pick": 10.57,
+  "leave_table": 2.9,
+  "walk_to_truck": 27.12,
+  "approach_slot": 3.83,
+  "place": 8.09,
+  "leave_truck": 2.89,
+  "check_delivery": 0.11,
+  "lower_arms": 3.62,
+  "walk_to_start": 16.0,
+  "accepted": 0.36
+ },
+ "mission_sim_s": {
+  "median": 86.7875,
+  "p90": 92.359,
+  "max": 97.458
+ },
+ "forced_shutdowns": 1,
+ "pose_error_median_m": 0.004862645763679414,
+ "pose_error_p90_m": 0.005032019002783206,
+ "pose_yaw_error_median_deg": 0.14756436782515492,
+ "pose_yaw_error_p90_deg": 0.16920511356105716,
+ "audit": {
+  "checked": 20,
+  "errors": []
+ }
+}

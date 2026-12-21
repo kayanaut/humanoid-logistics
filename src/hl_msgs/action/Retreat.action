@@ -1,0 +1,8 @@
+# Step straight back from the furniture.
+float32 distance                          # m
+---
+bool success
+string failure_reason
+float32 distance                          # m, walked
+---
+float32 distance                          # m, left to walk

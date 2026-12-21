@@ -23,6 +23,14 @@ from launch.substitutions import LaunchConfiguration
 
 def generate_launch_description():
     arguments = {
+        'scenario': 'p1_cell',
+        'locomotion_mode': 'pinned',
+        'mission': 'stationary_mission',
+        'navigation': 'false',
+        'obstacles': '0',
+        'lighting': 'fixed',
+        'fault': '',
+        'lift_m': '0.10',
         'seed': '0',
         'headless': 'false',
         'camera': 'true',
@@ -33,6 +41,7 @@ def generate_launch_description():
         'grasp_mode': 'assisted',
         'arm_gains': 'p1',
         'manipulation_params': '',
+        'base_pose': '',
         'ik_seed': '42',
         'ik_seed_pick_lift': '-1',
         'ik_seed_place_carry': '-1',
@@ -52,6 +61,6 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(launch_path),
         launch_arguments={
             **{name: LaunchConfiguration(name) for name in arguments},
-            'p1_stack': 'true',
+            'mission_stack': 'true',
         }.items())
     return LaunchDescription([*declarations, include])

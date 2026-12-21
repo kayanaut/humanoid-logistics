@@ -41,7 +41,7 @@ Reversing the angled palm normals pushed the hands beyond reach. Opening each pa
 
 ## Reproduce the comparison on one frozen workspace
 
-Run from the repository root. Build the image and workspace once, then freeze the source and settings. Use a new output directory for each experiment.
+Run from the repository root, or from a copy that `scripts/campaign_tree.sh NAME` builds under `build/campaigns/`. The packages are symlinks, so an edit in the original tree would change a run in progress. Build the image and workspace once, then freeze the source and settings. Use a new output directory for each experiment.
 
 ```bash
 scripts/slurm/submit_p1.sh prepare
@@ -72,6 +72,8 @@ scripts/dev.sh cpu-run "python3 src/hl_experiments/scripts/audit_p1.py $ROOT/acc
 The runner records lean MCAPs and a terminal KPI row per mission. It verifies RGB, depth and LiDAR messages during each launch. The independent audit reads the recorded ground truth, safety state, mission events, and attachment transitions.
 
 ## Keep infrastructure retries separate from mission failures
+
+**Since P2, a forced Gazebo shutdown needs no retry.** The runner keeps the mission result and reports `forced_shutdowns` separately, and the audit must still confirm the recording. The steps below reproduce the G1 campaign under its original rule.
 
 Inspect the audit and original logs before a retry. Only a forced Gazebo shutdown after recorder closure qualifies. Repeat those seeds on the same frozen settings and worker limit, with fresh output paths.
 

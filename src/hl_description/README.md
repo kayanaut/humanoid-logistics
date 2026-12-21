@@ -2,7 +2,7 @@
 
 The robot model of the Unitree G1 29-DoF (rev 1.0, passive rubber hands): one xacro that serves RViz, `robot_state_publisher` and Gazebo. It adds simplified collisions, rotor armature, the head sensors and the PD HAL to the unmodified Unitree URDF.
 
-**Status:** P0, implemented: `pinned` (L0) and `floating` variants. **Later:** P2: `planar` (L1) variant, WP2.2.
+**Status:** implemented: `pinned` (L0), `planar` (L1) and `floating` variants.
 
 ## The model is generated from a vendored, unmodified Unitree URDF
 
@@ -18,15 +18,22 @@ The robot model of the Unitree G1 29-DoF (rev 1.0, passive rubber hands): one xa
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `variant` | `pinned` | `pinned` or `floating`; `planar` fails with a clear message until P2 |
-| `world_attachment` | `false` | weld the pelvis to the Gazebo world; only the spawned copy sets it, since `hl_state_estimation` owns the TF chain to the pelvis |
+| `variant` | `pinned` | `pinned`, `planar` or `floating` |
+| `world_attachment` | `false` | attach the pelvis to the Gazebo world: by a weld (`pinned`) or by virtual joints (`planar`). Only the spawned copy sets it, since `hl_state_estimation` owns the TF chain to the pelvis |
 | `pelvis_height` | empty | weld height [m]; empty uses `config/postures.yaml`, which puts the feet 5 mm above the floor |
+| `base_pose` | `0 0 0` | x, y [m] and yaw [rad]: where the pinned robot stands and the planar robot starts |
 | `armature` | `true` | add the rotor armature to the link inertias |
 | `sim` | `true` | add the Gazebo sensors, `ros2_control` and `gz_ros2_control` |
 | `camera`, `lidar` | `true` | head RGB-D camera on `d435_link`, MID-360 LiDAR on `mid360_link` |
 | `camera_rate`, `lidar_rate`, `imu_rate` | 15, 10, 500 Hz | sensor rates, fixed by the P0 performance baseline |
 | `posture` | `stand` | spawn posture from `config/postures.yaml` |
 | `controllers_file`, `controllers_overrides` | empty | `controller_manager` parameter files; the second one overrides the first |
+
+## Three virtual joints carry the planar robot
+
+In the `planar` variant, `base_x_joint`, `base_y_joint` and `base_yaw_joint` connect the world to the pelvis at standing height. The feet hang 5 mm above the floor, so nothing walks or slips. The HAL drives these joints with the same PD law as the motors.
+
+`config/planar_base.yaml` sets their gains, force limits and masses. A 40 N push at the hands moves the base by 0.4 mm.
 
 ## Configuration files
 
@@ -54,6 +61,7 @@ ros2 launch hl_description display.launch.py gui:=false
 
 - the variants and their arguments;
 - 29 revolute joints with limits, in the order of `joint_actuators.yaml`;
+- the chain of the virtual joints, and the damping of the whole robot on them;
 - a total mass of 33.3 ± 0.5 kg, valid inertias and the added armature;
 - primitive-only collisions and the 5 mm foot clearance;
 - a clean `gz sdf` conversion;

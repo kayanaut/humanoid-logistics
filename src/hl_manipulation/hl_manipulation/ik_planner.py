@@ -18,6 +18,12 @@ import numpy as np
 
 from .kinematics import UPPER_BODY_JOINTS
 
+# Two limits keep a failed search short. Both count work instead of time, so the same inputs give
+# the same joint target on every host.
+RESEED_ITERATIONS = 60     # solutions with clearance converge within 42 iterations
+GOOD_ENOUGH_AFTER = 200    # attempts, then MINIMUM_CLEARANCE is enough
+MINIMUM_CLEARANCE = 0.005  # m between the robot, its body and a held box
+
 
 class IKPlanningError(RuntimeError):
     """IK found no solution that met the saved joint and collision-clearance limits."""
@@ -34,7 +40,7 @@ def _pose_record(pose):
 
 def solve_clear_ik(kin, collision_model, disabled_collisions, targets, q0, *,
                    use_waist=False, free_normal_roll=False, max_reseeds=180,
-                   preferred_clearance=0.005, collision_obstacles=(),
+                   preferred_clearance=MINIMUM_CLEARANCE, collision_obstacles=(),
                    allowed_obstacle_links=(), minimum_joint_margins=None,
                    nominal=None, seed=42, stage='ik', stats=None):
     """Return a collision-clear IK solution or raise a replayable planning error."""
@@ -81,6 +87,8 @@ def solve_clear_ik(kin, collision_model, disabled_collisions, targets, q0, *,
         nominal = q0
     nominal = np.asarray(nominal, float)
     for reseed_index in range(max_reseeds):
+        if reseed_index >= GOOD_ENOUGH_AFTER and best_clearance >= MINIMUM_CLEARANCE:
+            break
         if stats is not None:
             stats['reseed_attempts'] = reseed_index + 1
         candidate_seed = q0.copy()
@@ -90,7 +98,8 @@ def solve_clear_ik(kin, collision_model, disabled_collisions, targets, q0, *,
         candidate_seed = np.clip(candidate_seed, kin.lower + 0.02, kin.upper - 0.02)
         candidate = kin.ik(
             targets, candidate_seed, use_waist=use_waist, nominal=nominal,
-            posture_weight=0.2, free_normal_roll=free_normal_roll, margin=0.02)
+            posture_weight=0.2, free_normal_roll=free_normal_roll, margin=0.02,
+            max_iterations=RESEED_ITERATIONS)
         if not candidate.success:
             continue
         saw_ik_solution = True
@@ -126,7 +135,7 @@ def solve_clear_ik(kin, collision_model, disabled_collisions, targets, q0, *,
         'best_q': (None if best is None else np.asarray(best.q, float).tolist()),
         'reseed_attempts': (stats.get('reseed_attempts', 0) if stats is not None else None),
     }
-    if best is not None and best_clearance >= 0.005:
+    if best is not None and best_clearance >= MINIMUM_CLEARANCE:
         if stats is not None:
             stats['best_clearance_m'] = float(best_clearance)
         return best.q

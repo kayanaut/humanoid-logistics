@@ -1,0 +1,112 @@
+{
+ "generated_utc": "2026-12-16T20:00:11.889572+00:00",
+ "workers": 2,
+ "mission": "delivery",
+ "launch_args": [
+  "obstacles:=2"
+ ],
+ "complete_mcap_count": 20,
+ "complete_kpi_count": 20,
+ "detection_measured_count": 19,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "bd821e19d1f0301dd5d2c4cf54a1fd58fed380e9bfe6a9c1c32485f49b075ecc",
+ "snapshot_manifest": "build/snap_p2/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "trial_count": 20,
+ "successes": 18,
+ "success_rate": 0.9,
+ "success_rate_wilson_95": [
+  0.6989617935882066,
+  0.9721341060158467
+ ],
+ "elapsed_s": 1563.455,
+ "trials_per_hour": 41.447,
+ "complete_trial_evidence_count": 18,
+ "infrastructure_failures": 2,
+ "infrastructure_failure_seeds": [
+  1,
+  7
+ ],
+ "failure_stages": {
+  "navigation": 1,
+  "measurement_infrastructure": 1
+ },
+ "terminal_states": {
+  "SUCCEEDED": 18
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 18.7535,
+  "detection_s": 9.564,
+  "ik_s": 0.292,
+  "planning_s": 0.5465,
+  "execution_s": 16.984499999999997,
+  "shutdown_s": 4.8205,
+  "wall_s": 146.79500000000002,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 116.212,
+  "mission_sim_s": 87.10249999999999
+ },
+ "real_time_factor_median": 0.768,
+ "real_time_factor_min": 0.688,
+ "step_medians_sim_s": {
+  "accepted": 0.54,
+  "walk_to_table": 8.93,
+  "approach_box": 3.79,
+  "pick": 10.48,
+  "leave_table": 2.9,
+  "walk_to_truck": 27.23,
+  "approach_slot": 3.75,
+  "place": 8.19,
+  "leave_truck": 2.89,
+  "check_delivery": 0.12,
+  "lower_arms": 3.56,
+  "walk_to_start": 16.09,
+  "step_back_from_slot": 1.75
+ },
+ "mission_sim_s": {
+  "median": 87.10249999999999,
+  "p90": 93.724,
+  "max": 111.23
+ },
+ "forced_shutdowns": 2,
+ "pose_error_median_m": 0.004886700603262741,
+ "pose_error_p90_m": 0.005079610559684063,
+ "pose_yaw_error_median_deg": 0.14003925242100979,
+ "pose_yaw_error_p90_deg": 0.18195246474742302,
+ "audit": {
+  "checked": 19,
+  "errors": [
+   {
+    "seed": 1,
+    "error": "no median for empty data"
+   },
+   {
+    "error": "missing or duplicated seed"
+   }
+  ]
+ }
+}

@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Run seeded, headless P1 missions and preserve isolated timing and MCAP artifacts."""
+"""Run seeded, headless missions and preserve isolated timing and MCAP artifacts."""
 
 import argparse
 import csv
@@ -26,10 +26,23 @@ import pathlib
 import re
 import signal
 import subprocess
+import tempfile
 import time
 
+from hl_gazebo import faults
 from p1_report import summarize, write_report
 import yaml
+
+# The P1 mission picks and places on the spot; the P2 mission carries the box to the truck.
+MISSIONS = {
+    'stationary': {'launch': 'p1.launch.py', 'profile': 'p1', 'locomotion_mode': 'pinned',
+                   'topics': ()},
+    'delivery': {'launch': 'p2.launch.py', 'profile': 'p2', 'locomotion_mode': 'planar',
+                 'topics': ('/odom', '/cmd_vel', '/cmd_vel_nav', '/hl/cmd_vel_skill',
+                            '/hl/manipulation/arms', '/base_state_broadcaster/joint_states')},
+}
+# No detection and no approach: a mission can fail before them.
+LATER_TOPICS = {'/hl/objects', '/hl/perception/pose_error', '/hl/cmd_vel_skill'}
 
 
 def parse_seeds(value):
@@ -63,12 +76,52 @@ def wait_for_action(env, launch, timeout, action_name):
     return False, f'action server unavailable after {timeout:.0f} seconds'
 
 
+def send_goal(command, env, timeout, answer_timeout=20.0, attempts=3):
+    """
+    Run `ros2 action send_goal` and return its result and how often the goal was sent.
+
+    The answer of the server gets lost when the new client is not fully connected yet. The server
+    then drops the goal, so it is safe to send it again.
+    """
+    end = time.monotonic() + timeout
+    env = {**env, 'PYTHONUNBUFFERED': '1'}
+    for attempt in range(1, attempts + 1):
+        answer_by = time.monotonic() + answer_timeout
+        with tempfile.TemporaryFile() as output:
+            process = subprocess.Popen(command, env=env, stdout=output,
+                                       stderr=subprocess.STDOUT, text=True)
+
+            def text():
+                # Not seek and read: the process writes at the same file position.
+                size = os.fstat(output.fileno()).st_size
+                return os.pread(output.fileno(), size, 0).decode(errors='replace')
+
+            answered = False
+            try:
+                while process.poll() is None:
+                    answered = answered or 'Goal accepted' in text()
+                    if time.monotonic() > end:
+                        raise subprocess.TimeoutExpired(command, timeout, output=text())
+                    if not answered and attempt < attempts and time.monotonic() > answer_by:
+                        break
+                    time.sleep(0.2)
+                else:
+                    return (subprocess.CompletedProcess(
+                        command, process.returncode, stdout=text(), stderr=''), attempt)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+
+
 def stop_process(process):
+    """Stop the launch and return True if it ignored the first request."""
     if process.poll() is not None:
-        return
+        return False
     try:
         process.send_signal(signal.SIGINT)
         process.wait(timeout=45.0)
+        return False
     except (ProcessLookupError, subprocess.TimeoutExpired):
         try:
             process.send_signal(signal.SIGTERM)
@@ -79,6 +132,7 @@ def stop_process(process):
             except ProcessLookupError:
                 pass
             process.wait(timeout=5.0)
+    return True
 
 
 def stop_ros_daemon(env):
@@ -99,14 +153,16 @@ def _read_kpi(kpi_dir):
     return rows[0] if len(rows) == 1 else {}
 
 
-def _check_bag(bag, label, seed, args):
+def _check_bag(bag, label, seed, args, finished=True):
     """Reject stale, empty or unfinished recordings, even if a file exists."""
     meta = yaml.safe_load((bag.parent / 'metadata.yaml').read_text())
     info = meta['rosbag2_bagfile_information']
+    mission = MISSIONS[args.mission]
     tags = info['custom_data']
     if (info['storage_identifier'] != 'mcap' or info['relative_file_paths'] != [bag.name]
-            or tags['label'] != label or int(tags['seed']) != seed or tags['profile'] != 'p1'
-            or tags['locomotion_mode'] != 'pinned'):
+            or tags['label'] != label or int(tags['seed']) != seed
+            or tags['profile'] != mission['profile']
+            or tags['locomotion_mode'] != mission['locomotion_mode']):
         raise ValueError('recording identity mismatch')
     with bag.open('rb') as stream:
         stream.seek(-8, os.SEEK_END)
@@ -115,11 +171,13 @@ def _check_bag(bag, label, seed, args):
     topics = {t['topic_metadata']['name'] for t in info['topics_with_message_count']
               if t['message_count'] > 0}
     required = {'/joint_states', '/hl/sim/ground_truth/poses', '/hl/sim/scenario',
-                '/hl/safety/estop'}
+                '/hl/safety/estop', *mission['topics']}
     if not args.grasp_only:
         required.update(('/hl/events', '/hl/mission/status'))
         if args.object_source == 'fiducial':
             required.update(('/hl/objects', '/hl/perception/pose_error'))
+    if not finished:
+        required -= LATER_TOPICS
     if required - topics:
         raise ValueError(f'missing messages on {sorted(required - topics)}')
 
@@ -136,8 +194,10 @@ def _validate_snapshot(args, manifest):
                     mission_timeout_s=args.mission_timeout, shutdown_grace_s=args.shutdown_grace)
     if settings.get('cpu_quota') is not None:
         expected['cpu_quota'] = float(os.environ['P1_CPU_QUOTA'])
+    expected['mission'] = args.mission
+    defaults = {'grasp_only': False, 'mission': 'stationary'}  # absent from older manifests
     for key, value in expected.items():
-        if settings.get(key, False if key == 'grasp_only' else None) != value:
+        if settings.get(key, defaults.get(key)) != value:
             raise ValueError(f'{key} differs from the frozen settings')
     image = os.environ.get('P1_IMAGE_ID')
     if image and image != manifest['container']['image_id']:
@@ -164,14 +224,48 @@ def _parse_logged_timings(log_path):
     return timings
 
 
+def _parse_steps(text):
+    """Return {step: seconds} from the steps_sim_s column of a KPI row."""
+    return {step: float(duration) for step, duration in (
+        item.split('=') for item in (text or '').split(';') if item)}
+
+
+def _parse_parking(log_text):
+    """Return the parking errors of the approaches to the box and to the slot, in this order."""
+    keys = ('distance_m', 'side_m', 'heading_deg')
+    return [dict(zip(keys, map(float, values))) for values in re.findall(
+        r'HL_PARKED distance_m=([\d.e+-]+) side_m=([\d.e+-]+) heading_deg=([\d.e+-]+)', log_text)]
+
+
+def _fault(launch_args):
+    """Return the fault that the launch arguments inject, or nothing."""
+    names = [value.partition(':=')[2] for value in launch_args if value.startswith('fault:=')]
+    return names[-1] if names else ''
+
+
+def _ended_as_expected(fault, outcome, log_text):
+    """Return whether the fault happened and the mission then ended as hl_gazebo.faults says."""
+    expected, stops = faults.FAULTS[fault].expected, faults.FAULTS[fault].stops
+    return ('FAULT_INJECTED' in log_text and (not stops or 'E-stop engaged' in log_text) and
+            outcome['mission_success'] == (expected == faults.SUCCEEDED) and
+            outcome.get('failure_code', '') == expected)
+
+
 def _failure_stage(reason, action_text='', startup=False):
     if startup:
         return 'startup'
     primary = reason.lower()
     text = f'{primary}\n{action_text}'.lower()
+    # The steps of Nav2 and of the locomotion skills name themselves in front of the reason.
+    if re.search(r'\bwalk_\w+ failed', primary) or 'navigate_to_pose' in primary:
+        return 'navigation'
+    if re.search(r'\b(approach|leave)_\w+ failed', primary):
+        return 'locomotion'
     if 'ik ' in primary or 'clearance' in primary or 'joint limit' in primary:
         return 'ik_clearance'
-    if any(marker in primary for marker in ('settle', 'execution', 'error code -4')):
+    # -4 is CONTROL_FAILED and -6 is TIMED_OUT: both end a move that had a valid plan.
+    if (any(marker in primary for marker in ('settle', 'execution')) or
+            re.search(r'error code -[46]\b', primary)):
         return 'execution'
     if any(marker in primary for marker in ('moveit', 'move_group', 'planning')):
         return 'planning'
@@ -195,6 +289,24 @@ def _failure_stage(reason, action_text='', startup=False):
     if 'timed out' in text or 'timeout' in text:
         return 'timeout'
     return 'mission_or_infrastructure'
+
+
+def _process_faults(log_text):
+    """
+    Return (forced_shutdown, unexpected_deaths) from a launch log.
+
+    Gazebo sometimes ignores SIGINT after a finished mission, and ros2 launch then kills it. This
+    cannot change the recorded mission, so it counts as a forced shutdown. Every other death is a
+    fault, including a Gazebo crash that no shutdown request preceded.
+    """
+    escalated = {name: match.start() for match in re.finditer(
+        r"process\[([\w.-]+)\] failed to terminate .* escalating to 'SIGTERM'", log_text)
+        for name in [match.group(1)]}
+    deaths = [match.group(1) for match in re.finditer(
+        r'\[([\w.-]+)\]: process has died', log_text)
+        if not (match.group(1).startswith('gz-') and
+                match.start() > escalated.get(match.group(1), len(log_text)))]
+    return bool(escalated), deaths
 
 
 def one_trial(seed, args, index):
@@ -230,9 +342,10 @@ def one_trial(seed, args, index):
     capture_dir = trial_dir / 'moveit_cases'
     for directory in (trial_dir, kpi_dir, bag_dir, capture_dir):
         directory.mkdir(parents=True, exist_ok=False)
-    label = f'p1_{args.run_id}_seed_{seed}'
+    mission = MISSIONS[args.mission]
+    label = f"{mission['profile']}_{args.run_id}_seed_{seed}"
     launch_command = [
-        'ros2', 'launch', 'hl_bringup', 'p1.launch.py', f'seed:={seed}',
+        'ros2', 'launch', 'hl_bringup', mission['launch'], f'seed:={seed}',
         'headless:=true', 'foxglove:=false',
         f'ik_seed:={args.ik_seed}',
         f'ik_seed_pick_lift:={args.ik_seed_pick_lift}',
@@ -241,7 +354,7 @@ def one_trial(seed, args, index):
         f'grasp_mode:={args.grasp_mode}', f'object_source:={args.object_source}',
         f'grasp_assist:={str(args.grasp_mode == "assisted").lower()}',
         f'groot2:={str(args.groot2).lower()}',
-        f'record:={str(args.record).lower()}', 'record_profile:=p1',
+        f'record:={str(args.record).lower()}', f"record_profile:={mission['profile']}",
         f'record_label:={label}', f'record_output:={bag_dir}', f'kpi_output:={kpi_dir}',
         *args.launch_arg,
     ]
@@ -250,13 +363,15 @@ def one_trial(seed, args, index):
         'utc': stamp, 'seed': seed, 'domain': domain, 'gz_partition': partition,
         'grasp_mode': args.grasp_mode, 'object_source': args.object_source,
         'camera': args.camera, 'lidar': args.lidar, 'groot2': args.groot2,
-        'launch_args': list(args.launch_arg),
+        'launch_args': list(args.launch_arg), 'mission': args.mission,
         'grasp_only': args.grasp_only, 'workers': args.workers,
         'ik_seed': args.ik_seed,
         'ik_seed_pick_lift': args.ik_seed_pick_lift,
         'ik_seed_place_carry': args.ik_seed_place_carry,
         'cpu_quota': cpu_quota,
         'success': False, 'mission_success': False,
+        'forced_shutdown': False,
+        'fault': _fault(args.launch_arg), 'as_expected': None,
         'failure_reason': '', 'failure_stage': '', 'log': str(log_path),
         'action_output_file': str(action_path), 'bag': '', 'kpi': str(kpi_dir / 'trials.csv'),
         'moveit_cases': str(capture_dir),
@@ -296,7 +411,8 @@ def one_trial(seed, args, index):
                     command.append('--feedback')
                 action_started = time.monotonic()
                 try:
-                    result = run_command(command, env, timeout=args.mission_timeout)
+                    result, outcome['goal_sends'] = send_goal(
+                        command, env, args.mission_timeout)
                     action_text = result.stdout + '\n' + result.stderr
                     action_path.write_text(action_text)
                     success = bool(re.search(r'\bsuccess:\s*true\b', action_text,
@@ -328,7 +444,7 @@ def one_trial(seed, args, index):
         if launch is not None:
             if startup_done is not None and args.shutdown_grace > 0.0:
                 time.sleep(args.shutdown_grace)
-            stop_process(launch)
+            outcome['forced_shutdown'] = stop_process(launch)
         stop_ros_daemon(env)
         outcome['timings']['shutdown_s'] = round(time.monotonic() - shutdown_started, 3)
 
@@ -341,7 +457,7 @@ def one_trial(seed, args, index):
     if (kpi.get('mission_id') != label or kpi.get('seed') != str(seed)
             or kpi.get('grasp_mode') != args.grasp_mode
             or kpi.get('object_source') != args.object_source
-            or kpi.get('locomotion_mode') != 'pinned'):
+            or kpi.get('locomotion_mode') != mission['locomotion_mode']):
         kpi = {}
     outcome['state'] = kpi.get('state', '')
     outcome['kpi_complete'] = bool(kpi)
@@ -349,11 +465,19 @@ def one_trial(seed, args, index):
         kpi and kpi.get('detect_s') not in ('', None))
     if kpi:
         for field, stage in (('detect_s', 'detection_s'), ('pick_s', 'pick_s'),
-                             ('place_s', 'place_s'), ('cycle_time_s', 'mission_cycle_s')):
+                             ('place_s', 'place_s'), ('cycle_time_s', 'mission_cycle_s'),
+                             ('cycle_sim_s', 'mission_sim_s')):
             try:
                 outcome['timings'][stage] = float(kpi[field])
             except (KeyError, TypeError, ValueError):
                 pass
+        outcome['steps_sim_s'] = _parse_steps(kpi.get('steps_sim_s'))
+        outcome['failure_code'] = kpi.get('failure_code', '')
+        outcome['recoveries'] = int(kpi.get('recoveries') or 0)
+        timings = outcome['timings']
+        if timings.get('mission_cycle_s') and 'mission_sim_s' in timings:
+            outcome['real_time_factor'] = round(
+                timings['mission_sim_s'] / timings['mission_cycle_s'], 3)
     logged = _parse_logged_timings(log_path)
     for stage, value in logged.items():
         key = {'ik': 'ik_s', 'planning': 'planning_s',
@@ -361,6 +485,8 @@ def one_trial(seed, args, index):
         outcome['timings'][key] = value['elapsed_s']
         outcome['timings'][f'{stage}_requests'] = value['count']
 
+    # A mission that failed at an early step never sent the messages of the later ones.
+    finished = not outcome.get('failure_code')
     bags = sorted(bag_dir.rglob('*.mcap')) if bag_dir.exists() else []
     if len(bags) == 1:
         outcome['bag'] = str(bags[0])
@@ -371,16 +497,19 @@ def one_trial(seed, args, index):
         artifact_errors.append(f'expected one MCAP but found {len(bags)}')
     elif args.record:
         try:
-            _check_bag(bags[0], label, seed, args)
+            _check_bag(bags[0], label, seed, args, finished)
         except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as error:
             artifact_errors.append(f'invalid MCAP: {error}')
     log_text = log_path.read_text(errors='replace') if log_path.is_file() else ''
-    if (not outcome['mission_success'] and 'waitForExecution timed out' in log_text and
-            'error code -6' in outcome['failure_reason']):
-        outcome['failure_stage'] = 'execution'
-    if re.search(r'Traceback \(most recent call last\)|process has died|terminate called',
-                 log_text + action_text):
-        artifact_errors.append('node exception or process death')
+    if args.mission == 'delivery':
+        outcome['parking'] = _parse_parking(log_text)
+    if outcome['fault']:
+        outcome['as_expected'] = _ended_as_expected(outcome['fault'], outcome, log_text)
+    forced, deaths = _process_faults(log_text)
+    outcome['forced_shutdown'] |= forced
+    if deaths or re.search(r'Traceback \(most recent call last\)|terminate called',
+                           log_text + action_text):
+        artifact_errors.append(' '.join(['node exception or process death', *deaths]))
     terminal = {'SUCCEEDED': 'SUCCEEDED', 'ABORTED': 'FAILED', 'CANCELED': 'CANCELED'}
     if outcome.get('action_status') not in terminal:
         artifact_errors.append('no terminal action result')
@@ -395,8 +524,10 @@ def one_trial(seed, args, index):
             if enabled and not outcome['sensors'][key]:
                 artifact_errors.append(f'no {key} data')
         outcome['estop_engaged'] = kpi.get('estop_engaged') == 'True'
-        if kpi.get('estop_seen') != 'True' or (outcome['mission_success']
-                                               and outcome['estop_engaged']):
+        # A mission that succeeds without such a fault must not have met an E-stop.
+        stops = bool(outcome['fault']) and faults.FAULTS[outcome['fault']].stops
+        if kpi.get('estop_seen') != 'True' or (outcome['mission_success'] and
+                                               outcome['estop_engaged'] != stops):
             artifact_errors.append('missing or inconsistent safety state')
         if args.object_source == 'fiducial':
             for key in ('pose_error_median_m', 'pose_yaw_error_median_deg'):
@@ -406,8 +537,9 @@ def one_trial(seed, args, index):
                         raise ValueError
                     outcome[key] = value
                 except (KeyError, TypeError, ValueError):
-                    artifact_errors.append(f'invalid {key}')
-            if not outcome['detection_measured']:
+                    if finished:
+                        artifact_errors.append(f'invalid {key}')
+            if finished and not outcome['detection_measured']:
                 artifact_errors.append('missing detection latency')
         if outcome['mission_success']:
             placed = re.findall(r'P1_PLACED error_m=([\d.e+-]+) yaw_deg=([\d.e+-]+) '
@@ -436,6 +568,9 @@ def one_trial(seed, args, index):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seeds', type=parse_seeds, default=parse_seeds('0-49'))
+    parser.add_argument('--mission', choices=list(MISSIONS), default='stationary',
+                        help='stationary: pick and place on the spot (P1); delivery: carry the '
+                        'box to the truck on the planar base (P2)')
     parser.add_argument('--grasp-mode', choices=['assisted', 'physics'], default='assisted')
     parser.add_argument('--object-source', choices=['sim_ground_truth', 'fiducial'],
                         default='fiducial')
@@ -465,7 +600,7 @@ def main(argv=None):
     parser.add_argument('--feedback', action=argparse.BooleanOptionalAction, default=False,
                         help='include per-update action feedback in action_output.txt')
     parser.add_argument('--launch-arg', action='append', default=[], metavar='NAME:=VALUE',
-                        help='extra p1.launch.py argument, e.g. arm_gains:=default')
+                        help='extra launch argument, e.g. arm_gains:=default')
     parser.add_argument('--run-id', default=datetime.datetime.now(
         datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
     args = parser.parse_args(argv)
@@ -487,6 +622,8 @@ def main(argv=None):
         args.snapshot_id = manifest['snapshot_id']
     if args.grasp_only and args.object_source != 'sim_ground_truth':
         parser.error('--grasp-only requires --object-source sim_ground_truth')
+    if args.grasp_only and args.mission != 'stationary':
+        parser.error('--grasp-only requires --mission stationary')
     if args.grasp_only and (args.camera or args.lidar):
         parser.error('--grasp-only requires --no-camera and --no-lidar')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -501,6 +638,7 @@ def main(argv=None):
               f"wall={result.get('timings', {}).get('wall_s', 'n/a')} s", flush=True)
         report = {
             'generated_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            'mission': args.mission,
             'grasp_mode': args.grasp_mode, 'object_source': args.object_source,
             'camera': args.camera, 'lidar': args.lidar, 'grasp_only': args.grasp_only,
             'workers': args.workers,
@@ -526,7 +664,10 @@ def main(argv=None):
                   'ik_seed_pick_lift', 'ik_seed_place_carry', 'cpu_quota',
                   'grasp_mode', 'object_source', 'camera', 'lidar', 'groot2',
                   'grasp_only', 'kpi_complete', 'detection_measured', 'snapshot_id',
-                  'success', 'mission_success', 'failure_stage', 'failure_reason', 'wall_s',
+                  'success', 'mission_success', 'fault', 'as_expected', 'failure_stage',
+                  'failure_code',
+                  'failure_reason', 'recoveries', 'wall_s',
+                  'mission_cycle_s', 'mission_sim_s', 'real_time_factor', 'forced_shutdown',
                   'startup_s', 'detection_s', 'ik_s', 'planning_s', 'execution_s',
                   'shutdown_s', 'container_startup_s', 'queue_time_s',
                   'elapsed_from_submit_s', 'bag', 'moveit_cases', 'log']
@@ -536,7 +677,8 @@ def main(argv=None):
             for trial in results:
                 row = {key: trial.get(key, '') for key in fields}
                 timings = trial.get('timings', {})
-                for stage in ('wall_s', 'startup_s', 'detection_s', 'ik_s',
+                for stage in ('wall_s', 'mission_cycle_s', 'mission_sim_s',
+                              'startup_s', 'detection_s', 'ik_s',
                               'planning_s', 'execution_s', 'shutdown_s',
                               'container_startup_s', 'queue_time_s',
                               'elapsed_from_submit_s'):

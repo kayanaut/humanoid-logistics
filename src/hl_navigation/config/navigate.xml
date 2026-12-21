@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 The humanoid-logistics authors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  Drive to one pose. Plan once per second, so the path goes around obstacles that appear later.
+
+  After a failure, forget far obstacles, wait two seconds and try again, three times at most. Near
+  obstacles stay marked: a box in the hands may hide them from the LiDAR. The tree never spins or
+  reverses, because the robot is wide and may carry a box. The mission decides what comes next.
+-->
+<root BTCPP_format="4" main_tree_to_execute="Navigate">
+  <BehaviorTree ID="Navigate">
+    <RecoveryNode number_of_retries="3" name="TryAgain">
+      <PipelineSequence name="DriveWithReplanning">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"
+                             error_code_id="{compute_path_error_code}"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"
+                    error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+      <Sequence name="ForgetFarObstacles">
+        <ClearCostmapExceptRegion name="ClearLocalMap" reset_distance="3.0"
+                                  service_name="local_costmap/clear_except_local_costmap"/>
+        <ClearCostmapExceptRegion name="ClearGlobalMap" reset_distance="3.0"
+                                  service_name="global_costmap/clear_except_global_costmap"/>
+        <Sleep msec="2000"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

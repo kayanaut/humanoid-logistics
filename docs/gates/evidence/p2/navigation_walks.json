@@ -1,0 +1,29 @@
+{
+  "walk_to_table": {
+    "walks": 20,
+    "median_time_s": 9.1445,
+    "longest_time_s": 12.290999999999999,
+    "median_detour": 1.0674069690595314,
+    "median_clearance_m": 0.301624368670022,
+    "smallest_clearance_m": 0.14315504786331848,
+    "top_speed_m_s": 0.305813287794889
+  },
+  "walk_to_truck": {
+    "walks": 20,
+    "median_time_s": 27.121000000000002,
+    "longest_time_s": 29.07399999999999,
+    "median_detour": 2.2578476239629826,
+    "median_clearance_m": 0.09216986516720299,
+    "smallest_clearance_m": 0.07899266547406097,
+    "top_speed_m_s": 0.31664903079048823
+  },
+  "walk_to_start": {
+    "walks": 20,
+    "median_time_s": 15.980000000000004,
+    "longest_time_s": 19.700000000000003,
+    "median_detour": 1.6857255139980338,
+    "median_clearance_m": 0.1853108358286677,
+    "smallest_clearance_m": 0.08631311092449084,
+    "top_speed_m_s": 0.35209131655016623
+  }
+}

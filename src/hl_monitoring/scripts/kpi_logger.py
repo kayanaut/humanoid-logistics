@@ -22,33 +22,38 @@ import math
 import os
 import pathlib
 import re
-import signal
 import statistics
 import subprocess
-import threading
 import time
 
+from hl_common.node_main import run
 from hl_msgs.msg import MissionEvent, MissionStatus
-import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
-from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Image, PointCloud2
 from std_msgs.msg import Bool, Float64MultiArray, String
 from vision_msgs.msg import Detection3DArray
 import yaml
 
 FIELDS = [
-    'utc', 'mission_id', 'seed', 'success', 'state', 'cycle_time_s', 'detect_s', 'pick_s',
-    'place_s', 'grasp_mode', 'object_source', 'locomotion_mode', 'git_sha', 'git_dirty',
-    'failure_reason', 'pose_error_median_m', 'pose_yaw_error_median_deg',
+    'utc', 'mission_id', 'seed', 'success', 'state', 'cycle_time_s', 'cycle_sim_s',
+    'detect_s', 'pick_s', 'place_s', 'steps_sim_s', 'grasp_mode', 'object_source',
+    'locomotion_mode', 'git_sha', 'git_dirty',
+    'failure_code', 'failure_reason', 'recoveries',
+    'pose_error_median_m', 'pose_yaw_error_median_deg',
     'rgb_seen', 'depth_seen', 'lidar_seen', 'estop_seen', 'estop_engaged',
 ]
 
+ACTIVE = (MissionStatus.RUNNING, MissionStatus.RECOVERING, MissionStatus.PAUSED)
 PHASE_FIELDS = {
     'pick': 'pick_s',
     'place': 'place_s',
 }
+
+
+def _seconds(stamp):
+    """Return a status stamp in seconds; the mission manager stamps in simulation time."""
+    return stamp.sec + stamp.nanosec * 1e-9
 
 
 def _percentile(values, percentile):
@@ -71,8 +76,8 @@ def _wilson(successes, count, z=1.96):
 
 class KpiLogger(Node):
 
-    def __init__(self):
-        super().__init__('hl_kpi_logger')
+    def __init__(self, **kwargs):
+        super().__init__('hl_kpi_logger', **kwargs)
         root = pathlib.Path(os.environ.get('HL_WS', os.getcwd()))
         self.declare_parameter('output_dir', str(root / 'data' / 'kpi' / 'p1'))
         self.declare_parameter('default_grasp_mode', 'assisted')
@@ -153,20 +158,26 @@ class KpiLogger(Node):
             'success': False,
             'state': 'RUNNING',
             'cycle_time_s': 0.0,
+            'cycle_sim_s': '',
             'detect_s': None,
             'pick_s': 0.0,
             'place_s': 0.0,
+            'steps': {},
             'grasp_mode': self.default_mode,
             'object_source': self.default_source,
             'locomotion_mode': self.locomotion,
             'git_sha': self.git_sha,
             'git_dirty': str(self.git_dirty).lower(),
+            'failure_code': '',
             'failure_reason': '',
+            'recoveries': 0,
             'pose_errors': [],
             'yaw_errors': [],
             '_started': time.monotonic(),
+            '_started_sim': None,
             '_phase': '',
             '_phase_started': None,
+            '_phase_started_sim': None,
             '_detection_recorded': False,
         }
 
@@ -181,9 +192,17 @@ class KpiLogger(Node):
                         self.current['grasp_mode'] = value
                     elif key == 'object_source':
                         self.current['object_source'] = value
-        elif self.current and msg.mission_id == self.current['mission_id'] and \
-                msg.name == 'MISSION_FAILED':
-            self.current['failure_reason'] = msg.detail
+        elif msg.name == 'MISSION_FAILED':
+            code, _, reason = msg.detail.partition(': ')
+            failure = {'failure_code': code, 'failure_reason': reason or code}
+            if self.current and msg.mission_id == self.current['mission_id']:
+                self.current.update(failure)
+            elif self.rows and msg.mission_id == self.rows[-1]['mission_id']:
+                self.rows[-1].update(failure)     # the final status came first and ended the row
+                self._write()
+        elif (msg.name == 'RECOVERY' and self.current and
+                msg.mission_id == self.current['mission_id']):
+            self.current['recoveries'] += 1
 
     def _objects(self, msg):
         if (self.current and msg.detections and
@@ -201,25 +220,35 @@ class KpiLogger(Node):
         terminal = msg.state in (MissionStatus.SUCCEEDED, MissionStatus.FAILED,
                                  MissionStatus.CANCELED)
         now = time.monotonic()
-        if msg.state == MissionStatus.RUNNING:
+        if msg.state in ACTIVE:
             if self.current is None or self.current['mission_id'] != msg.mission_id:
                 self.current = self._new_mission(msg.mission_id)
-            self._accumulate_phase(now)
-            self.current['_phase'] = msg.current_step
+            self._accumulate_phase(now, _seconds(msg.header.stamp))
+            if self.current['_started_sim'] is None and _seconds(msg.header.stamp) > 0.0:
+                self.current['_started_sim'] = _seconds(msg.header.stamp)
+            paused = msg.state == MissionStatus.PAUSED
+            self.current['_phase'] = 'paused' if paused else msg.current_step
             self.current['_phase_started'] = now
+            self.current['_phase_started_sim'] = _seconds(msg.header.stamp)
             return
         if not terminal:
             return
         if self.current is None or self.current['mission_id'] != msg.mission_id:
             self.current = self._new_mission(msg.mission_id)
-        self._accumulate_phase(now)
+        self._accumulate_phase(now, _seconds(msg.header.stamp))
         row = dict(self.current)
+        row['steps_sim_s'] = ';'.join(
+            f'{step}={duration:.2f}' for step, duration in row.pop('steps').items())
         row['success'] = msg.state == MissionStatus.SUCCEEDED
         row['state'] = {MissionStatus.SUCCEEDED: 'SUCCEEDED', MissionStatus.FAILED: 'FAILED',
                         MissionStatus.CANCELED: 'CANCELED'}[msg.state]
         row['cycle_time_s'] = round(time.monotonic() - row.pop('_started'), 3)
+        started_sim = row.pop('_started_sim')
+        if started_sim is not None:
+            row['cycle_sim_s'] = round(_seconds(msg.header.stamp) - started_sim, 3)
         row.pop('_phase', None)
         row.pop('_phase_started', None)
+        row.pop('_phase_started_sim', None)
         errors = row.pop('pose_errors')
         yaw_errors = row.pop('yaw_errors')
         row['pose_error_median_m'] = statistics.median(errors) if errors else ''
@@ -236,9 +265,11 @@ class KpiLogger(Node):
         self._write()
         self.current = None
 
-    def _accumulate_phase(self, now):
+    def _accumulate_phase(self, now, now_sim):
         if self.current is None or self.current['_phase_started'] is None:
             return
+        steps, step = self.current['steps'], self.current['_phase']
+        steps[step] = steps.get(step, 0.0) + max(0.0, now_sim - self.current['_phase_started_sim'])
         field = PHASE_FIELDS.get(self.current['_phase'])
         if field:
             self.current[field] += max(0.0, now - self.current['_phase_started'])
@@ -284,7 +315,7 @@ class KpiLogger(Node):
         ci = 'n/a' if interval[0] is None else f'{interval[0]:.1%}–{interval[1]:.1%}'
         success_rate = f'{report["success_rate"]:.1%}' if count else 'n/a'
         lines = [
-            '# P1 mission KPI report', '',
+            '# Mission KPI report', '',
             f"Generated: {report['generated_utc']}",
             f'Git: `{self.git_sha}` (dirty={str(self.git_dirty).lower()})', '',
             '| Trials | Successes | Rate | Wilson 95% CI | Median time | P90 time |',
@@ -306,29 +337,5 @@ class KpiLogger(Node):
         (self.output / 'kpi_report.md').write_text('\n'.join(lines) + '\n')
 
 
-def main():
-    # Finish the current callback before SIGINT tears down the ROS context.
-    stop = threading.Event()
-    signal.signal(signal.SIGINT, lambda *_: stop.set())
-    rclpy.init(signal_handler_options=SignalHandlerOptions.SIGTERM)
-    node = KpiLogger()
-    executor = rclpy.get_global_executor()
-    executor.add_node(node)
-    try:
-        while rclpy.ok() and not stop.is_set():
-            executor.spin_once(timeout_sec=0.1)
-    except KeyboardInterrupt:
-        pass
-    except RuntimeError as error:
-        # A queued subscription can wake after SIGINT has shut down the ROS context.
-        if rclpy.ok():
-            raise
-        node.get_logger().debug(f'ignoring executor shutdown race: {error}')
-    finally:
-        executor.remove_node(node)
-        node.destroy_node()
-        rclpy.try_shutdown()
-
-
 if __name__ == '__main__':
-    main()
+    run(KpiLogger)

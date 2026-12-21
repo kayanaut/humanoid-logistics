@@ -24,7 +24,7 @@ Parameter: scenario_file (path).
 
 import pathlib
 
-import rclpy
+from hl_common.node_main import run
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -42,22 +42,5 @@ class ScenarioPublisher(Node):
         self.get_logger().info(f'scenario {path}')
 
 
-def main():
-    rclpy.init()
-    node = ScenarioPublisher()
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    except (RuntimeError, TypeError) as error:
-        # rclpy can wake a subscription after SIGINT has shut down the context.
-        if rclpy.ok():
-            raise
-        node.get_logger().debug(f'ignoring executor shutdown race: {error}')
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
-
-
 if __name__ == '__main__':
-    main()
+    run(ScenarioPublisher)

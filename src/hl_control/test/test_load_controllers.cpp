@@ -12,20 +12,27 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// The controller is exported under the type name used in config/controllers_*.yaml.
+// The controllers are exported under the type names used in config/controllers_*.yaml.
 
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <string>
 
 #include "controller_interface/controller_interface.hpp"
 #include "pluginlib/class_loader.hpp"
 
-TEST(LoadFreezeController, PluginIsAvailableToControllerManager)
+class LoadControllers : public ::testing::TestWithParam<std::string> {};
+
+TEST_P(LoadControllers, PluginIsAvailableToControllerManager)
 {
   pluginlib::ClassLoader<controller_interface::ControllerInterface> loader(
     "controller_interface", "controller_interface::ControllerInterface");
-  ASSERT_TRUE(loader.isClassAvailable("hl_control/FreezeController"));
-  auto controller = loader.createSharedInstance("hl_control/FreezeController");
+  ASSERT_TRUE(loader.isClassAvailable(GetParam()));
+  auto controller = loader.createSharedInstance(GetParam());
   EXPECT_NE(controller, nullptr);
 }
+
+INSTANTIATE_TEST_SUITE_P(
+  HlControl, LoadControllers,
+  ::testing::Values("hl_control/FreezeController", "hl_control/PlanarBaseController"));

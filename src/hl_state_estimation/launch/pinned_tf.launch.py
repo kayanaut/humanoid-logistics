@@ -29,12 +29,12 @@ from launch_ros.actions import Node
 import yaml
 
 
-def static_transform(parent, child, z='0'):
+def static_transform(parent, child, x='0', y='0', z='0', yaw='0'):
     # Static transforms do not need the simulation clock: no /clock subscription.
     return Node(
         package='tf2_ros', executable='static_transform_publisher',
         name=f'tf_{parent}_to_{child}',
-        arguments=['--x', '0', '--y', '0', '--z', z,
+        arguments=['--x', x, '--y', y, '--z', z, '--yaw', yaw,
                    '--frame-id', parent, '--child-frame-id', child])
 
 
@@ -45,7 +45,11 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('pelvis_height', default_value=repr(height),
                               description='Height of the welded pelvis [m]'),
+        *[DeclareLaunchArgument(f'base_{axis}', default_value='0',
+                                description=f'Where the welded robot stands: {axis} [m, rad]')
+          for axis in ('x', 'y', 'yaw')],
         static_transform('map', 'odom'),
-        static_transform('odom', 'base_footprint'),
-        static_transform('base_footprint', 'pelvis', LaunchConfiguration('pelvis_height')),
+        static_transform('odom', 'base_footprint', x=LaunchConfiguration('base_x'),
+                         y=LaunchConfiguration('base_y'), yaw=LaunchConfiguration('base_yaw')),
+        static_transform('base_footprint', 'pelvis', z=LaunchConfiguration('pelvis_height')),
     ])

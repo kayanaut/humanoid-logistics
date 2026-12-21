@@ -13,58 +13,35 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Publish the P1 box pose from simulator truth or ArUco fiducials plus RGB-D."""
+"""Publish the box pose from simulator truth or ArUco fiducials plus RGB-D."""
 
+from collections import deque
 import math
-import signal
-import threading
 
 import cv2
 from cv_bridge import CvBridge
 from geometry_msgs.msg import Pose
+from hl_common.node_main import run
 from hl_gazebo import scenario as scenario_lib
+from hl_perception import markers
 import numpy as np
-import rclpy
 from rclpy.duration import Duration
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
-from rclpy.signals import SignalHandlerOptions
+from rclpy.qos import (DurabilityPolicy, qos_profile_sensor_data, QoSProfile,
+                       ReliabilityPolicy)
 from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, Image
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64MultiArray, Header, String
 from tf2_msgs.msg import TFMessage
 from tf2_ros import Buffer, TransformListener
 from vision_msgs.msg import Detection3D, Detection3DArray, ObjectHypothesisWithPose
 import yaml
 
-FACE_AXES = {
-    # Gazebo's box visual maps the top-face texture with a quarter-turn relative to the
-    # OpenCV marker frame. Keep the measured correction here; the face normal and marker centre
-    # are unchanged.
-    'top': (2, np.array([0.0, 0.0, 1.0]),
-            np.array([[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])),
-    'x_plus': (0, np.array([1.0, 0.0, 0.0]),
-               np.column_stack(([0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]))),
-    'x_minus': (0, np.array([-1.0, 0.0, 0.0]),
-                np.column_stack(([0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]))),
-    'y_plus': (1, np.array([0.0, 1.0, 0.0]),
-               np.column_stack(([1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]))),
-    'y_minus': (1, np.array([0.0, -1.0, 0.0]),
-                np.column_stack(([1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]))),
-}
+TF_WAIT = 1.0  # s of image time that a detection waits for the camera pose
 
 
 def _quat_rotation(q):
     x, y, z, w = q.x, q.y, q.z, q.w
-    return np.array([
-        [1 - 2 * (y*y + z*z), 2 * (x*y - z*w), 2 * (x*z + y*w)],
-        [2 * (x*y + z*w), 1 - 2 * (x*x + z*z), 2 * (y*z - x*w)],
-        [2 * (x*z - y*w), 2 * (y*z + x*w), 1 - 2 * (x*x + y*y)],
-    ])
-
-
-def _xyzw_rotation(values):
-    x, y, z, w = values
     return np.array([
         [1 - 2 * (y*y + z*z), 2 * (x*y - z*w), 2 * (x*z + y*w)],
         [2 * (x*y + z*w), 1 - 2 * (x*x + z*z), 2 * (y*z - x*w)],
@@ -108,13 +85,6 @@ def _pose_msg(translation, rotation):
     return pose
 
 
-def marker_to_box(face, size):
-    """T_box_marker for the oriented, outward-facing marker panels in scenario.py."""
-    axis, normal, rotation = FACE_AXES[face]
-    translation = normal * (float(size[axis]) / 2.0 + 0.0005)
-    return rotation, translation
-
-
 class ObjectPoseSource(Node):
 
     def __init__(self):
@@ -122,6 +92,7 @@ class ObjectPoseSource(Node):
         self.declare_parameter('source', 'sim_ground_truth')
         self.declare_parameter('world_frame', 'map')
         self.declare_parameter('marker_size', 0.10)
+        self.declare_parameter('enabled', True)      # false: publish nothing, for fault tests
         self.declare_parameter('image_topic', '/head_camera/color/image_raw')
         self.declare_parameter('depth_topic', '/head_camera/depth/image_raw')
         self.declare_parameter('camera_info_topic', '/head_camera/color/camera_info')
@@ -132,9 +103,10 @@ class ObjectPoseSource(Node):
             raise ValueError('source must be sim_ground_truth or fiducial')
         self.bridge = CvBridge()
         self.camera_info = None
-        self.depth = None
+        self.frames = {}  # image stamp [ns] -> {'image': message, 'depth': array}
         self.record = None
         self.latest_ground_truth = None
+        self.pending = deque()  # (image header, box poses in the camera frame)
         self.tf_buffer = Buffer(cache_time=Duration(seconds=10.0))
         self.tf_listener = TransformListener(self.tf_buffer, self)
         cv2.setNumThreads(1)
@@ -142,36 +114,48 @@ class ObjectPoseSource(Node):
         self.publisher = self.create_publisher(Detection3DArray, '/hl/objects', 10)
         self.error_publisher = self.create_publisher(
             Float64MultiArray, '/hl/perception/pose_error', 10)
+        # The stamp of every processed image: also without a box in view, the detector works.
+        self.alive_publisher = self.create_publisher(
+            Header, '/hl/perception/alive', qos_profile_sensor_data)
         self.create_subscription(TFMessage, '/hl/sim/ground_truth/poses', self._ground_truth, 10)
-        latched = rclpy.qos.QoSProfile(depth=1,
-                                       durability=rclpy.qos.DurabilityPolicy.TRANSIENT_LOCAL,
-                                       reliability=rclpy.qos.ReliabilityPolicy.RELIABLE)
-        from std_msgs.msg import String
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                             reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(String, '/hl/sim/scenario', self._scenario, latched)
         self.create_subscription(CameraInfo, str(self.get_parameter('camera_info_topic').value),
                                  self._camera_info, qos_profile_sensor_data)
         self.create_subscription(Image, str(self.get_parameter('depth_topic').value),
-                                 self._depth, qos_profile_sensor_data)
+                                 lambda msg: self._add(msg, 'depth'), qos_profile_sensor_data)
         self.create_subscription(Image, str(self.get_parameter('image_topic').value),
-                                 self._image, qos_profile_sensor_data)
+                                 lambda msg: self._add(msg, 'colour'), qos_profile_sensor_data)
         self.get_logger().info(f'object source={self.source}, publishing /hl/objects')
 
     def _scenario(self, msg):
-        data = yaml.safe_load(msg.data)
-        data['box'] = scenario_lib.Box(**data['box'])
-        self.record = scenario_lib.Scenario(**data)
+        self.record = scenario_lib.from_dict(yaml.safe_load(msg.data))
 
     def _camera_info(self, msg):
         self.camera_info = msg
 
-    def _depth(self, msg):
+    def _add(self, msg, key):
+        """Collect the colour and the depth image of one moment; detect once both are there."""
+        if (self.source != 'fiducial' or self.record is None or self.camera_info is None or
+                not self.get_parameter('enabled').value):
+            return
         try:
-            self.depth = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
+            array = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
         except Exception as error:  # noqa: BLE001
-            self.get_logger().warning(f'depth conversion failed: {error}')
+            self.get_logger().warning(f'{key} conversion failed: {error}')
+            return
+        stamp = Time.from_msg(msg.header.stamp).nanoseconds
+        self.frames.setdefault(stamp, {})[key] = (msg, array)
+        frame = self.frames[stamp]
+        if len(frame) == 2:
+            self.frames = {s: f for s, f in self.frames.items() if s > stamp}
+            self._detect(*frame['colour'], frame['depth'][1])
+        elif len(self.frames) > 5:
+            del self.frames[min(self.frames)]
 
     def _ground_truth(self, msg):
-        if self.record is None:
+        if self.record is None or not self.get_parameter('enabled').value:
             return
         for transform in msg.transforms:
             if transform.child_frame_id != self.record.box.name:
@@ -185,96 +169,51 @@ class ObjectPoseSource(Node):
             if self.source == 'sim_ground_truth':
                 self._publish(pose, self.record.box.size, transform.header.stamp)
 
-    def _depth_translation(self, center, info):
-        if self.depth is None:
-            return None
-        u, v = int(round(float(center[0]))), int(round(float(center[1])))
-        h, w = self.depth.shape[:2]
-        if not (4 <= u < w - 4 and 4 <= v < h - 4):
-            return None
-        values = np.asarray(self.depth[v-2:v+3, u-2:u+3], float).reshape(-1)
-        if self.depth.dtype == np.uint16:
-            values *= 0.001
-        valid = values[np.isfinite(values) & (values > 0.2) & (values < 10.0)]
-        if valid.size < 5:
-            return None
-        depth = float(np.median(valid))
-        fx, fy, cx, cy = info.k[0], info.k[4], info.k[2], info.k[5]
-        return np.array([(center[0] - cx) * depth / fx,
-                         (center[1] - cy) * depth / fy, depth])
-
-    def _image(self, msg):
-        if self.source != 'fiducial' or self.record is None or self.camera_info is None:
-            return
-        try:
-            frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
-        except Exception as error:  # noqa: BLE001
-            self.get_logger().warning(f'image conversion failed: {error}')
-            return
+    def _detect(self, msg, frame, depth):
         if frame.ndim == 2:
             gray = frame
         elif msg.encoding.lower().startswith('rgb'):
             gray = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY)
         else:
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        corners, ids, _ = cv2.aruco.detectMarkers(gray, self.dictionary)
-        if ids is None:
-            return
         info = self.camera_info
-        camera = np.array(info.k, dtype=np.float64).reshape(3, 3)
-        distortion = np.asarray(info.d, dtype=np.float64)
-        rvecs, tvecs, _ = cv2.aruco.estimatePoseSingleMarkers(
-            corners, self.marker_size, camera, distortion)
-        face_for_id = {int(marker): face for face, marker in self.record.box.markers.items()}
-        candidates = []
-        for index, marker_id in enumerate(ids.reshape(-1)):
-            face = face_for_id.get(int(marker_id))
-            if face is None:
-                continue
-            rotation_camera_marker, _ = cv2.Rodrigues(rvecs[index][0])
-            center_pixel = np.mean(corners[index][0], axis=0)
-            translation = self._depth_translation(center_pixel, info)
-            if translation is None:
-                translation = tvecs[index][0]
-            T_camera_marker = np.eye(4)
-            T_camera_marker[:3, :3] = rotation_camera_marker
-            T_camera_marker[:3, 3] = translation
-            R_box_marker, t_box_marker = marker_to_box(face, self.record.box.size)
-            T_box_marker = np.eye(4)
-            T_box_marker[:3, :3] = R_box_marker
-            T_box_marker[:3, 3] = t_box_marker
-            T_camera_box = T_camera_marker @ np.linalg.inv(T_box_marker)
-            candidates.append(T_camera_box)
-        if not candidates:
-            return
-        try:
-            tf = self.tf_buffer.lookup_transform(
-                # Gazebo stamps RGB-D frames at render time, ahead of the bridged TF stream by
-                # up to several frames. P1 is a stationary cell, so use the latest camera pose
-                # rather than dropping every marker frame as a future extrapolation.
-                self.world_frame, info.header.frame_id, Time(),
-                timeout=Duration(seconds=0.1))
-        except Exception as error:  # noqa: BLE001
-            self.get_logger().debug(f'no camera transform yet: {error}')
-            return
+        candidates = markers.estimates(
+            gray, self.dictionary, self.marker_size, np.array(info.k, float).reshape(3, 3),
+            np.asarray(info.d, float), depth, self.record.box.markers,
+            self.record.box.size)
+        self.alive_publisher.publish(msg.header)
+        if candidates:
+            self.pending.append((msg.header, info.header.frame_id, candidates))
+        self._locate(Time.from_msg(msg.header.stamp))
+
+    def _locate(self, now):
+        """
+        Publish the detections whose camera pose at the time of the image is known.
+
+        Gazebo stamps an image when it renders it, a few frames ahead of the TF stream. While the
+        robot walks, the latest camera pose would be wrong by centimetres, so a detection waits
+        for the pose of its own image. That takes one image period at most.
+        """
+        while self.pending:
+            header, camera_frame, candidates = self.pending[0]
+            stamp = Time.from_msg(header.stamp)
+            if self.tf_buffer.can_transform(self.world_frame, camera_frame, stamp):
+                transform = self.tf_buffer.lookup_transform(
+                    self.world_frame, camera_frame, stamp)
+                self._fuse(header.stamp, transform, candidates)
+            elif now - stamp < Duration(seconds=TF_WAIT):
+                return
+            self.pending.popleft()
+
+    def _fuse(self, stamp, tf, candidates):
+        """Average the poses from all visible markers and publish the box in the world frame."""
         T_world_camera = np.eye(4)
         T_world_camera[:3, :3] = _quat_rotation(tf.transform.rotation)
         T_world_camera[:3, 3] = [tf.transform.translation.x, tf.transform.translation.y,
                                  tf.transform.translation.z]
-        world_candidates = [T_world_camera @ candidate for candidate in candidates]
-        # Multiple visible faces give independent estimates; median translation rejects a bad
-        # corner/occlusion and the quaternion mean avoids angle wrap near +/- pi.
-        translations = np.asarray([T[:3, 3] for T in world_candidates])
-        translation = np.median(translations, axis=0)
-        quaternions = np.asarray([_rotation_quat(T[:3, :3]) for T in world_candidates])
-        reference = quaternions[0]
-        quaternions[np.sum(quaternions * reference, axis=1) < 0] *= -1
-        _, vectors = np.linalg.eigh(quaternions.T @ quaternions)
-        quaternion = vectors[:, -1]
-        if quaternion[3] < 0:
-            quaternion = -quaternion
-        rotation = _xyzw_rotation(quaternion)
-        pose = _pose_msg(translation, rotation)
+        T_world_box = T_world_camera @ markers.fuse(candidates)
+        translation = T_world_box[:3, 3]
+        pose = _pose_msg(translation, T_world_box[:3, :3])
         if self.latest_ground_truth:
             error = Float64MultiArray()
             error.data = [
@@ -290,7 +229,7 @@ class ObjectPoseSource(Node):
                                             self.latest_ground_truth.orientation.w))))),
             ]
             self.error_publisher.publish(error)
-        self._publish(pose, self.record.box.size, msg.header.stamp)
+        self._publish(pose, self.record.box.size, stamp)
 
     def _publish(self, pose, size, stamp):
         array = Detection3DArray()
@@ -313,30 +252,5 @@ class ObjectPoseSource(Node):
         self.publisher.publish(array)
 
 
-def main():
-    # Finish the current callback before SIGINT tears down the ROS context.
-    stop = threading.Event()
-    signal.signal(signal.SIGINT, lambda *_: stop.set())
-    rclpy.init(signal_handler_options=SignalHandlerOptions.SIGTERM)
-    node = ObjectPoseSource()
-    executor = rclpy.get_global_executor()
-    executor.add_node(node)
-    try:
-        while rclpy.ok() and not stop.is_set():
-            executor.spin_once(timeout_sec=0.1)
-    except KeyboardInterrupt:
-        pass
-    except (RuntimeError, TypeError) as error:
-        # rclpy can wake a subscription after SIGINT has shut down the context. That is a normal
-        # executor teardown race; surface callback errors while the node is still meant to run.
-        if rclpy.ok():
-            raise
-        node.get_logger().debug(f'ignoring executor shutdown race: {error}')
-    finally:
-        executor.remove_node(node)
-        node.destroy_node()
-        rclpy.try_shutdown()
-
-
 if __name__ == '__main__':
-    main()
+    run(ObjectPoseSource)

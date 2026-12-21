@@ -22,10 +22,10 @@ The pinned robot holds its pose and does not move by itself. To watch it move, r
 | Command                                | What runs                                                                     | Time                      |
 | -------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
 | `scripts/dev.sh test`                | unit tests and linters of all packages, as in CI                              | under 1 min after a build |
-| `scripts/dev.sh sim-test hl_bringup` | the five simulator tests: PD step response, joint ownership, MCAP round trip, E-stop during a pick, MoveIt execution | about 20 min              |
+| `scripts/dev.sh sim-test hl_bringup` | the six simulator tests: PD step response, joint ownership, MCAP round trip, E-stop during a pick, MoveIt execution, and limits and stops of the moving base | about 20 min              |
 | `scripts/dev.sh ci`                  | the CI job on a clean copy of the working tree, in the `ci` image           | about 3 min               |
 
-Simulator tests write their evidence to `build/hl_bringup/evidence/`. Each test runs in its own ROS domain (61–65) and Gazebo partition, so a simulation left open in another terminal does not disturb it.
+Simulator tests write their evidence to `build/hl_bringup/evidence/`. Each test runs in its own ROS domain (61–66) and Gazebo partition, so a simulation left open in another terminal does not disturb it.
 
 ## 3. A trial is recorded with one argument and replayed in Foxglove
 
@@ -34,6 +34,13 @@ scripts/dev.sh sim record:=true record_label:=my_trial
 ```
 
 The recording lands in `data/bags/<UTC time>_<label>/` as one MCAP file, at about 20 MB per simulated second with camera and LiDAR on. Open the file directly in the Foxglove app to replay it with the full layout. `data/` is excluded from git.
+
+To watch a delivery, start the warehouse in one terminal and send the mission from a second one:
+
+```bash
+scripts/dev.sh run "ros2 launch hl_bringup p2.launch.py seed:=3 object_source:=fiducial record:=true"
+scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/ExecuteMission '{mission_id: demo, object_source: fiducial}'"
+```
 
 ## 4. Foxglove shows the live simulation
 
@@ -62,7 +69,7 @@ If the robot's legs stick out from the hips, the app is loading meshes Y-up. Imp
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | The spawn waits forever; `gz service -l` lists nothing | gz-transport multicasts on the default route's interface, which is a VPN here                             | `GZ_IP=127.0.0.1`, already set in the image; set it in any other shell that runs `gz`    |
 | A Gazebo server keeps running after Ctrl-C               | Older launch files start Gazebo through `ros_gz_sim`'s shell wrapper, which does not forward the signal | `hl_bringup` starts `gz sim` directly. To clean up: `pkill -f '[g]z sim'`              |
-| The build runs out of memory                             | Compiling against Gazebo and `ros2_control` takes about 1 GB per job                                    | `colcon_defaults.yaml` limits the build to 2 packages in parallel; `MAKEFLAGS=-j4` in CI |
+| The build runs out of memory                             | Compiling against Gazebo and `ros2_control` takes about 1 GB per job                                    | `colcon_defaults.yaml` builds 2 packages in parallel with `MAKEFLAGS=-j4`. Each container stops at 5 GB (`HL_MEMORY_LIMIT`) |
 | Foxglove shows no robot meshes                           | The bridge's default asset allowlist rejects the upper-case `.STL` extension                            | `foxglove.launch.py` extends the allowlist                                                 |
 | `ros2 topic hz` reports about 8 Hz for the camera      | The Python subscriber cannot keep up with 640 × 480 images                                               | Count with `perf_baseline.py`, or check the rate in the MCAP file, which shows 15 Hz       |
 | The Gazebo window does not open                          | The container cannot reach the X server                                                                   | Run `xhost +si:localuser:$USER` on the host; check that `XAUTHORITY` is set              |

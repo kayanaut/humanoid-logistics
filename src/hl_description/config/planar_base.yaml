@@ -1,0 +1,18 @@
+# Virtual joints of the 'planar' variant (locomotion mode L1, architecture §5.1). They carry the
+# pelvis over the floor in place of walking; the feet stay 5 mm above it.
+#
+#   kp, kd    PD gains of the HAL [N/m, N s/m] and [N m/rad, N m s/rad]. They make the base stiff:
+#             a 40 N push at the hands moves it 0.4 mm. The loops are near critical damping for the
+#             robot with a box (35 kg; 1.7 to 2.2 kg m^2 about the vertical, rotor included).
+#   effort    Force or torque limit [N, N m]. Driving needs 20 N; the rest is for the arms.
+#   velocity  Joint speed limit [m/s, rad/s], above the limits of hl_planar_base_controller.
+#   mass      Mass of the carrier link [kg]. Gazebo needs one; it does not load any robot joint.
+#   rotor     Inertia of the virtual yaw drive [kg m^2]. Within one physics step the waist and the
+#             hips give way, so the drive pushes against the pelvis alone (0.11 kg m^2). Without a
+#             rotor kd dt / I is 1.8, close to the limit of 2, and the yaw rate alternates between
+#             the steps. With it every mode of the damped robot stays below 0.4.
+
+joints:
+  base_x_joint:   {kp: 100000.0, kd: 4000.0, effort: 300.0, velocity: 2.0, mass: 1.0}
+  base_y_joint:   {kp: 100000.0, kd: 4000.0, effort: 300.0, velocity: 2.0, mass: 1.0}
+  base_yaw_joint: {kp: 8000.0, kd: 250.0, effort: 100.0, velocity: 3.0, rotor: 1.0}

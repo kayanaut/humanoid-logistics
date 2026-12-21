@@ -1,0 +1,17 @@
+skill,seed,x_m,y_m,yaw_deg,passed,failure_reason
+pick,0,0.03,-0.08,12,False,IK self-collision clearance is 0.005 m; need at least 0.005 m
+pick,1,0.03,0.08,-12,True,
+pick,2,-0.03,-0.08,-12,True,
+pick,3,-0.03,0.08,12,True,
+pick,0,0.03,-0.05,12,False,IK robot and attached-object clearance is -0.073 m; need at least 0.005 m
+pick,1,0.03,0.05,-12,True,
+pick,2,-0.03,-0.05,-12,True,
+pick,3,-0.03,0.05,12,True,
+pick,0,0.015,-0.05,12,True,
+pick,1,0.015,0.05,-12,True,
+pick,2,0.015,-0.05,-12,True,
+pick,3,0.015,0.05,12,True,
+place,4,0.04,0,8,True,
+place,5,-0.04,0,8,True,
+place,6,0.04,0,-8,True,
+place,7,-0.04,0,-8,True,

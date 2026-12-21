@@ -1,0 +1,57 @@
+{
+  "trials": 60,
+  "as_expected": 60,
+  "share": 1.0,
+  "faults": {
+    "detector_lost": {
+      "expected": "NO_OBJECT",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "detector_dropout": {
+      "expected": "success",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "lidar_dropout": {
+      "expected": "success",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "odometry_lost": {
+      "expected": "ESTOP",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "path_blocked_briefly": {
+      "expected": "success",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "path_blocked": {
+      "expected": "NAV",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "box_dropped_at_table": {
+      "expected": "success",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "box_dropped": {
+      "expected": "DROP",
+      "trials": 5,
+      "as_expected": 5
+    },
+    "estop": {
+      "expected": "ESTOP",
+      "trials": 10,
+      "as_expected": 10
+    },
+    "pause": {
+      "expected": "success",
+      "trials": 10,
+      "as_expected": 10
+    }
+  }
+}

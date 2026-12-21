@@ -1,0 +1,55 @@
+# Copyright 2026 The humanoid-logistics authors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""
+Nav2 on the planar base: floor map, planner, MPPI controller and collision monitor.
+
+    ros2 launch hl_navigation navigation.launch.py map:=<map.yaml>
+
+Nav2 serves /navigate_to_pose. The collision monitor takes the velocities of the controller, slows
+the robot down in front of an obstacle and publishes /cmd_vel_nav for the velocity gate.
+
+All servers share one process, which loads them itself (src/nav2_servers.cpp). As separate
+processes they sometimes never started, because an answer between two processes got lost. There is
+no behavior_server: this robot is wide and may carry a box, so it must not spin or reverse on its
+own (see config/navigate.xml).
+"""
+
+import pathlib
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+KEEP_LOADED = ('liblayers.so', 'libmppi_controller.so', 'libnav2_lifecycle_manager_core.so')
+
+
+def generate_launch_description():
+    config = pathlib.Path(get_package_share_directory('hl_navigation')) / 'config'
+    return LaunchDescription([
+        DeclareLaunchArgument('map', description='map.yaml of the hall'),
+        DeclareLaunchArgument('params', default_value=str(config / 'nav2.yaml'),
+                              description='Nav2 parameter file'),
+        Node(package='hl_navigation', executable='lidar_filter.py', output='screen'),
+        # Without a name here: it would rename every server in the process.
+        Node(
+            package='hl_navigation', executable='nav2_servers', output='screen',
+            parameters=[LaunchConfiguration('params'), {
+                'yaml_filename': LaunchConfiguration('map'),
+                'default_nav_to_pose_bt_xml': str(config / 'navigate.xml')}],
+            # Nav2 unloads its libraries before it destroys objects whose code they hold, which
+            # crashes the process when it stops. A preloaded library stays in memory.
+            additional_env={'LD_PRELOAD': ':'.join(KEEP_LOADED)}),
+    ])

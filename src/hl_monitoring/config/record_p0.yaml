@@ -6,6 +6,7 @@
 storage: mcap
 storage_preset_profile: zstd_fast
 use_sim_time: true
+qos_overrides: record_qos.yaml
 topics:
   - /tf
   - /tf_static

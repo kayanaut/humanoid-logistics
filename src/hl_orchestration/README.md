@@ -2,25 +2,62 @@
 
 Behaviour-tree nodes and trees (BehaviorTree.CPP v4) and the mission manager.
 
-**Status:** P1 stationary mission implemented. It passed gate G1 with 48 of 50 missions, and every failure path ends in a defined state under test.
+**Status:** the stationary mission (P1) and the delivery mission with recovery, safe abort and pause (P2) run. Every failure path ends in a defined state under test.
 
-## One action runs the stationary mission
+## One action runs the mission
 
-`/hl/mission/execute` (`hl_msgs/action/ExecuteMission`) runs `trees/stationary_mission.xml`:
+`/hl/mission/execute` (`hl_msgs/action/ExecuteMission`) runs the tree named by the parameter `bt_xml`: the name of a file in `trees/`, or a path. The default `stationary_mission` picks and places on the spot:
 
 1. `DetectObject` reads `/hl/objects`, with up to 3 attempts of 15 s each.
 2. `Pick` calls `/hl/manipulation/pick`, with up to 2 attempts.
 3. `Place` calls `/hl/manipulation/place` at the scenario slot, with up to 2 attempts.
 
+`deliver_box` carries the box to the truck and returns. Nav2 serves the three walks:
+
+| Step | Node | Goal |
+|---|---|---|
+| `walk_to_table` | `NavigateToPose` | 0.5 m in front of the pick station |
+| `detect_object` | `DetectObject` | box pose from a distance |
+| `approach_box` | `ApproachObject` | pelvis 0.30 m from the measured box |
+| `detect_parked` | `DetectObject` | box pose for the pick |
+| `pick` | `Pick` | box in both hands |
+| `leave_table` | `Retreat` | 0.5 m back, with room to turn |
+| `walk_to_truck` | `NavigateToPose` | 0.5 m in front of the place station |
+| `approach_slot` | `ApproachObject` | pelvis 0.33 m from the slot |
+| `place` | `Place` | box in its slot |
+| `leave_truck` | `Retreat` | 0.5 m back, where Nav2 can plan again |
+| `check_delivery` | `IsPlaced` | a new detection within 5 cm of the slot |
+| `lower_arms` | `SetPosture` | arms at home, the shape that Nav2 expects |
+| `walk_to_start` | `NavigateToPose` | back at the start |
+
+The stations, the slot and the box come from the scenario record. The node names are the steps in `/hl/mission/status`, and the progress counts them.
+
 The manager waits for the latched scenario record before the tree starts. A Pick or Place counts only when its result verifies `is_holding` or `is_placed`.
 
-Every mission ends in one of three states:
+## A failed step is tried again, at most twice
 
-- `SUCCEEDED`;
-- `FAILED`, with a reason;
-- `CANCELED`.
+The control node `Recover` (`src/recover.hpp`) wraps each group of steps. After a failure it runs its second child, which prepares a new attempt, and then the first child again. The [recovery matrix](../../docs/architecture.md#94-recovery-matrix) lists every failure, its recovery and its limit.
 
-The manager publishes `/hl/mission/status` and `/hl/events`. An E-stop halts the tree, cancels the running skill and ends the mission `FAILED`; new goals are rejected while the lock holds.
+When the attempts end, the tree `SafeAbort` runs. It brings a held box back to its place on the table and lowers the arms. The mission keeps the code and the reason of the original failure.
+
+A mission ends `SUCCEEDED`, `CANCELED` or `FAILED`. A failure carries a `failure_code`, such as `NAV` or `DROP`, and a readable reason. `hl_msgs/action/ExecuteMission.action` lists the codes.
+
+## An operator can pause and resume
+
+```bash
+ros2 service call /hl/mission/pause std_srvs/srv/Trigger
+ros2 service call /hl/mission/resume std_srvs/srv/Trigger
+```
+
+A pause cancels the running skill, and the robot stops. The resume starts the same step again. A Pick that already holds the box continues with the lift.
+
+An E-stop pauses the mission in the same way. The operator first clears the stop lock with `/hl/safety/reset`, which moves nothing, and then calls `/hl/mission/resume`. While the lock holds, the manager refuses a resume and new missions, but it accepts a cancel. A skill often fails on the same E-stop, so a failure counts only after 0.3 s without a stop. The E-stop therefore never uses up a retry.
+
+A resumed step starts again, with one exception: a resumed retreat walks only the rest of its way. Otherwise the robot would stand too far away to see the box.
+
+The manager publishes `/hl/mission/status` and `/hl/events`, and keeps the last 50 events for late subscribers. Deadlines and `duration_s` use simulation time, so a mission first waits up to 15 s for `/clock`. Ctrl-C also ends a running mission, before the ROS context closes.
+
+A skill server has 5 s of real time to answer a goal; after that, the manager sends the goal again. It gives up after 30 s.
 
 ## Groot2 shows the running tree
 
@@ -28,7 +65,7 @@ With `groot_enabled` (launch argument `groot2:=true`), a `Groot2Publisher` serve
 
 ## Tests
 
-`test/test_mission_manager.py` runs the real binary against scripted mocks, without Gazebo, in 51 s. Nine cases cover these paths:
+`test/test_recover.cpp` checks `Recover` alone. The two Python files run the real binary against the scripted skills in `test/mission_mocks.py`, without Gazebo. `test/test_mission_manager.py` covers the stationary mission in nine cases:
 
 - success;
 - a retried pick;
@@ -37,11 +74,11 @@ With `groot_enabled` (launch argument `groot2:=true`), a `Groot2Publisher` serve
 - an unverified placement;
 - an aborted server;
 - cancel;
-- an E-stop during the pick;
+- an E-stop during the pick, then a cancel;
 - a missing detection.
 
 One case reads the tree over the Groot2 protocol.
 
-**Later:** P2: full tree and recovery matrix.
+`test/test_deliver_box.py` covers the delivery in 28 cases: the order and the goals of all steps, every row of the recovery matrix with its limit, the safe abort, pause and resume, and the E-stop.
 
 See [architecture.md §9](../../docs/architecture.md#9-mission-orchestration) and the [roadmap](../../docs/roadmap.md).
