@@ -23,7 +23,7 @@ The pinned robot holds its pose and does not move by itself. To watch it move, r
 | -------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
 | `scripts/dev.sh test`                | unit tests and linters of all packages, as in CI                              | under 1 min after a build |
 | `scripts/dev.sh sim-test hl_bringup` | the six simulator tests: PD step response, joint ownership, MCAP round trip, E-stop during a pick, MoveIt execution, and limits and stops of the moving base | about 20 min              |
-| `scripts/dev.sh ci`                  | the CI job on a clean copy of the working tree, in the `ci` image           | about 3 min               |
+| `scripts/dev.sh ci`                  | the CI job on a clean copy of the working tree, in the `ci` image           | about 8 min               |
 
 Simulator tests write their evidence to `build/hl_bringup/evidence/`. Each test runs in its own ROS domain (61–66) and Gazebo partition, so a simulation left open in another terminal does not disturb it.
 

@@ -45,7 +45,7 @@ STATUS_MAX_AGE_DAYS = 30
 MEDIA_PENDING_REVIEW = {
     'docs/initial_system_architecture.png',
     'docs/screenshots/P0_foxglove_07.12.png',
-    'docs/p3_walking_foxglove_layout_2.png',
+    'docs/media/p3/walking_layout_seed_400v2.png',
     'docs/media/p1/seed-49-preview.jpg',
 }
 

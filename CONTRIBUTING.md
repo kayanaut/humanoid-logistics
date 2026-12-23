@@ -18,7 +18,7 @@ The [runbook](docs/runbooks/dev_environment.md) explains daily work, isolation s
 | Command | When to run it | Time |
 |---|---|---|
 | `scripts/dev.sh test` | always: unit tests and linters of all packages | under 1 min after a build |
-| `scripts/dev.sh ci` | before you open the pull request: the CI job on a clean copy | about 3 min |
+| `scripts/dev.sh ci` | before you open the pull request: the CI job on a clean copy | about 8 min |
 | `scripts/dev.sh sim-test hl_bringup` | when you change the model, the PD plugin, controllers or launch files | about 20 min |
 
 CI runs the first two on GitHub. Simulator tests need a GPU, so state in the pull request that you ran them and attach their result.
