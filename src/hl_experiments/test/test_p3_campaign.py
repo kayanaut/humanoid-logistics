@@ -98,10 +98,10 @@ def test_spread_skips_trials_that_never_reported_a_time():
     assert spread([None]) == {'min': None, 'median': None, 'max': None}
 
 
-
 def trial_arguments(**changes):
-    values = dict(camera=False, camera_rate=10.0, record_profile='p3', state_estimator='ekf',
-                  localization='amcl', mission=True, domain_id=140, foot_contact_radius_m=None)
+    values = {'camera': False, 'camera_rate': 10.0, 'record_profile': 'p3',
+              'state_estimator': 'ekf', 'localization': 'amcl', 'mission': True,
+              'domain_id': 140, 'foot_contact_radius_m': None}
     return SimpleNamespace(**{**values, **changes})
 
 

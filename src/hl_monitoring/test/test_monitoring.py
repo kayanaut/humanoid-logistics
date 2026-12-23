@@ -243,7 +243,7 @@ def test_the_stakeholder_layout_replays_from_the_demo_profile():
 
 
 def test_the_walking_layout_replays_from_the_p3_demo_profile():
-    """A walking replay shows camera, LiDAR, costmap, AMCL pose and gait, with no service button."""
+    """A walking replay shows camera, LiDAR, costmap, AMCL pose and gait, but no service."""
     layout = json.loads((PACKAGE / 'layouts' / 'walking_v1.json').read_text())
     assert sorted(panels(layout['layout'])) == sorted(layout['configById'])
     assert not any(panel.startswith('CallService!') for panel in layout['configById'])
