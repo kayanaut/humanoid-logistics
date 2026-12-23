@@ -1,0 +1,54 @@
+# Demo profile of a walking mission (scripts/demo.sh p3): the P3 profile plus what the Walking
+# layout shows in a replay: the colour image, the plan and the footprint. A mission of 77 s of
+# simulated time takes about 280 MB. Gate campaigns use record_p3.yaml, which has no camera.
+storage: mcap
+storage_preset_profile: zstd_fast
+use_sim_time: true
+qos_overrides: record_qos.yaml
+topics:
+  - /clock
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+  - /imu/data
+  - /odom
+  - /hl/leg_odometry
+  - /hl/p3/ground_truth/odom
+  - /cmd_vel
+  - /cmd_vel_teleop
+  - /cmd_vel_nav
+  - /hl/navigation/cmd_vel_raw
+  - /hl/navigation/cmd_vel_shaped
+  - /hl/navigation/collision_monitor_state
+  - /lidar/points
+  - /hl/navigation/points
+  - /hl/navigation/scan
+  - /amcl_pose
+  - /particle_cloud
+  - /local_costmap/costmap
+  - /global_costmap/costmap
+  - /hl/cmd_vel_source
+  - /map
+  - /navigate_to_pose/_action/status
+  - /navigate_to_pose/_action/feedback
+  - /hl/mission/status
+  - /hl/events
+  - /hl/policy/joint_targets
+  - /hl/policy/kp
+  - /hl/policy/kd
+  - /hl/policy/inputs
+  - /hl/policy/timing
+  - /hl/sim/ground_truth/robot_pose
+  - /hl/p3/release_support
+  - /hl/p3/support_state
+  - /hl/p3/contact/ground
+  - /hl/hal/stats
+  - /diagnostics
+  - /hl/safety/estop
+  - /controller_manager/activity
+  - /rosout
+  - /plan
+  - /local_costmap/published_footprint
+  - /head_camera/color/image_raw
+  - /head_camera/color/camera_info

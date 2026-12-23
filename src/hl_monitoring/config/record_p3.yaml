@@ -21,6 +21,9 @@ topics:
   - /hl/navigation/collision_monitor_state
   - /lidar/points
   - /hl/navigation/points
+  - /hl/navigation/scan
+  - /amcl_pose
+  - /particle_cloud
   - /local_costmap/costmap
   - /global_costmap/costmap
   - /hl/cmd_vel_source

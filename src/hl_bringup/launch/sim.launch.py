@@ -16,7 +16,7 @@ Simulation bring-up of the humanoid logistics cell.
 
     ros2 launch hl_bringup sim.launch.py [locomotion_mode:=pinned] [headless:=false]
         [scenario:=p1_cell] [seed:=0] [grasp_assist:=true] [world:=<path to .sdf>] [posture:=]
-        [media_camera:=false] [navigation:=false] [obstacles:=0] [fault:=]
+        [media_camera:=false] [navigation:=false] [localization:=none] [obstacles:=0] [fault:=]
         [lighting:=fixed]
         [camera:=true] [lidar:=true] [foxglove:=true] [record:=false] [cm_rate:=500]
         [armature:=true] [camera_rate:=15] [lidar_rate:=10]
@@ -32,7 +32,8 @@ starts controller_manager with the PD HAL) -> controller spawners:
 broadcasters, the initial activation set of the locomotion mode as one group, inactive
 controllers -> ros_gz_bridge, the TF of the locomotion mode (hl_state_estimation), Foxglove and
 the recorder. With a scenario, hl_gazebo's scenario publisher and grasp assist start too, and Nav2
-(hl_navigation) with navigation:=true.
+(hl_navigation) with navigation:=true. localization:=amcl (dynamic mode with Nav2 only) replaces
+the fixed map -> odom with AMCL, which matches the LiDAR scan against the navigation map.
 
 Locomotion modes: L0 'pinned' welds the robot at base_pose; L1 'planar' starts there and drives on
 virtual joints from /cmd_vel, which the velocity gate of hl_navigation publishes. L2/L3 (walking)
@@ -91,12 +92,6 @@ def launch_setup(context):
     base_pose = [0.0, 0.0, 0.0]
     if cfg['world']:
         world = pathlib.Path(cfg['world'])
-        if flag(context, 'station_mission'):
-            record_path = pathlib.Path(cfg['scenario_record']) if cfg['scenario_record'] else \
-                share('hl_gazebo') / 'config' / 'p3_stations.yaml'
-            if not record_path.is_file():
-                raise RuntimeError(f'P3 station record does not exist: {record_path}')
-            scenario_file = record_path.resolve()
     elif cfg['scenario']:
         world, record = scenario.write(int(cfg['seed']), workdir, cfg['scenario'],
                                        media_camera=flag(context, 'media_camera'),
@@ -112,6 +107,13 @@ def launch_setup(context):
         world = share('hl_gazebo') / 'worlds' / world_name
     else:
         raise RuntimeError('set either scenario or world')
+    if flag(context, 'station_mission') and not scenario_generated:
+        # The P3 world has no generated scenario: a record names its stations.
+        record_path = pathlib.Path(cfg['scenario_record']) if cfg['scenario_record'] else \
+            share('hl_gazebo') / 'config' / 'p3_stations.yaml'
+        if not record_path.is_file():
+            raise RuntimeError(f'P3 station record does not exist: {record_path}')
+        scenario_file = record_path.resolve()
     base_pose = cfg['base_pose'].split() or [repr(float(value)) for value in base_pose]
     world_name = ET.parse(world).getroot().find('world').get('name')
 
@@ -236,10 +238,14 @@ def launch_setup(context):
         package='ros_gz_bridge', executable='parameter_bridge', output='screen',
         parameters=[{'config_file': str(share('hl_gazebo') / 'config' / 'bridge.yaml')}])
 
+    localization = cfg['localization']
+    if localization == 'amcl' and (mode != 'dynamic' or not flag(context, 'navigation')):
+        raise RuntimeError('localization:=amcl needs dynamic locomotion and navigation:=true')
     tf_arguments = {} if mode == 'dynamic' else {'pelvis_height': pelvis_height}
     if mode == 'dynamic':
         tf_arguments['state_estimator'] = cfg['state_estimator']
         tf_arguments['pelvis_height'] = pelvis_height
+        tf_arguments['localization'] = localization
     if mode == 'pinned':
         tf_arguments.update(zip(('base_x', 'base_y', 'base_yaw'), base_pose))
     tf_launch = 'dynamic_tf.launch.py' if mode == 'dynamic' else f'{mode}_tf.launch.py'
@@ -394,6 +400,7 @@ def launch_setup(context):
                     str(share('hl_navigation') / 'launch' / 'navigation.launch.py')),
                 launch_arguments={
                     'map': str(floor),
+                    'localization': localization,
                     'cmd_vel_shaping': cfg['navigation_shaping'],
                     **({'params': cfg['navigation_params']} if cfg['navigation_params'] else {}),
                 }.items())]))))
@@ -446,6 +453,8 @@ def generate_launch_description():
                                           'hl_gazebo/faults.py'),
         DeclareLaunchArgument('navigation', default_value='false', choices=['true', 'false'],
                               description='Start Nav2 (hl_navigation)'),
+        DeclareLaunchArgument('localization', default_value='none', choices=['none', 'amcl'],
+                              description='map -> odom: fixed identity, or AMCL on the LiDAR'),
         DeclareLaunchArgument('navigation_shaping', default_value='false',
                               choices=['true', 'false'],
                               description='Shape P3 commands before collision monitoring'),

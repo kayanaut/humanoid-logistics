@@ -279,4 +279,4 @@ lifecycle_manager_navigation:
     # No bonds: they would report a dead server, but a dead server ends this process. At shutdown
     # they would make the manager call servers that are already gone.
     bond_timeout: 0.0
-    node_names: [collision_monitor, map_server, controller_server, planner_server, bt_navigator]
+    # node_names comes from src/nav2_servers.cpp: the servers it loaded, in their start order.

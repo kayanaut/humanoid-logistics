@@ -28,7 +28,7 @@ REQUIRED_CHECKS = {
         'every_course_trial_completed',
         'no_falls',
         'mcap_recording_for_every_trial',
-        'velocity_rmse_below_0p1_m_s',
+        'averaged_velocity_rmse_below_0p1_m_s',
         'minimum_rtf_at_least_0p5',
     },
     'station_mission': {

@@ -12,11 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Ground-truth or IMU plus leg-odometry TF for the floating P3 robot."""
+"""
+Ground-truth or IMU plus leg-odometry TF for the floating P3 robot.
+
+localization:=none publishes a fixed identity map -> odom. With localization:=amcl, AMCL in the
+Nav2 process owns map -> odom, and this launch leaves it out.
+"""
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.conditions import LaunchConfigurationEquals
 from launch_ros.actions import Node
 
 
@@ -50,9 +56,10 @@ def generate_launch_description():
         DeclareLaunchArgument('state_estimator', default_value='ground_truth',
                               choices=['ground_truth', 'ekf']),
         DeclareLaunchArgument('pelvis_height', default_value='0.7892'),
+        DeclareLaunchArgument('localization', default_value='none', choices=['none', 'amcl']),
         Node(
             package='tf2_ros', executable='static_transform_publisher',
-            name='tf_map_to_odom',
+            name='tf_map_to_odom', condition=LaunchConfigurationEquals('localization', 'none'),
             arguments=['--x', '0', '--y', '0', '--z', '0', '--yaw', '0',
                        '--frame-id', 'map', '--child-frame-id', 'odom']),
         OpaqueFunction(function=select_estimator),

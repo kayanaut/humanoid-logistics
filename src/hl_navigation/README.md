@@ -2,7 +2,7 @@
 
 Nav2 for the G1 on its planar base, and the velocity gate, which alone moves the base.
 
-**Status:** P2. Nav2 walks between the stations and around obstacles that are not on its map. **Later:** limits of a walking robot (P3).
+**Status:** P2. Nav2 walks between the stations and around obstacles that are not on its map. **P3:** the walking robot, localized by AMCL on the LiDAR.
 
 ```bash
 ros2 launch hl_bringup p2.launch.py obstacles:=2                       # a delivery around two obstacles
@@ -39,11 +39,28 @@ The skills bypass the collision monitor on purpose: the robot parks 0.30 m from 
 
 Nav2 stops within 0.10 m and 0.10 rad of its goal. The approach skill corrects the rest.
 
+In P3 Nav2 stops within 0.15 m. At 0.10 m the walking robot stalled 0.124 m from a goal, because the last corrections of 0.04–0.05 m/s fall into the dead zone of its policy. The trials still check every arrival against ground truth, within 0.25 m and 0.20 rad.
+
+## In P3, AMCL places the walking robot on the hall map
+
+Leg odometry drifts without bound, so P3 corrects it against a map. With `localization:=amcl`, AMCL owns `map → odom`, and the fixed identity transform of `hl_state_estimation` stays off.
+
+| Part | Choice | Reason |
+|---|---|---|
+| Scan | `lidar_filter.py` publishes `/hl/navigation/scan`: the nearest return per degree, 0.30–2.40 m above the floor | AMCL needs a planar scan; the band leaves out the floor and keeps the walls |
+| Map | `maps/p3_hall.yaml`, drawn by `floor_map.world_furniture` from the walls, pillars and racks of `p3_flat.sdf` | map and world cannot drift apart; a test compares them pixel by pixel |
+| Filter | omnidirectional motion model, likelihood field, 500–2000 particles, an update every 0.10 m or 0.10 rad | the robot steps sideways as well |
+| Start | the spawn pose (0, 0, 0), set by AMCL itself | no operator has to set a pose |
+
+The trial monitor composes `map → odom` with the odometry and reports the error against ground truth as `localization_*` metrics.
+
 ## The LiDAR sees the robot itself
 
 The LiDAR hangs upside down in the head. It sees the arms, and a held box hides the floor up to 3 m ahead. `lidar_filter.py` therefore removes the robot and its box from the cloud.
 
 Far returns stay in the cloud. A ray that ends 8 m away proves that the way there is free, so the costmap can forget a person or a pallet that has left.
+
+The filter places each cloud with the transform at its acquisition time. In P3 the pelvis transform follows each 4 ms IMU sample and often arrives just after the cloud. The filter then uses the newest transform if it trails the cloud by at most `max_transform_lag_s` (0.02 s). Exact lookups alone dropped 68 % of the clouds, and the collision monitor stopped the robot 26 times on one route.
 
 `/hl/manipulation/arms` says which volume to remove. It also sets the footprint: wide at the elbows with empty hands, longer with a box. Both shapes live in `hl_navigation/robot_body.py`.
 
@@ -53,10 +70,13 @@ As separate processes, Nav2 sometimes never started, because the first answer to
 
 One process needs two precautions at shutdown: the order of the servers (`src/nav2_servers.cpp`) and three libraries that stay loaded (`launch/navigation.launch.py`).
 
+`nav2_servers --localization amcl` loads AMCL after the map server. The lifecycle manager takes its node list from the servers that the process loaded, so no parameter file repeats it.
+
 ## Tests
 
 - `test/test_velocity_gate.cpp`: priorities, scaling, stop lock and restart.
 - `test/test_navigation.py`: the map against the scenario, the filter, both footprints against the robot and every box, and limits that several files share.
+- `test/test_localization.py`: the planar scan, the P3 map against its world, clearance of the routes, and AMCL topics and frames.
 - `hl_gazebo/test/test_warehouse.py`: obstacles leave a way and never touch a waypoint.
 
 See [architecture.md §7](../../docs/architecture.md#7-interfaces-frames-and-timing), [§8](../../docs/architecture.md#8-safety-architecture) and the [roadmap](../../docs/roadmap.md).

@@ -2,7 +2,7 @@
 
 The skills next to the furniture: step up to a box or a slot, and step back. They publish `/hl/cmd_vel_skill` and read `/odom`, so they do not know whether virtual joints or legs carry the robot.
 
-**Status:** P2: both skills run on the planar base (L1). Nav2 walks the long ways ([hl_navigation](../hl_navigation/README.md)).
+**Status:** P2: both skills run on the planar base. They have not yet run while walking; the Gate 3 missions carried no box. Nav2 walks the long ways ([hl_navigation](../hl_navigation/README.md)).
 
 ## One server offers two actions
 

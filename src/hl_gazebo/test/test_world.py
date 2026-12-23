@@ -77,3 +77,28 @@ def test_bridge_configuration():
     assert {'/clock', '/head_camera/color/image_raw', '/head_camera/depth/image_raw',
             '/head_camera/color/camera_info', '/lidar/points',
             '/hl/sim/ground_truth/poses'} <= set(ros_topics)
+
+
+def without_whitespace(element):
+    for item in element.iter():
+        item.text = (item.text or '').strip()
+        item.tail = (item.tail or '').strip()
+    return ET.tostring(element)
+
+
+def test_the_demo_world_adds_only_light_and_a_floor_texture_to_the_p3_world():
+    """The demo world may differ from the gate world by scene, light and floor material."""
+    flat = ET.parse(PACKAGE / 'worlds' / 'p3_flat.sdf').getroot()
+    demo = ET.parse(PACKAGE / 'worlds' / 'p3_demo.sdf').getroot()
+    added = [child for child in demo.find('world') if child.tag in ('scene', 'light')]
+    assert sorted(child.tag for child in added) == ['light', 'scene']
+    for child in added:
+        demo.find('world').remove(child)
+    path = "model[@name='ground_plane']/link/visual"
+    floor = demo.find('world').find(path)
+    texture = floor.find('material/pbr/metal/albedo_map').text
+    assert (PACKAGE / 'worlds' / texture).is_file()
+    flat_floor = flat.find('world').find(path)
+    floor.remove(floor.find('material'))
+    floor.append(flat_floor.find('material'))
+    assert without_whitespace(demo) == without_whitespace(flat)

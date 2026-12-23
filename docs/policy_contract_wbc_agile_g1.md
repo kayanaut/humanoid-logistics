@@ -117,18 +117,17 @@ The host runs ROS Jazzy, and NVIDIA's Isaac ROS 5.0 binary setup targets ROS Lyr
 and replay from NVIDIA's runtime therefore remain pending. A local CPU MuJoCo reference stands in
 for them and passes the replay; see the [pilot report](performance/p3_pilot.md).
 
-## The Gazebo pilot keeps G3 unchanged
+## The Gazebo pilot came first; Gate 3 then added sensors and navigation
 
-`p3.launch.py` is opt-in. It selects a floating base, a flat world, neutral arms, and disabled
-camera and LiDAR. A collision-free detachable pelvis support holds the robot while the policy
-ramps in. The pilot releases that support at 5 s, then stands unsupported for 30 s, walks 5 m at
-0.25 m/s, and stops over 10 s.
+`p3.launch.py` is opt-in. Its defaults select a floating base, a flat world, neutral arms, and no
+camera or LiDAR. A collision-free detachable pelvis support holds the robot while the policy ramps
+in. The pilot released that support at 5 s, stood unsupported for 30 s, walked 5 m at 0.25 m/s and
+stopped over 10 s ([P3 pilot](performance/p3_pilot.md)).
 
-`run_p3_pilot.py --trials 3` starts three fresh headless local Gazebo trials. Each result stores an
-MCAP, command CSV, monitor CSV, monitor JSON, logs and separate startup, active simulated, active
-wall, shutdown and total wall times. The monitor records fall tilt, pelvis height, command versus
-actual velocity, ankle-link clearance and slip proxy, joint torque and HAL saturation. An ankle
-link is a clearance proxy; the current robot has no dedicated foot contact sensor.
+The Gate 3 runner `run_p3_navigation.py` starts the same launch with the LiDAR, Nav2 and AMCL on.
+The robot walks the furnished hall on EKF odometry, and AMCL corrects it on the hall map. Each
+trial stores an MCAP and the monitor results: fall tilt, pelvis height, commanded against
+ground-truth velocity, joint torque and HAL saturation. The [Gate 3 report](gates/G3_report.md)
+holds the results.
 
-The pilot is diagnostic evidence. It does not change G3's 20-run course, zero-fall, velocity RMSE,
-RTF or navigation-success criteria.
+The ankle link serves as the foot clearance proxy, because the robot has no foot contact sensor.

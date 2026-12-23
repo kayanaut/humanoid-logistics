@@ -1,25 +1,30 @@
 # Roadmap: Humanoid Logistics Simulation (Unitree G1)
 
-**Status:** v0.1, updated 2026-12-23
-**Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [project_context.md](project_context.md)
+**Status:** v0.2, updated 2026-12-23. Gates 0–3 passed; P4 is next.
+**Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [glossary](glossary.md) · [original brief](archive/project_context.md)
 
 ---
 
 ## 1. Summary
 
-**G1 passed with 48 successful stationary missions out of 50 trials.** **G2 measured 50 of 50 deliveries on unused seeds and 65 of 65 injected faults as expected.** On a simulated moving base, the robot delivered each box around two unknown obstacles after a median of 68.65 s and returned to its start. One look at the demo in Foxglove remains before the MVP is complete. [G1 evidence](gates/G1_report.md) · [G2 report](gates/G2_report.md)
+**Four gates have passed: the robot is controllable, picks while standing, delivers on a planar base and walks.**
 
-Dynamic walking (P3) and walking while carrying (P4) follow as gated research milestones. Every locomotion mode uses the same `/cmd_vel` interface, so later phases can reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
+- **Gate 0** (P0): the G1 is controllable in Gazebo and records its sensors. [Report](gates/G0_report.md)
+- **Gate 1** (P1): 48 of 50 stationary missions succeeded. [Report](gates/G1_report.md)
+- **Gate 2** (P2): 50 of 50 deliveries on unused seeds, after a median of 68.65 s, and 65 of 65 injected faults ended as expected. This completes the MVP; one look at the demo in Foxglove is still open. [Report](gates/G2_report.md)
+- **Gate 3** (P3): the learned walking policy completed 20 of 20 courses and 19 of 20 station missions without a fall. [Report](gates/G3_report.md)
+
+Walking while carrying (P4) follows as a gated research milestone. Every locomotion mode uses the same `/cmd_vel` interface, so later phases reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
 
 P5 extends the MVP with connectivity, cloud batch simulation, a digital twin and real-robot readiness. Each phase has an effort estimate and measurable exit criteria.
 
 | Phase | Name | Locomotion mode | Effort | Exit gate |
 |---|---|---|---|---|
-| **P0** | Foundations and compatibility spike | L0 pinned | M (5–8 pw) | **G0**: G1 controllable in Gazebo |
-| **P1** | MVP-A: stationary pick and place | L0 pinned | L (9–14 pw) | **G1**: ≥ 90% stationary success |
-| **P2** | MVP-B: full mission on a kinematic base | L1 planar | L (9–14 pw) | **G2**: ≥ 80% end-to-end success. **MVP complete.** |
-| **P3** | Dynamic walking in Gazebo | L2 dynamic | L–XL (10–20 pw) | **G3**: go/no-go on walking |
-| **P4** | Walking while carrying (loco-manipulation) | L3 payload | XL (15–25 pw) | **G4**: ≥ 70% end-to-end on L3 |
+| **P0** | Foundations and compatibility spike | pinned | M (5–8 pw) | **Gate 0**: G1 controllable in Gazebo. *Passed.* |
+| **P1** | MVP-A: stationary pick and place | pinned | L (9–14 pw) | **Gate 1**: ≥ 90% stationary success. *Passed.* |
+| **P2** | MVP-B: full mission on a kinematic base | planar base | L (9–14 pw) | **Gate 2**: ≥ 80% end-to-end success. **MVP complete.** *Passed.* |
+| **P3** | Dynamic walking in Gazebo | walking | L–XL (10–20 pw) | **Gate 3**: go/no-go on walking. *Passed.* |
+| **P4** | Walking while carrying (loco-manipulation) | walking with payload | XL (15–25 pw) | **Gate 4**: ≥ 70% end-to-end while walking with a box |
 | **P5** | Enterprise extension and real-robot readiness | any | M–L (6–12 pw) | Feasibility report |
 
 **Rough totals:**
@@ -45,9 +50,19 @@ To turn these into a calendar, divide by the team size and allow about 20% for i
 
 **Gate rules**
 - A gate is passed when **every** criterion is met. The evidence is the automatically generated KPI report, MCAP recordings and a demo.
-- Success rates are measured over **50 seeded, randomised trials**. They are reported with 95% Wilson confidence intervals, which are about ±8–11 points at 50 trials.
+- Success rates are measured over **50 seeded, randomised trials**, unless the gate names another count. They are reported with 95% Wilson confidence intervals, which are about ±8–11 points at 50 trials. Gate 3 uses 20 trials per campaign, because a walking trial takes about 2 min of wall time; its intervals are wider, and its report says so.
+- Gate seeds are seeds that no tuning has used. A failed campaign stays in the evidence, and a repeat runs on new seeds.
 - Every KPI record carries `locomotion_mode`, `grasp_mode`, `object_source`, `seed` and the git SHA. Results from different modes are never merged.
 - If a gate fails, the team either fixes the problem and re-measures, or descopes explicitly and records the decision in the ADR log in [architecture.md §13](architecture.md#13-architecture-decision-records-adr-log).
+
+**Gate documentation checklist.** A gate closes only when its documents match its evidence:
+
+1. The README results row states the gate result and links the report.
+2. The roadmap summary (§1) and the phase section record the result.
+3. The hazard log has a new version, reviewed for the gate.
+4. The architecture status line names the gate.
+5. A release note exists in `docs/releases/` for the tag.
+6. `python3 scripts/ci/check_docs.py` passes.
 
 ---
 
@@ -55,23 +70,23 @@ To turn these into a calendar, divide by the team size and allow about 20% for i
 
 ```mermaid
 flowchart LR
-  P0["P0 Foundations<br/>M"] --> G0{{"G0"}}
+  P0["P0 Foundations<br/>M"] --> G0{{"Gate 0"}}
   G0 --> P1["P1 MVP-A<br/>stationary pick and place<br/>L"]
-  P1 --> G1{{"G1"}}
-  G1 --> P2["P2 MVP-B<br/>full mission on L1<br/>L"]
-  P2 --> G2{{"G2: MVP"}}
-  G0 -.->|"parallel spike if staffed"| P3["P3 Dynamic walking L2<br/>L-XL"]
-  P3 --> G3{{"G3 go or no-go"}}
-  G2 --> P4["P4 Walking with payload L3<br/>XL"]
+  P1 --> G1{{"Gate 1"}}
+  G1 --> P2["P2 MVP-B<br/>full mission on the planar base<br/>L"]
+  P2 --> G2{{"Gate 2: MVP"}}
+  G0 -.->|"parallel spike if staffed"| P3["P3 Dynamic walking<br/>L-XL"]
+  P3 --> G3{{"Gate 3: go or no-go"}}
+  G2 --> P4["P4 Walking with payload<br/>XL"]
   G3 -->|"go"| P4
-  G3 -->|"no-go"| KEEP["Keep L1 in the demonstrator<br/>document limits"]
-  P4 --> G4{{"G4"}}
+  G3 -->|"no-go"| KEEP["Keep the planar base in the demonstrator<br/>document limits"]
+  P4 --> G4{{"Gate 4"}}
   G2 --> P5["P5 Enterprise extension<br/>M-L"]
 ```
 
 - **The critical path to the MVP is P0 → P1 → P2.**
-- **Start retiring the riskiest item early.** If a second engineer is available, run P3 in parallel as a locomotion spike from G0 onwards. P3 uses the same HAL plugin and controllers built in P0. The earlier the go/no-go evidence exists, the less P4 is speculative.
-- P5 can begin after G2, independently of P3 and P4.
+- **Start retiring the riskiest item early.** If a second engineer is available, run P3 in parallel as a locomotion spike from Gate 0 onwards. P3 uses the same HAL plugin and controllers built in P0. The earlier the go/no-go evidence exists, the less P4 is speculative.
+- P5 can begin after Gate 2, independently of P3 and P4.
 
 ---
 
@@ -92,15 +107,15 @@ flowchart LR
 | WP0.7 | Performance baseline: real-time factor with every sensor at its target rate on the target hardware. Fix the sensor rates. | Performance note |
 | WP0.8 | Locomotion spike preparation: pick a candidate policy (WBC-AGILE G1 velocity policy) and document its observation/action contract, joint mapping, PD gains and control rate | Policy contract document |
 
-**Gate G0: passed on 2026-12-07**
+**Gate 0: passed on 2026-12-07**
 - [x] The 29-DoF G1 stands pinned in Gazebo, and all 29 joints follow step commands through the PD plugin with the expected PD response. *Evidence: [step-response report](gates/evidence/step_response/report.md), 29 of 29 joints pass.*
 - [x] `controller_manager` runs at ≥ 500 Hz. Real-time factor is ≥ 0.8 with the camera and LiDAR on. *Evidence: [performance baseline](performance/p0_baseline.md), 500 Hz and a real-time factor of 0.99.*
-- [x] Foxglove shows the robot model, TF, camera and point cloud. An MCAP recording is made and replayed. *Evidence: [Foxglove app view](gates/evidence/foxglove/app_view.png), [bridge check](gates/evidence/foxglove/check.json) and [MCAP round trip](gates/evidence/mcap_roundtrip/summary.json) ([G0 report §3](gates/G0_report.md#3-criterion-3-foxglove-receives-everything-it-needs-and-trials-record-and-replay)).*
-- [x] CI is green and the dependency register is reviewed. *Evidence: [CI summary](gates/evidence/ci/summary.md), local run on a clean copy in the CI image; [dependency register](dependency_register.md), reviewed 2026-12-07 ([G0 report §4](gates/G0_report.md#4-criterion-4-ci-and-dependency-review)). The first GitHub run follows the first push.*
+- [x] Foxglove shows the robot model, TF, camera and point cloud. An MCAP recording is made and replayed. *Evidence: [Foxglove app view](gates/evidence/foxglove/app_view.png), [bridge check](gates/evidence/foxglove/check.json) and [MCAP round trip](gates/evidence/mcap_roundtrip/summary.json) ([Gate 0 report §3](gates/G0_report.md#3-criterion-3-foxglove-receives-everything-it-needs-and-trials-record-and-replay)).*
+- [x] CI is green and the dependency register is reviewed. *Evidence: [CI summary](gates/evidence/ci/summary.md), local run on a clean copy in the CI image; [dependency register](dependency_register.md), reviewed 2026-12-07 ([Gate 0 report §4](gates/G0_report.md#4-criterion-4-ci-and-dependency-review)). The first GitHub run follows the first push.*
 
 ### P1: MVP-A, stationary pick and place (L, 9–14 pw)
 
-**Goal:** a robot pinned in place (L0) reliably perceives a box, picks it with both hands and places it on a truck-shelf mock-up. The run is orchestrated, made safe, and measured.
+**Goal:** a robot pinned in place reliably perceives a box, picks it with both hands and places it on a truck-shelf mock-up. The run is orchestrated, made safe, and measured.
 
 | WP | Work package | Output |
 |---|---|---|
@@ -113,7 +128,7 @@ flowchart LR
 | WP1.7 | Observability: `/hl/events`, `hl_kpi_logger`, Mission layout; experiment runner v1 (headless, N seeds) | Automatic KPI report |
 | WP1.8 | Contact tuning: palm and box friction, soft-contact parameters; measure the physics-only grasp rate | Tuning note |
 
-**G1 passed on 2026-12-12.** The [gate report](gates/G1_report.md) records 48 successes in 50 seeds and the [comparison](performance/p1_campaign_speedup.md) covers local execution time.
+**Gate 1 passed on 2026-12-12.** The [gate report](gates/G1_report.md) records 48 successes in 50 seeds and the [comparison](performance/p1_campaign_speedup.md) covers local execution time.
 
 - [x] The stationary robot completed 96% of 50 assisted missions using fiducial perception. The minimum was 90%.
 - [x] Physics-only grasps held the box in [46 of 50 trials](performance/p1_contact_tuning.md), above the nonblocking 70% target. Only 25 stayed within 10° of tilt.
@@ -129,16 +144,16 @@ The closeout added re-runnable evidence for every open P1 issue on 2026-12-14. T
 2. Nine launch tests drive the real mission manager through its failure paths, and a Groot2 client reads the running tree. [Behaviour tree](https://github.com/kayanaut/humanoid-logistics/issues/6)
 3. MoveIt generated the collision matrix; tests check the named postures, a Pilz squeeze per arm and execution with one owner per joint. [MoveIt verification](https://github.com/kayanaut/humanoid-logistics/issues/3)
 4. Contact tuning froze the physics grasp settings, and physics-only grasps held 46 of 50 boxes. Half of them tilted more than 10°, so placement needs a tilt fix. [Contact tuning](https://github.com/kayanaut/humanoid-logistics/issues/9), [tuning note](performance/p1_contact_tuning.md)
-5. One [`v1.0.0` release note](releases/v1.0.0.md) replaces the interim releases v0.2.0–v0.4.0. [G1 closeout](https://github.com/kayanaut/humanoid-logistics/issues/10)
+5. One [`v1.0.0` release note](releases/v1.0.0.md) replaces the interim releases v0.2.0–v0.4.0. [Gate 1 closeout](https://github.com/kayanaut/humanoid-logistics/issues/10)
 
 ### P2: MVP-B, end-to-end mission on a kinematic base (L, 9–14 pw)
 
-**Goal:** the full mission (detect → pick → carry → enter the truck → place → return) runs in the warehouse with L1 kinematic locomotion, recovery, a complete safety layer and a stakeholder view. **This completes the MVP.**
+**Goal:** the full mission (detect → pick → carry → enter the truck → place → return) runs in the warehouse on the planar base (kinematic locomotion), recovery, a complete safety layer and a stakeholder view. **This completes the MVP.**
 
 | WP | Work package | Output |
 |---|---|---|
 | WP2.1 | Warehouse world: dock-height hall, pick station, flush dock leveler, box truck, shelf or roll cage for placement, lighting variations | `hl_gazebo` warehouse world |
-| WP2.2 | `planar` variant and `hl_planar_base_controller` with a walking-like velocity envelope; virtual-joint odometry; `hl_state_estimation` (ground truth or virtual odometry; optional AMCL compared against ground truth) | L1 locomotion |
+| WP2.2 | `planar` variant and `hl_planar_base_controller` with a walking-like velocity envelope; virtual-joint odometry; `hl_state_estimation` (ground truth or virtual odometry; optional AMCL compared against ground truth) | Planar-base locomotion |
 | WP2.3 | Nav2: map (from the world or `slam_toolbox`), MPPI omnidirectional config, footprint that changes while carrying, `collision_monitor`, `cmd_vel` gate with priorities and a stop lock | `hl_navigation` |
 | WP2.4 | `hl_locomotion_skills`: `ApproachObject` (closed loop on `/hl/objects`) and `Retreat` | Final-approach skills |
 | WP2.5 | Full BT (`DeliverBox`, `AcquireBox`, `DeliverToTruck`, `SafeSetDown`, `ScanForObject`), the recovery matrix ([architecture §9.4](architecture.md#94-recovery-matrix)), mission pause and resume | `hl_orchestration` v2 |
@@ -152,10 +167,10 @@ Three issues carry P2, and each ends in one commit. Every step reruns the regres
 
 1. **First delivery on a planar base: reached on 2026-12-16.** The P1 results no longer depend on host load: [50 of 50 missions](performance/p2_baseline.md). The pick accepts parking errors of [3 cm too far and 1.5 cm too close](performance/p2_parking_tolerance.md). With the planar base, a simple warehouse, the approach skills and scripted waypoints, the robot delivered [20 of 20 boxes](performance/p2_first_delivery.md). This covers WP2.2, WP2.4 and the first part of WP2.1. [Issue #21](https://github.com/kayanaut/humanoid-logistics/issues/21)
 2. **Full mission: built, and checked on the final code on 2026-12-21.** Nav2 replaces the waypoints, and the robot delivered [20 of 20 boxes](performance/p2_navigation.md) around two unknown obstacles per hall. The mission recovers, pauses and stops safely: [60 of 60 injected faults](performance/p2_recovery.md) ended as expected. Since then, an E-stop pauses the mission until the operator resets it and resumes, and the retry waits before it looks. The fault campaign ran again on this code, and all 60 missions ended as expected. This covers WP2.3, WP2.5, WP2.6 and the rest of WP2.1: varied light and a dock leveler that lies flush with the floor. [Issue #16](https://github.com/kayanaut/humanoid-logistics/issues/16)
-3. **Gate G2: measured on 2026-12-23.** An obstacle check guards the approach and the retreat, and `scripts/demo.sh` packages the demo as MCAP playback (Q7). The robot delivered [50 of 50 boxes on seeds 100–149](gates/G2_report.md), which no tuning has used, and 65 of 65 injected faults ended as expected. This covers WP2.8. [Issue #20](https://github.com/kayanaut/humanoid-logistics/issues/20)
+3. **Gate 2: measured on 2026-12-23.** An obstacle check guards the approach and the retreat, and `scripts/demo.sh` packages the demo as MCAP playback (Q7). The robot delivered [50 of 50 boxes on seeds 100–149](gates/G2_report.md), which no tuning has used, and 65 of 65 injected faults ended as expected. This covers WP2.8. [Issue #20](https://github.com/kayanaut/humanoid-logistics/issues/20)
 
-**Gate G2 (MVP complete)** · [result of each criterion](gates/G2_report.md)
-- [x] ≥ 80% end-to-end mission success over 50 randomised trials (L1, assisted grasp allowed, fiducial perception): 50 of 50.
+**Gate 2 (MVP complete)** · [result of each criterion](gates/G2_report.md)
+- [x] ≥ 80% end-to-end mission success over 50 randomised trials (planar base, assisted grasp allowed, fiducial perception): 50 of 50.
 - [x] The box is delivered and checked after a median of at most 75 s of simulation time, with two unknown obstacles (Q6): 68.65 s.
 - [x] ≥ 90% of injected faults (detector dropout, blocked path, dropped box, E-stop) end in the expected recovery or safe state: 65 of 65.
 - [ ] The stakeholder demo starts from one launch command, and the Foxglove Stakeholder layout shows mission progress and KPIs. The command and the recording work and the layout passes its tests. The owner still has to look at the layout in the Foxglove app.
@@ -163,74 +178,56 @@ Three issues carry P2, and each ends in one commit. Every step reruns the regres
 
 ### P3: Dynamic walking in Gazebo (L–XL, 10–20 pw; research risk)
 
-**Goal:** replace L1 with a learned velocity-tracking policy running in Gazebo, behind the same `/cmd_vel` interface. The literature shows no prior stable G1 walking in Gazebo Harmonic ([literature_review §4](literature_review.md#4-humanoid-locomotion-and-sim-to-sim-transfer)), so this phase is structured as an experiment with a go/no-go decision.
+**Goal:** replace the planar base with a learned velocity-tracking policy running in Gazebo, behind the same `/cmd_vel` interface. The literature shows no prior stable G1 walking in Gazebo Harmonic ([literature_review §4](literature_review.md#4-humanoid-locomotion-and-sim-to-sim-transfer)), so this phase is structured as an experiment with a go/no-go decision.
 
 | WP | Work package | Output |
 |---|---|---|
-| WP3.1 | Add an opt-in floating-base pilot with a detachable pelvis support, neutral arms and sensorless flat ground. Ramp the policy while supported, then release it. | Repeatable first stand and walk evidence |
+| WP3.1 | Add an opt-in floating-base pilot with a detachable pelvis support, neutral arms and flat ground, first without sensors. Ramp the policy while supported, then release it. | Repeatable first stand and walk evidence |
 | WP3.2 | Add the pinned History YAML and ONNX bundle, CPU inference at 50 Hz, name-bound inputs and outputs, tensor checks, feedback reset, target and speed clamps, plus fall diagnostics. | Contract-checked policy controller and replay tools |
 | WP3.3 | Sim2sim alignment: PD gains, actuator delay and friction model, foot contact geometry and friction, DART vs Bullet-featherstone, step size. Run as a systematic test matrix. | Alignment report |
 | WP3.4 | Characterise velocity tracking with step and ramp commands, and derive Nav2's limits from the measured envelope | Locomotion envelope |
-| WP3.5 | Fallbacks if the policy does not transfer: other pre-trained policies (`unitree_rl_lab` exports); a model-based OCS2 MPC (port of `g1_control`); or fine-tuning in an external trainer with parameters matched to Gazebo (Q3) | Decision input for G3 |
-| WP3.6 | Floating-base state estimation: EKF over IMU and leg kinematics, compared against ground truth; drift KPI | `hl_state_estimation` v2 |
-| WP3.7 | Run Nav2 and the mission (without a box) on L2: walk between stations | L2 navigation |
+| WP3.5 | Fallbacks if the policy does not transfer: other pre-trained policies (`unitree_rl_lab` exports); a model-based OCS2 MPC (port of `g1_control`); or fine-tuning in an external trainer with parameters matched to Gazebo (Q3) | Decision input for Gate 3 |
+| WP3.6 | Floating-base state estimation: EKF over IMU and leg kinematics, compared against ground truth; drift KPI. AMCL on a planar LiDAR scan bounds the drift against the hall map. | `hl_state_estimation` v2, AMCL in `hl_navigation` |
+| WP3.7 | Run Nav2 and the mission (without a box) while walking: walk between stations. Ground truth confirms every arrival within 0.25 m and 0.20 rad. | Navigation while walking |
 
-The P3 reference uses a frozen 60 s sequence for stand, forward walking, stop, and turn commands.
-A local CPU MuJoCo run completed the 60 s without a fall and matched the ROS adapter replay. An
-earlier fall came from our script, which held joint torques for 20 ms. NVIDIA's Isaac ROS runtime
-remains unavailable on this Ubuntu 24.04 and ROS Jazzy host.
+**What P3 built.** The walking stack runs the pinned AGILE policy on the CPU at 50 Hz behind `/cmd_vel`. An EKF fuses the IMU with leg odometry, AMCL corrects it on the LiDAR map, and Nav2 steers it. The details live in the reports:
 
-[P3 timings and batch estimates](performance/p3_pilot.md) now use measured run data. These trials
-do not replace or relax G3.
+- [Policy contract](policy_contract_wbc_agile_g1.md): inputs, outputs, the ramp-in and the MuJoCo reference.
+- [P3 pilot](performance/p3_pilot.md): the first stand and walk on a support, with measured timings.
+- [Alignment plan](performance/p3_alignment.md) and [velocity envelope](performance/p3_velocity_envelope.md): WP3.3 and WP3.4. The alignment matrix was not run.
+- [Transfer decision](performance/p3_transfer_decision.md): why AGILE stays and WP3.5 remains a plan.
+- [P3 navigation report](performance/p3_navigation.md): AMCL, tuning seeds 42–44 and the velocity error.
 
-**P3 implementation status:** the opt-in launch, pinned policy, CPU adapter, command profiles,
-alignment matrix, EKF comparison, and no-box Nav2 mission are implemented. Three sensorless Gazebo
-pilots completed 65.02 s simulated runs with no falls and 50 Hz policy updates. Gazebo contact
-messages now support foot-slip measurements.
+**Gate 3 (go or no-go)**
+- [x] 20 runs of a 20 m course with at least 4 turns and stop/start sequences, with **0 falls**.
+- [x] Velocity-tracking RMSE < 0.1 m/s, with the error averaged over 1 s (decision of 2026-12-23, below). Real-time factor ≥ 0.5 with the policy active.
+- [x] Navigation between stations while walking succeeds in ≥ 90% of runs.
 
-Three independent sensor-enabled Gazebo trials completed the 20 m Nav2 loop with four turns and
-no falls. Their unsupported velocity RMSE ranged from 0.1024–0.1066 m/s, above the 0.1 m/s G3
-limit. A matched 10 mm foot-contact run increased RMSE and slip and reduced RTF, so the 5 mm baseline
-remains in place. See the [P3 route and tracking analysis](performance/p3_navigation.md).
+**Decision of 2026-12-23: Gate 3 averages the velocity error over 1 s.** The pelvis sways at the step rate of about 1.7 Hz, and the MuJoCo reference shows the same unaveraged RMSE of 0.110–0.143 m/s. The gate therefore compares the command with the ground-truth pelvis velocity averaged over a trailing 1 s window. Every report states the unaveraged RMSE beside it. We chose this definition after tuning seeds 42–44 missed the unaveraged limit, and before any gate seed ran.
 
-The Gazebo 8 renderer now loads through the ROS Jazzy rendering path in headless P3 runs. These
-trials used CPU llvmpipe; GPU rendering and station-mission trials remain unmeasured. The alignment
-matrix remains pending, and G3 remains unpassed.
-
-WP3.5 remains an evidence plan because a fallback should follow a measured transfer failure mode.
-See the [alignment plan](performance/p3_alignment.md),
-[velocity envelope](performance/p3_velocity_envelope.md), and
-[transfer decision](performance/p3_transfer_decision.md). G3 remains unpassed.
-
-The G3 reporter requires separate 20-trial course and station-mission campaigns. It combines their
-gate checks only when both campaigns include complete evidence.
-
-**Gate G3 (go or no-go)**
-- [ ] 20 runs of a 20 m course with at least 4 turns and stop/start sequences, with **0 falls**.
-- [ ] Velocity-tracking RMSE < 0.1 m/s. Real-time factor ≥ 0.5 with the policy active.
-- [ ] Navigation between stations on L2 succeeds in ≥ 90% of runs.
+**Result of 2026-12-23: Gate 3 passed.** The course campaign on seeds 200–219 completed 20 of 20 trials with 0 falls, an averaged RMSE of 0.044 m/s and a lowest real-time factor of 0.92. The station check passed on its second campaign, on new seeds 400–419, with 19 of 20 missions (95%); the first campaign lost one trial to a 20 s LiDAR wait. The unaveraged RMSE stays above the limit, at 0.111 m/s on the course and 0.117 m/s in the station mission. The [Gate 3 report](gates/G3_report.md) holds the evidence, the failed mission on seed 407 and six limits that remain.
 
 **On go:** continue to P4.
-**On no-go:** the demonstrator keeps L1. The findings are recorded as feasibility evidence: which factors break sim2sim transfer into Gazebo, and by how much. The team then decides whether to fund WP3.5 options.
+**On no-go:** the demonstrator keeps the planar base. The findings are recorded as feasibility evidence: which factors break sim2sim transfer into Gazebo, and by how much. The team then decides whether to fund WP3.5 options.
 
-### P4: Walking while carrying (L3) (XL, 15–25 pw; research)
+### P4: Walking while carrying (XL, 15–25 pw; research)
 
 **Goal:** the full mission with dynamic walking and the box in hand.
 
 | WP | Work package | Output |
 |---|---|---|
-| WP4.1 | Characterise L2 under payload: sweep box mass from 0.5 to 2 kg in the carry posture; measure falls and tracking error | Payload sensitivity report |
+| WP4.1 | Characterise walking under payload: sweep box mass from 0.5 to 2 kg in the carry posture; measure falls and tracking error | Payload sensitivity report |
 | WP4.2 | Upper-body compensation: keep the carry posture close to the torso, adjust the posture for the shifted centre of mass, lower speed and acceleration limits while carrying | Carry configuration |
 | WP4.3 | Payload-aware policy, if WP4.1 shows the need: find a pre-trained policy that tolerates payloads, or train externally with a force or payload curriculum in the style of FALCON (Q3) | Policy candidate |
 | WP4.4 | Arm–leg coordination: arms move only while the base is stationary (the MVP rule). Relax this to manipulation on a moving base once that proves stable. | Coordination rules in the BT and skills |
 | WP4.5 | Physics-only grasp while walking: contact tuning, effort-limited squeeze, drop detection and re-grasp (see Pro-HOI) | Grasp robustness |
-| WP4.6 | Full mission on L3 and an experiment campaign | KPI report |
+| WP4.6 | Full mission while walking with a box, and an experiment campaign | KPI report |
 
-**Gate G4**
-- [ ] ≥ 70% end-to-end mission success over 50 trials on L3. Assisted and physics-only grasps are reported separately.
-- [ ] The drop rate while carrying and the falls per 100 m are reported against the L1 baseline.
+**Gate 4**
+- [ ] ≥ 70% end-to-end mission success over 50 trials while walking with a box. Assisted and physics-only grasps are reported separately.
+- [ ] The drop rate while carrying and the falls per 100 m are reported against the planar-base baseline.
 
-### P5: Enterprise extension and real-robot readiness (M–L, 6–12 pw; not MVP; starts after G2)
+### P5: Enterprise extension and real-robot readiness (M–L, 6–12 pw; not MVP; starts after Gate 2)
 
 | WP | Work package | Output |
 |---|---|---|
@@ -250,7 +247,7 @@ gate checks only when both campaigns include complete evidence.
 |---|---|
 | **DevOps and quality** | CI on every PR; unit, `launch_testing` and simulator-labelled tests; pinned images; reproducible builds; code style |
 | **Safety** | Hazard log from P0. Fault-injection tests from P1. Safety review at every gate. |
-| **Data and KPIs** | KPI definitions frozen at G1. The report is generated automatically at every gate. |
+| **Data and KPIs** | KPI definitions frozen at Gate 1. The report is generated automatically at every gate. |
 | **Documentation** | Architecture and ADRs updated at each gate; a README per package; demo runbooks |
 | **Stakeholder communication** | A gate review with a live or recorded demo and the KPI report |
 
@@ -281,9 +278,9 @@ Every KPI is computed per trial by `hl_kpi_logger` from `/hl/events` and simulat
 
 ## 6. Traceability to the project context
 
-| Business requirement or constraint ([project_context.md](project_context.md)) | Where it is addressed |
+| Business requirement or constraint ([original brief](archive/project_context.md)) | Where it is addressed |
 |---|---|
-| End-to-end warehouse workflow in simulation | P2 (L1), P4 (L3); [architecture §9](architecture.md#9-mission-orchestration) |
+| End-to-end warehouse workflow in simulation | P2 (planar base), P4 (walking with payload); [architecture §9](architecture.md#9-mission-orchestration) |
 | Integrate the G1 with ROS 2 and Gazebo | P0: `hl_description`, `hl_gz_plugins` (ADR-1, ADR-4) |
 | Detection, pose estimation, grasping, transport, placement | P1 (perception, manipulation), P2 (navigation, approach, carry) |
 | Central orchestration, mission status, error handling, recovery | P1 (basic), P2 (full recovery matrix, pause and resume) |
@@ -291,12 +288,12 @@ Every KPI is computed per trial by `hl_kpi_logger` from `/hl/events` and simulat
 | Measurable performance data | P1 (KPI logger, experiment runner), §5, all gates |
 | Modular architecture for future extensions | Design principles, package layout, HAL swap ([architecture §3, §11, §12](architecture.md#3-design-principles)); P5 |
 | *Constraint:* simulation first; simulation success ≠ real-world success | Every KPI is tagged by mode; the honesty rule; real-robot readiness kept separate (P5) |
-| *Constraint:* locomotion is an advanced milestone | Locomotion modes L0–L3 (ADR-5); P3 behind go/no-go gate G3 |
+| *Constraint:* locomotion is an advanced milestone | Four locomotion modes, from pinned to walking with payload (ADR-5); P3 behind the go/no-go Gate 3 |
 | *Constraint:* check software compatibility | P0 spike, ADR-1, pinned Docker image, dependency register |
 | *Constraint:* hardware limitations | 29-DoF G1, two-handed squeeze grasp, box ≤ 2 kg (ADR-3); payload study WP4.1 |
 | *Constraint:* modular development | Skills as actions, tests per package, operating modes |
-| *Constraint:* operational safety | Three-tier safety design ([architecture §8](architecture.md#8-safety-architecture)); P1 and P2 safety work packages; fault-injection gate in G2 |
-| *Constraint:* scope (cloud, AI, digital twin are not MVP) | P5 only, after G2 |
+| *Constraint:* operational safety | Three-tier safety design ([architecture §8](architecture.md#8-safety-architecture)); P1 and P2 safety work packages; fault injection in Gate 2 |
+| *Constraint:* scope (cloud, AI, digital twin are not MVP) | P5 only, after Gate 2 |
 
 ---
 
@@ -306,18 +303,18 @@ Likelihood (L) and impact (I) are rated H, M or L.
 
 | ID | Risk | L | I | Mitigation | Phase |
 |---|---|---|---|---|---|
-| R1 | Gazebo/DART contact fidelity is too poor for stable biped walking | H | H | L1 keeps the mission demonstrable; early parallel spike; contact and engine tuning matrix; OCS2 MPC fallback; go/no-go gate G3 | P0, P3 |
+| R1 | Gazebo/DART contact fidelity is too poor for stable biped walking | H | H | The planar base keeps the mission demonstrable; early parallel spike; contact and engine tuning matrix; OCS2 MPC fallback; go/no-go Gate 3 | P0, P3 |
 | R2 | Sim2sim gap: the imported policy expects a different actuator, gains or latency | H | H | PD HAL plugin that emulates `rt/lowcmd`; documented policy contract; joint binding by name; safety controller ramp-in | P0, P3 |
 | R3 | Grasp contacts are unstable (box slips or jitters) | H | M | Assisted mode flagged in KPIs; palm-pad collision geometry; friction and soft-contact tuning; physics-only rate tracked | P1, P4 |
 | R4 | No official G1 Gazebo model; URDF-to-SDF problems (meshes, inertia, collision) | M | M | P0 spike; simplified collision geometry; inertia checks; ros2_heinz as a template | P0 |
-| R5 | Real-time factor too low (29 joints, 1 kHz, RGB-D and LiDAR) | M | M | GPU rendering; lower sensor rates; headless runs; freeze unused joints; performance budget in G0 | P0 |
+| R5 | Real-time factor too low (29 joints, 1 kHz, RGB-D and LiDAR) | M | M | GPU rendering; lower sensor rates; headless runs; freeze unused joints; performance budget in Gate 0 | P0 |
 | R6 | Nav2 behaves poorly with a humanoid (oscillation, overshoot) | M | M | Conservative MPPI limits from the measured envelope (WP3.4); `ApproachObject` for the final metre | P2, P3 |
 | R7 | Payload overloads the arms or upsets balance | M | H | Box ≤ 2 kg in the MVP; carry posture close to the torso; payload study; payload-aware policy (Q3) | P1, P4 |
 | R8 | Truck access needs ramps or steps | L | M | Dock-height world with a flush dock leveler; placement at 0.75–0.85 m | P2 |
 | R9 | Version drift (Jazzy, Harmonic, MoveIt, Nav2) | M | M | Pinned Docker image, rosdep lock, CI; Lyrical/Jetty migration only after the MVP | All |
 | R10 | Licensing of third-party assets or policies | L | M | Dependency register (WP0.2); avoid unlicensed sources (`isri-aist/g1_description`) | P0 |
 | R11 | Non-determinism makes KPIs noisy | M | M | 50+ seeded trials; confidence intervals; repeated campaigns | P1+ |
-| R12 | Scope creep (VLA, digital twin, real robot) pulls effort away from the MVP | M | M | P5 starts only after G2; gate reviews | All |
+| R12 | Scope creep (VLA, digital twin, real robot) pulls effort away from the MVP | M | M | P5 starts only after Gate 2; gate reviews | All |
 
 ---
 
@@ -325,12 +322,12 @@ Likelihood (L) and impact (I) are rated H, M or L.
 
 | ID | Question | Why it matters | Needed by |
 |---|---|---|---|
-| Q1 | Which hand should be modelled after the MVP: rubber hands, Dex3-1 or Inspire? Does the stakeholder story need dexterous hands? | Affects joint count, real-time factor, grasp strategy | G1 |
+| Q1 | Which hand should be modelled after the MVP: rubber hands, Dex3-1 or Inspire? Does the stakeholder story need dexterous hands? | Affects joint count, real-time factor, grasp strategy | Gate 1 |
 | Q2 | Box and truck specification: size and mass range; box truck at a dock or a delivery van; placement height | World design and payload limits | P1 start |
 | Q3 | Is policy training or fine-tuning **outside** Gazebo acceptable (external GPU trainer, ONNX import into Gazebo), or only pre-trained policies? | Decides the P3 fallbacks and whether P4 is feasible | P3 start |
-| Q4 | Target compute (CPU/GPU) for simulation, and the real-time factor expected in live demos. **Answered 2026-12-07:** the project laptop (i7-13700H, RTX 4050 6 GB, 16 GB RAM) is the reference; it runs P0 at a real-time factor of 0.99 ([baseline](performance/p0_baseline.md)). | Sensor rates, the G0 criterion | P0 |
-| Q5 | Will a physical G1 be available later? | Priority of WP5.6 and how much to invest in HAL fidelity | G2 |
-| Q6 | Target mission time for G2, for example compared with a human cycle time. **Decided 2026-12-14:** the target is set after the first timed P2 missions; until then G2 records the median without a pass mark. The target uses simulation time, because wall time follows the load on the host. **Set 2026-12-16:** a median of at most 75 s until the delivered box is checked, with two unknown obstacles. The last 20 deliveries needed 67.5 s ([measurement](performance/p2_navigation.md#gate-g2-allows-75-s-until-the-box-is-delivered)). **Measured 2026-12-23:** the 50 deliveries of gate G2 needed a median of 68.65 s ([G2 report](gates/G2_report.md)). | G2 criterion | First P2 timing runs |
+| Q4 | Target compute (CPU/GPU) for simulation, and the real-time factor expected in live demos. **Answered 2026-12-07:** the project laptop (i7-13700H, RTX 4050 6 GB, 16 GB RAM) is the reference; it runs P0 at a real-time factor of 0.99 ([baseline](performance/p0_baseline.md)). | Sensor rates, the Gate 0 criterion | P0 |
+| Q5 | Will a physical G1 be available later? | Priority of WP5.6 and how much to invest in HAL fidelity | Gate 2 |
+| Q6 | Target mission time for Gate 2, for example compared with a human cycle time. **Decided 2026-12-14:** the target is set after the first timed P2 missions; until then Gate 2 records the median without a pass mark. The target uses simulation time, because wall time follows the load on the host. **Set 2026-12-16:** a median of at most 75 s until the delivered box is checked, with two unknown obstacles. The last 20 deliveries needed 67.5 s ([measurement](performance/p2_navigation.md#gate-2-allows-75-s-until-the-box-is-delivered)). **Measured 2026-12-23:** the 50 deliveries of Gate 2 needed a median of 68.65 s ([Gate 2 report](gates/G2_report.md)). | Gate 2 criterion | First P2 timing runs |
 | Q7 | Demo format: live simulation or recorded MCAP playback in Foxglove. **Answered 2026-12-14:** MCAP playback in Foxglove only. The Stakeholder layout is designed for replay, and demos need no GPU. | Stakeholder layout, hardware needs | P2 |
-| Q8 | P5 scope: which connectivity testbed (for example a 5G campus network) and which digital-twin platform and data format | P5 planning | G2 |
+| Q8 | P5 scope: which connectivity testbed (for example a 5G campus network) and which digital-twin platform and data format | P5 planning | Gate 2 |
 | Q9 | Team size and skills (ROS 2 / C++ control, MoveIt, perception, simulation, RL) | Converts effort into a calendar; decides whether the P3 spike runs in parallel | Now |

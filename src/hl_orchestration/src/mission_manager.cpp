@@ -274,20 +274,26 @@ private:
   std::string scenario_box_name() const
   {
     std::lock_guard<std::mutex> guard(scenario_mutex_);
-    const auto name = scenario_["box"]["name"];
-    return name ? name.as<std::string>() : "box";
+    // A station record without a box (the P3 world) keeps the default name.
+    // yaml-cpp throws on indexing a missing node, so test each level first.
+    const auto box = scenario_ ? scenario_["box"] : YAML::Node();
+    if (!box || !box.IsMap() || !box["name"]) {
+      return "box";
+    }
+    return box["name"].as<std::string>();
   }
 
   geometry_msgs::msg::Vector3 scenario_size() const
   {
     std::lock_guard<std::mutex> guard(scenario_mutex_);
-    if (!scenario_ || !scenario_["box"]["size"] || scenario_["box"]["size"].size() != 3) {
+    const auto box = scenario_ ? scenario_["box"] : YAML::Node();
+    if (!box || !box.IsMap() || !box["size"] || box["size"].size() != 3) {
       throw std::runtime_error("scenario box size is unavailable");
     }
     geometry_msgs::msg::Vector3 size;
-    size.x = scenario_["box"]["size"][0].as<double>();
-    size.y = scenario_["box"]["size"][1].as<double>();
-    size.z = scenario_["box"]["size"][2].as<double>();
+    size.x = box["size"][0].as<double>();
+    size.y = box["size"][1].as<double>();
+    size.z = box["size"][2].as<double>();
     return size;
   }
 

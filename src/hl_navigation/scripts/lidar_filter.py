@@ -16,25 +16,27 @@
 Give Nav2 the footprint of the robot, and a LiDAR cloud without the robot and its box.
 
     /lidar/points  ->  /hl/navigation/points     sensor_msgs/PointCloud2, same frame and stamp
+                   ->  /hl/navigation/scan       sensor_msgs/LaserScan in base_footprint, for AMCL
     /hl/manipulation/arms  ->  /local_costmap/footprint    geometry_msgs/Polygon
 
 The frame stays that of the LiDAR, so the costmap knows where each ray started. It can then clear
-the space along a ray and keep an obstacle that the box hides at the moment.
+the space along a ray and keep an obstacle that the box hides at the moment. The scan, published
+only with scan_enabled, holds the nearest return per bearing between the floor and the wall tops.
 """
 
 
 from geometry_msgs.msg import Point32, Polygon
 from hl_common.node_main import run
-from hl_navigation import robot_body
+from hl_navigation import planar_scan, robot_body
 import numpy as np
 from rclpy.node import Node
 from rclpy.qos import (DurabilityPolicy, qos_profile_sensor_data, QoSProfile,
                        ReliabilityPolicy)
 from rclpy.time import Time
-from sensor_msgs.msg import PointCloud2
+from sensor_msgs.msg import LaserScan, PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import String
-from tf2_ros import Buffer, TransformException, TransformListener
+from tf2_ros import Buffer, ExtrapolationException, TransformException, TransformListener
 
 
 def rotation_matrix(q):
@@ -51,6 +53,20 @@ class LidarFilter(Node):
         super().__init__('hl_lidar_filter')
         self.base_frame = self.declare_parameter('base_frame', 'base_footprint').value
         self.declare_parameter('enabled', True)      # false: publish no cloud, for fault tests
+        # How far the newest transform may trail the cloud. In P3 the pelvis transform follows
+        # each 4 ms IMU sample and often arrives just after the cloud: exact lookups dropped
+        # 68 % of the clouds and stopped the collision monitor 26 times in one route.
+        self.max_transform_lag = self.declare_parameter('max_transform_lag_s', 0.02).value
+        self.scan_enabled = self.declare_parameter('scan_enabled', False).value
+        self.scan_beams = self.declare_parameter('scan_beams', 360).value
+        # Above the floor, also when the fixed pelvis height of the P3 TF is 0.10 m off, and
+        # below the 2.5 m walls of the P3 hall.
+        self.scan_min_height = self.declare_parameter('scan_min_height', 0.30).value
+        self.scan_max_height = self.declare_parameter('scan_max_height', 2.40).value
+        self.scan_range_min = self.declare_parameter('scan_range_min', 0.30).value
+        self.scan_range_max = self.declare_parameter('scan_range_max', 30.0).value
+        self.scan_pub = self.create_publisher(
+            LaserScan, '/hl/navigation/scan', qos_profile_sensor_data)
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.publisher = self.create_publisher(
@@ -80,13 +96,17 @@ class LidarFilter(Node):
     def _cloud(self, cloud):
         if not self.get_parameter('enabled').value:
             return
+        stamp = Time.from_msg(cloud.header.stamp)
         try:
             # Use the transform at acquisition time because the base may move between frames.
             transform = self.tf_buffer.lookup_transform(
-                self.base_frame, cloud.header.frame_id,
-                Time.from_msg(cloud.header.stamp)).transform
+                self.base_frame, cloud.header.frame_id, stamp).transform
+        except ExtrapolationException as error:
+            transform = self._recent_transform(cloud.header.frame_id, stamp, error)
         except TransformException as error:
+            transform = None
             self.get_logger().warning(f'no transform yet: {error}', throttle_duration_sec=5.0)
+        if transform is None:
             return
         self.clouds += 1
         if self.clouds % 10 == 0:   # Nav2 may start after the last change
@@ -95,8 +115,37 @@ class LidarFilter(Node):
         points = points[np.isfinite(points).all(axis=1)]    # rays into the open have no return
         offset = transform.translation
         in_base = points @ rotation_matrix(transform.rotation).T + (offset.x, offset.y, offset.z)
-        self.publisher.publish(point_cloud2.create_cloud_xyz32(
-            cloud.header, points[robot_body.shows_the_hall(in_base, self.arms)]))
+        hall = robot_body.shows_the_hall(in_base, self.arms)
+        self.publisher.publish(point_cloud2.create_cloud_xyz32(cloud.header, points[hall]))
+        if self.scan_enabled:
+            self._publish_scan(cloud.header.stamp, in_base[hall])
+
+    def _publish_scan(self, stamp, in_base):
+        scan = LaserScan()
+        scan.header.stamp = stamp
+        scan.header.frame_id = self.base_frame
+        scan.angle_min, scan.angle_increment = planar_scan.beam_angles(self.scan_beams)
+        scan.angle_max = scan.angle_min + (self.scan_beams - 1) * scan.angle_increment
+        scan.range_min = self.scan_range_min
+        scan.range_max = self.scan_range_max
+        scan.ranges = planar_scan.ranges(
+            in_base, self.scan_beams, self.scan_min_height, self.scan_max_height,
+            self.scan_range_min, self.scan_range_max).tolist()
+        self.scan_pub.publish(scan)
+
+    def _recent_transform(self, frame, stamp, error):
+        """Return the newest transform if it trails the cloud by little, else None."""
+        try:
+            latest = self.tf_buffer.lookup_transform(self.base_frame, frame, Time())
+        except TransformException as latest_error:
+            self.get_logger().warning(f'no transform yet: {latest_error}',
+                                      throttle_duration_sec=5.0)
+            return None
+        lag = (stamp - Time.from_msg(latest.header.stamp)).nanoseconds * 1e-9
+        if 0.0 <= lag <= self.max_transform_lag:
+            return latest.transform
+        self.get_logger().warning(f'no transform yet: {error}', throttle_duration_sec=5.0)
+        return None
 
 
 if __name__ == '__main__':

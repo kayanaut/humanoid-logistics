@@ -2,7 +2,7 @@
 
 Experiment runners that measure the simulation. P0 provides the performance baseline and an arm demo; P1 adds the grasp spike and seeded mission campaign; P2 adds delivery campaigns and the parking sweep.
 
-Use [the P1 comparison procedure](../../docs/performance/p1_campaign_speedup.md) for frozen runs, CPU-only replays, and Slurm arrays. See [the G1 report](../../docs/gates/G1_report.md) for the measured results.
+Use [the P1 comparison procedure](../../docs/performance/p1_campaign_speedup.md) for frozen runs, CPU-only replays, and Slurm arrays. See [the Gate 1 report](../../docs/gates/G1_report.md) for the measured results.
 
 `scripts/run_p1_campaign.py` launches one isolated seeded mission at a time, records the lean MCAP profile, and saves campaign CSV/JSON plus the KPI logger's automatic Markdown/JSON report. `scripts/squeeze_spike.py` measures physics-only and assisted lift trials, including lift, slip, tilt and joint effort.
 

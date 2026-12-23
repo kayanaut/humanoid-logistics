@@ -26,7 +26,10 @@ import subprocess
 import time
 from types import SimpleNamespace
 
-from p3_course import course_summary, DEFAULT_COURSE, parse_waypoint
+from ament_index_python.packages import get_package_share_directory
+from p3_course import (course_summary, DEFAULT_COURSE, LIDAR_TIMEOUT_S, parse_waypoint,
+                       spread)
+from p3_tracking import AVERAGING_WINDOW_S
 import psutil
 
 
@@ -40,7 +43,7 @@ def evaluate_course_gate(course_distance_m, turns, requested_trials, started_tri
         'every_course_trial_completed': completed_runs >= requested_trials,
         'no_falls': fall_count == 0,
         'mcap_recording_for_every_trial': mcap_evidence_trials >= requested_trials,
-        'velocity_rmse_below_0p1_m_s': velocity_rmse_m_s is not None and
+        'averaged_velocity_rmse_below_0p1_m_s': velocity_rmse_m_s is not None and
         velocity_rmse_m_s < 0.1 and tracking_evidence_trials >= requested_trials,
         'minimum_rtf_at_least_0p5': minimum_rtf is not None and minimum_rtf >= 0.5 and
         rtf_evidence_trials >= requested_trials,
@@ -59,6 +62,16 @@ def evaluate_station_gate(requested_trials, started_trials, runs_per_trial, comp
         'station_navigation_success_at_least_90_percent': success_rate >= 0.9,
     }
     return checks
+
+
+def arrival_errors(navigation):
+    """Return the ground-truth position errors [m] of every checked goal of one trial."""
+    errors = []
+    for goal in navigation.get('goal_results', ()):
+        for item in goal.get('arrivals', (goal,)):
+            if item.get('arrival_position_error_m') is not None:
+                errors.append(item['arrival_position_error_m'])
+    return errors
 
 
 def remember_children(process, remembered):
@@ -125,28 +138,42 @@ def marker(path, prefix):
     return None
 
 
+def p3_launch_command(args, seed, folder):
+    """Return the launch command of one trial; the camera stays off unless a demo asks for it."""
+    command = [
+        'ros2', 'launch', 'hl_bringup', 'p3.launch.py',
+        'navigation:=true', 'lidar:=true', f'camera:={str(args.camera).lower()}',
+        f'state_estimator:={args.state_estimator}',
+        f'localization:={args.localization}',
+        'record:=true', f'record_profile:={args.record_profile}',
+        'station_mission:=' + str(args.mission).lower(),
+        f'seed:={seed}',
+        f'record_label:=p3_nav_{args.domain_id}',
+        f'record_output:={folder / "bags"}',
+    ]
+    if args.camera:
+        # p3_flat.sdf has no light, so its camera image is flat grey; the demo world adds one.
+        worlds = pathlib.Path(get_package_share_directory('hl_gazebo')) / 'worlds'
+        demo_world = worlds / 'p3_demo.sdf'
+        command += [f'camera_rate:={args.camera_rate}', f'world:={demo_world}']
+    if args.foot_contact_radius_m is not None:
+        command.append(f'foot_contact_radius:={args.foot_contact_radius_m}')
+    return command
+
+
 def run_trial(args, trial_index=0):
     folder = args.output
     folder.mkdir(parents=True, exist_ok=True)
     seed = args.seed + trial_index
+    ground_truth_topic = ('/odom' if args.state_estimator == 'ground_truth' else
+                          '/hl/p3/ground_truth/odom')
     launch_log = folder / 'gazebo_launch.log'
     monitor_log = folder / 'monitor.log'
     navigation_log = folder / 'navigation.log'
     env = os.environ.copy()
     env['ROS_DOMAIN_ID'] = str(args.domain_id)
     env['GZ_PARTITION'] = args.gz_partition
-    launch_command = [
-        'ros2', 'launch', 'hl_bringup', 'p3.launch.py',
-        'navigation:=true', 'lidar:=true', 'camera:=false',
-        f'state_estimator:={args.state_estimator}',
-        'record:=true', 'record_profile:=p3',
-        'station_mission:=' + str(args.mission).lower(),
-        f'seed:={seed}',
-        f'record_label:=p3_nav_{args.domain_id}',
-        f'record_output:={folder / "bags"}',
-    ]
-    if args.foot_contact_radius_m is not None:
-        launch_command.append(f'foot_contact_radius:={args.foot_contact_radius_m}')
+    launch_command = p3_launch_command(args, seed, folder)
     started_wall = time.monotonic()
     start_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
     with launch_log.open('w') as stream:
@@ -155,9 +182,7 @@ def run_trial(args, trial_index=0):
     monitor_command = [
         'ros2', 'run', 'hl_experiments', 'p3_monitor.py', '--output', str(folder),
         '--ros-args', '-p', 'use_sim_time:=true', '-p', 'ground_truth_required:=true',
-        '-p', 'ground_truth_topic:=' + (
-            '/odom' if args.state_estimator == 'ground_truth' else
-            '/hl/p3/ground_truth/odom'),
+        '-p', 'ground_truth_topic:=' + ground_truth_topic,
     ]
     with monitor_log.open('w') as stream:
         monitor = subprocess.Popen(monitor_command, env=env, stdout=stream,
@@ -169,6 +194,7 @@ def run_trial(args, trial_index=0):
         '--startup-timeout', str(args.startup_timeout),
         '--goal-timeout', str(args.goal_timeout),
         '--lidar-timeout', str(args.lidar_timeout),
+        '--ground-truth-topic', ground_truth_topic,
         '--ros-args', '-p', 'use_sim_time:=true',
     ]
     if args.mission:
@@ -221,9 +247,12 @@ def run_trial(args, trial_index=0):
         'seed': seed,
         'mode': 'mission' if args.mission else 'direct_nav2',
         'state_estimator': args.state_estimator,
+        'localization': args.localization,
         'foot_contact_radius_m': args.foot_contact_radius_m,
         'wall_start_utc': start_utc,
         'startup_wall_s': ready.get('startup_wall_s'),
+        'lidar_first_wall_s': navigation_result.get(
+            'lidar_first_wall_s', ready.get('lidar_first_wall_s')),
         'active_sim_time_s': active_sim,
         'active_wall_s': active_wall,
         'shutdown_wall_s': round(max(0.0, end_wall - done_wall), 3),
@@ -253,6 +282,8 @@ def main(argv=None):
                         help='run the no-box station BT through the mission manager')
     parser.add_argument('--state-estimator', choices=('ekf', 'ground_truth'), default='ekf',
                         help='Use the EKF, or simulator ground truth for localization diagnosis')
+    parser.add_argument('--localization', choices=('amcl', 'none'), default='amcl',
+                        help='map -> odom from AMCL on the LiDAR, or fixed at the start pose')
     parser.add_argument('--waypoint', action='append', default=[], metavar='X,Y,YAW',
                         help='map-frame goal in metres and radians; default is a 20 m loop')
     parser.add_argument('--output', type=pathlib.Path,
@@ -262,10 +293,17 @@ def main(argv=None):
                         help='Seed for the first fresh trial; later trials increment it')
     parser.add_argument('--foot-contact-radius-m', type=float,
                         help='Override the P3 foot contact radius for a matched dynamics trial')
+    parser.add_argument('--camera', action='store_true',
+                        help='Record the head camera for a demo; gate campaigns run without it')
+    parser.add_argument('--camera-rate', type=float, default=10.0,
+                        help='Camera rate in Hz, used with --camera')
+    parser.add_argument('--record-profile', default='p3',
+                        help='Recording profile; scripts/demo.sh p3 uses p3_demo')
     parser.add_argument('--gz-partition', default='p3_navigation_00')
     parser.add_argument('--startup-timeout', type=float, default=120.0)
     parser.add_argument('--goal-timeout', type=float, default=180.0)
-    parser.add_argument('--lidar-timeout', type=float, default=20.0)
+    parser.add_argument('--lidar-timeout', type=float, default=LIDAR_TIMEOUT_S,
+                        help='wall seconds to wait for the first LiDAR message')
     parser.add_argument('--timeout-wall', type=float, default=3600.0,
                         help='Allow a 20-run gate campaign to complete at an RTF near 0.5')
     args = parser.parse_args(argv)
@@ -299,11 +337,12 @@ def main(argv=None):
     fall_count = sum(result.get('metrics', {}).get('fall_count', 0) for result in results)
     trials_started = sum(bool(result.get('trial_started')) for result in results)
     tracking_evidence_trials = sum(
-        result.get('metrics', {}).get('unsupported_velocity_tracking_samples', 0) > 0
+        result.get('metrics', {}).get('averaged_velocity_tracking_samples', 0) > 0
         for result in results)
     rtf_evidence_trials = sum(result.get('real_time_factor') is not None for result in results)
     mcap_evidence_trials = sum(bool(result.get('mcap_path')) for result in results)
     tracking_sum = tracking_samples = 0.0
+    averaged_sum = averaged_samples = 0.0
     rtf_values = []
     for result in results:
         metrics = result.get('metrics', {})
@@ -312,9 +351,18 @@ def main(argv=None):
         if count and rmse is not None:
             tracking_sum += float(rmse) ** 2 * count
             tracking_samples += count
+        count = metrics.get('averaged_velocity_tracking_samples', 0)
+        rmse = metrics.get('averaged_velocity_rmse_xy_m_s')
+        if count and rmse is not None:
+            averaged_sum += float(rmse) ** 2 * count
+            averaged_samples += count
         if result.get('real_time_factor') is not None:
             rtf_values.append(result['real_time_factor'])
     velocity_rmse = math.sqrt(tracking_sum / tracking_samples) if tracking_samples else None
+    averaged_rmse = math.sqrt(averaged_sum / averaged_samples) if averaged_samples else None
+    errors = [error for result in results
+              for error in arrival_errors(result.get('navigation', {}))]
+    false_arrivals = sum(result['result'] == 'false_arrival' for result in results)
     minimum_rtf = min(rtf_values) if rtf_values else None
     gate_scope = 'station_mission' if args.mission else 'course'
     gate_checks = (evaluate_station_gate(
@@ -322,7 +370,7 @@ def main(argv=None):
         mcap_evidence_trials)
                    if args.mission else evaluate_course_gate(
                        route_distance, turns, args.trials, trials_started, args.runs,
-                       completed_runs, fall_count, velocity_rmse,
+                       completed_runs, fall_count, averaged_rmse,
                        tracking_evidence_trials, minimum_rtf, rtf_evidence_trials,
                        mcap_evidence_trials))
     summary = {
@@ -338,10 +386,21 @@ def main(argv=None):
         'rtf_evidence_trials': rtf_evidence_trials,
         'mcap_evidence_trials': mcap_evidence_trials,
         'navigation_success_rate': navigation_success_rate,
+        'localization': args.localization,
+        'false_arrivals': false_arrivals,
+        'arrival_checks': len(errors),
+        'arrival_position_error_mean_m': sum(errors) / len(errors) if errors else None,
+        'arrival_position_error_max_m': max(errors) if errors else None,
         'fall_count': fall_count,
+        'averaged_velocity_rmse_xy_m_s': averaged_rmse,
+        'averaged_velocity_tracking_samples': averaged_samples,
+        'averaged_velocity_window_s': AVERAGING_WINDOW_S,
         'unsupported_velocity_rmse_xy_m_s': velocity_rmse,
         'unsupported_velocity_tracking_samples': tracking_samples,
         'minimum_real_time_factor': minimum_rtf,
+        'lidar_timeout_s': args.lidar_timeout,
+        'lidar_first_wall_s': spread(result.get('lidar_first_wall_s') for result in results),
+        'startup_wall_s': spread(result.get('startup_wall_s') for result in results),
         'gate_scope': gate_scope,
         'gate_checks': gate_checks,
         'gate_pass': all(gate_checks.values()),

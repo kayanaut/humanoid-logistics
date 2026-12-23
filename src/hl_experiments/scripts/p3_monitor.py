@@ -26,6 +26,7 @@ import sys
 from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
+from p3_tracking import AveragedTracking, AVERAGING_WINDOW_S
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
@@ -46,6 +47,14 @@ def attitude(q):
 def yaw_of(q):
     return math.atan2(2.0 * (q.w * q.z + q.x * q.y),
                       1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+
+
+def compose(parent, child):
+    """Return the planar pose child (x, y, yaw), given in a frame at parent, in parent's frame."""
+    x, y, yaw = parent
+    return (x + math.cos(yaw) * child[0] - math.sin(yaw) * child[1],
+            y + math.sin(yaw) * child[0] + math.cos(yaw) * child[1],
+            math.atan2(math.sin(yaw + child[2]), math.cos(yaw + child[2])))
 
 
 class P3Monitor(Node):
@@ -87,9 +96,14 @@ class P3Monitor(Node):
         self.command_x_sq = self.command_y_sq = self.command_yaw_sq = 0.0
         self.unsupported_x_sq = self.unsupported_y_sq = self.unsupported_yaw_sq = 0.0
         self.unsupported_samples = 0
+        self.averaged_tracking = AveragedTracking()
         self.gt_position_error_sq = self.gt_yaw_error_sq = 0.0
         self.gt_velocity_error_sq = 0.0
         self.gt_samples = 0
+        # The map pose (map -> odom -> base) against ground truth: the localization error.
+        self.map_position_error_sq = self.map_yaw_error_sq = 0.0
+        self.map_position_error_max = 0.0
+        self.map_samples = 0
         self.ground_truth = None
         self.ground_truth_sim_s = None
         self.ground_truth_history = deque(maxlen=200)
@@ -108,6 +122,7 @@ class P3Monitor(Node):
             'actual_velocity_source', 'left_foot_contact', 'right_foot_contact',
             'left_ankle_clearance_m', 'right_ankle_clearance_m', 'slip_distance_m',
             'torque_peak_nm', 'hal_effort_ratio', 'hal_saturated_joint_count',
+            'map_x_m', 'map_y_m', 'ground_truth_x_m', 'ground_truth_y_m',
         ])
         self.create_subscription(TwistStamped, '/cmd_vel', self.on_command, 10)
         self.create_subscription(Imu, '/imu/data', self.on_imu, qos_profile_sensor_data)
@@ -188,6 +203,9 @@ class P3Monitor(Node):
             self.unsupported_y_sq += (self.command[1] - actual.linear.y) ** 2
             self.unsupported_yaw_sq += (self.command[2] - actual.angular.z) ** 2
             self.unsupported_samples += 1
+            self.averaged_tracking.add(
+                self.ground_truth_sim_s, self.command[0] - actual.linear.x,
+                self.command[1] - actual.linear.y, self.command[2] - actual.angular.z)
 
     def on_imu(self, message):
         self.roll, self.pitch = attitude(message.orientation)
@@ -220,6 +238,15 @@ class P3Monitor(Node):
         transform = self.tf_buffer.lookup_transform('odom', frame, Time())
         point = transform.transform.translation
         return point.x, point.y, point.z
+
+    def map_pose(self, odom_pose):
+        """Return the odometry pose in the map frame, or None while map -> odom is unknown."""
+        try:
+            transform = self.tf_buffer.lookup_transform('map', 'odom', Time()).transform
+        except Exception:
+            return None
+        return compose((transform.translation.x, transform.translation.y,
+                        yaw_of(transform.rotation)), odom_pose)
 
     def on_odom(self, odom):
         sim_s = odom.header.stamp.sec + odom.header.stamp.nanosec * 1.0e-9
@@ -256,6 +283,17 @@ class P3Monitor(Node):
             self.gt_velocity_error_sq += (estimate_x - tracking_x) ** 2 + \
                 (estimate_y - tracking_y) ** 2
             self.gt_samples += 1
+        in_map = self.map_pose((odom.pose.pose.position.x, odom.pose.pose.position.y,
+                                yaw_of(odom.pose.pose.orientation)))
+        if gt_aligned and in_map is not None:
+            reference = ground_truth.pose.pose
+            error = math.hypot(in_map[0] - reference.position.x,
+                               in_map[1] - reference.position.y)
+            yaw_error = in_map[2] - yaw_of(reference.orientation)
+            self.map_position_error_sq += error * error
+            self.map_yaw_error_sq += math.atan2(math.sin(yaw_error), math.cos(yaw_error)) ** 2
+            self.map_position_error_max = max(self.map_position_error_max, error)
+            self.map_samples += 1
         height_correction = 0.0
         try:
             estimated_pelvis_z = self.frame_world('pelvis')[2]
@@ -316,6 +354,9 @@ class P3Monitor(Node):
             f'{clearances[0]:.4f}', f'{clearances[1]:.4f}', f'{self.slip_distance_m:.4f}',
             f'{self.torque_peak_nm:.4f}', f'{self.max_effort_ratio:.4f}',
             self.saturated_joint_samples,
+            *((f'{in_map[0]:.4f}', f'{in_map[1]:.4f}') if in_map else ('nan', 'nan')),
+            *((f'{ground_truth.pose.pose.position.x:.4f}',
+               f'{ground_truth.pose.pose.position.y:.4f}') if gt_aligned else ('nan', 'nan')),
         ])
         self.stream.flush()
 
@@ -328,6 +369,7 @@ class P3Monitor(Node):
             tracking_source = 'mixed'
         else:
             tracking_source = 'odometry_estimate'
+        averaged = self.averaged_tracking.rmse()
         return {
             'result': 'fall' if self.fall_time_s is not None else 'recorded',
             'fall_count': 1 if self.fall_time_s is not None else 0,
@@ -376,6 +418,12 @@ class P3Monitor(Node):
                 self.unsupported_yaw_sq / self.unsupported_samples)
             if self.unsupported_samples else None,
             'unsupported_velocity_tracking_samples': self.unsupported_samples,
+            'averaged_velocity_window_s': AVERAGING_WINDOW_S,
+            'averaged_velocity_rmse_x_m_s': averaged['x'],
+            'averaged_velocity_rmse_y_m_s': averaged['y'],
+            'averaged_velocity_rmse_xy_m_s': averaged['xy'],
+            'averaged_velocity_rmse_yaw_rad_s': averaged['yaw'],
+            'averaged_velocity_tracking_samples': self.averaged_tracking.samples,
             'velocity_tracking_samples': self.velocity_samples,
             'tracking_ground_truth_samples': self.tracking_ground_truth_samples,
             'velocity_tracking_source': tracking_source,
@@ -386,6 +434,13 @@ class P3Monitor(Node):
             if self.gt_samples else None,
             'estimator_velocity_rmse_m_s': math.sqrt(self.gt_velocity_error_sq / self.gt_samples)
             if self.gt_samples else None,
+            'localization_ground_truth_samples': self.map_samples,
+            'localization_position_rmse_m': math.sqrt(
+                self.map_position_error_sq / self.map_samples) if self.map_samples else None,
+            'localization_yaw_rmse_rad': math.sqrt(self.map_yaw_error_sq / self.map_samples)
+            if self.map_samples else None,
+            'localization_position_max_m': self.map_position_error_max
+            if self.map_samples else None,
         }
 
 

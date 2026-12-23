@@ -1,6 +1,6 @@
 # P1 cell: the laptop still runs the simulation in real time
 
-The seeded P1 cell runs at a real-time factor of 0.99 with the camera and the LiDAR on, the same as the P0 cell. With the Foxglove bridge and MCAP recording added, it runs at 0.94. Both clear the G0 threshold of 0.8, so the sensor rates of the P0 baseline stay: 15 Hz camera, 10 Hz LiDAR.
+The seeded P1 cell runs at a real-time factor of 0.99 with the camera and the LiDAR on, the same as the P0 cell. With the Foxglove bridge and MCAP recording added, it runs at 0.94. Both clear the Gate 0 threshold of 0.8, so the sensor rates of the P0 baseline stay: 15 Hz camera, 10 Hz LiDAR.
 
 **Why this note exists.** WP1.1 replaces the P0 cell with a seeded cell: a larger table, a truck shelf with walls, and a box with five textured faces. The issue asks for a fresh real-time-factor check on the reference laptop ([p0_baseline.md](p0_baseline.md) §1 describes the machine).
 

@@ -1,6 +1,6 @@
-# Checks on the frozen G2 tree
+# Checks on the frozen Gate 2 tree
 
-The tree of the G2 campaigns is the working tree of 2026-12-23, copied before the campaigns started. `src/` and `scripts/` of the copy and of the repository are identical, except for the README of `hl_monitoring`.
+The tree of the Gate 2 campaigns is the working tree of 2026-12-23, copied before the campaigns started. `src/` and `scripts/` of the copy and of the repository are identical, except for the README of `hl_monitoring`.
 
 ## Simulator tests (2026-12-23, 08:58–09:07)
 

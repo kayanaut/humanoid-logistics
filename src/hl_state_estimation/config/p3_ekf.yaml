@@ -5,7 +5,11 @@ ekf_filter_node:
     sensor_timeout: 0.1
     two_d_mode: true
     transform_time_offset: 0.0
-    transform_timeout: 0.05
+    # A non-zero timeout blocks each cycle on the IMU-to-base transform, which
+    # p3_pelvis_tf.py publishes after the IMU sample. At 0.05 s the filter ran
+    # at 16 Hz and stamped /odom 129 ms late; at 0.0 it uses the latest
+    # transform and keeps 50 Hz (offline replay, seeds 42-44).
+    transform_timeout: 0.0
     publish_tf: true
     print_diagnostics: true
     map_frame: map
@@ -22,11 +26,14 @@ ekf_filter_node:
     odom0_relative: false
     odom0_queue_size: 10
     imu0: /imu/data
+    # Yaw and yaw rate only. Planar acceleration from the swaying pelvis
+    # leaked gravity into a forward velocity bias of +0.025 m/s; without it
+    # the bias is 0.000-0.005 m/s at the same position error (seeds 42-44).
     imu0_config: [false, false, false,
                   false, false, true,
                   false, false, false,
                   false, false, true,
-                  true, true, false]
+                  false, false, false]
     imu0_differential: false
     imu0_relative: false
     imu0_remove_gravitational_acceleration: true

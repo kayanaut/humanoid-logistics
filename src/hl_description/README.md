@@ -2,7 +2,7 @@
 
 The robot model of the Unitree G1 29-DoF (rev 1.0, passive rubber hands): one xacro that serves RViz, `robot_state_publisher` and Gazebo. It adds simplified collisions, rotor armature, the head sensors and the PD HAL to the unmodified Unitree URDF.
 
-**Status:** implemented: `pinned` (L0), `planar` (L1) and `floating` variants.
+**Status:** implemented: `pinned`, `planar` and `floating` variants, used by the pinned, planar-base and walking modes.
 
 ## The model is generated from a vendored, unmodified Unitree URDF
 

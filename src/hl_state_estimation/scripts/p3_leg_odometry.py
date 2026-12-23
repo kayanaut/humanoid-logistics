@@ -15,17 +15,24 @@
 
 """Estimate planar base velocity from the lowest, slow-moving G1 foot."""
 
+# The node computes both foot positions from /joint_states with the kinematics of
+# /robot_description. It does not look the feet up in TF: those lookups raced
+# robot_state_publisher, dropped most samples and left gaps of up to 2.9 s.
+# By default it uses every second message: 125 Hz of the 250 Hz joint stream, the
+# rate that the offline EKF replay of seeds 42-44 validated.
+
 import math
 
 from hl_state_estimation.leg_kinematics import (
-    planar_twist_covariance, stance_velocity, world_to_body_xy)
+    chain_position, parse_chain, planar_twist_covariance, stance_velocity, world_to_body_xy)
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
-from rclpy.time import Time
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile
 from sensor_msgs.msg import Imu, JointState
-from tf2_ros import Buffer, TransformException, TransformListener
+from std_msgs.msg import String
+
+SIDES = ('left', 'right')
 
 
 class LegOdometry(Node):
@@ -34,20 +41,25 @@ class LegOdometry(Node):
         super().__init__('p3_leg_odometry')
         self.declare_parameter('stance_height_difference_m', 0.035)
         self.declare_parameter('max_foot_vertical_speed_m_s', 0.18)
-        self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.pending_joints = None
+        self.declare_parameter('joint_sample_stride', 2)
+        self.joint_messages = 0
+        self.chains = None
         self.previous_stamp_ns = None
         self.previous_feet = {}
         self.orientation = None
         self.angular_velocity = (0.0, 0.0, 0.0)
         self.publisher = self.create_publisher(Odometry, '/hl/leg_odometry', 10)
-        self.create_subscription(JointState, '/joint_states', self.on_joints, 10)
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(String, '/robot_description', self.on_description, latched)
+        self.create_subscription(JointState, '/joint_states', self.on_joints, 50)
         self.create_subscription(Imu, '/imu/data', self.on_imu, qos_profile_sensor_data)
-        self.create_timer(0.01, self.update)
 
-    def on_joints(self, message):
-        self.pending_joints = message
+    def on_description(self, message):
+        try:
+            self.chains = {side: parse_chain(message.data, f'{side}_ankle_roll_link')
+                           for side in SIDES}
+        except (ValueError, SyntaxError) as error:
+            self.get_logger().error(f'cannot build the leg chains: {error}')
 
     def on_imu(self, message):
         q = message.orientation
@@ -56,22 +68,20 @@ class LegOdometry(Node):
         angular = message.angular_velocity
         self.angular_velocity = (angular.x, angular.y, angular.z)
 
-    def update(self):
-        message = self.pending_joints
-        if message is None or self.orientation is None:
+    def on_joints(self, message):
+        if self.chains is None or self.orientation is None:
+            return
+        self.joint_messages += 1
+        stride = max(1, self.get_parameter('joint_sample_stride').value)
+        if (self.joint_messages - 1) % stride:
             return
         stamp_ns = message.header.stamp.sec * 1_000_000_000 + message.header.stamp.nanosec
-        if stamp_ns == self.previous_stamp_ns:
+        if self.previous_stamp_ns is not None and stamp_ns <= self.previous_stamp_ns:
             return
+        positions = dict(zip(message.name, message.position))
         try:
-            stamp = Time.from_msg(message.header.stamp)
-            feet = {}
-            for side in ('left', 'right'):
-                transform = self.tf_buffer.lookup_transform(
-                    'pelvis', f'{side}_ankle_roll_link', stamp)
-                point = transform.transform.translation
-                feet[side] = (point.x, point.y, point.z)
-        except TransformException:
+            feet = {side: chain_position(self.chains[side], positions) for side in SIDES}
+        except KeyError:
             return
 
         current_time = stamp_ns * 1.0e-9

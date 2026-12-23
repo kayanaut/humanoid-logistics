@@ -22,7 +22,7 @@ The `bullet-featherstone` case records a startup failure when Gazebo lacks that 
 
 Turns and steady walking produce 79.2% of route-level planar error energy, with lateral error dominant.
 The 10 mm contact trial did not improve tracking or slip, so retain the 5 mm radius.
-Test one actuator or policy-gain factor on matched seed 42 before launching the G3 campaign.
+Test one actuator or policy-gain factor on matched seed 42 before launching the Gate 3 campaign.
 
 The local CPU MuJoCo run completed 60 s without a fall and matched adapter targets within 0.000000012 rad.
 NVIDIA Isaac ROS runtime validation remains unavailable.

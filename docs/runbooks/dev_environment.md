@@ -44,7 +44,7 @@ scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/Exe
 
 ## 4. Foxglove shows the live simulation
 
-1. Install the app once from the `.deb` package; the snap is deprecated, and it gets no WebGL on this laptop. Download [the package](https://get.foxglove.dev/desktop/latest/foxglove-studio-latest-linux-amd64.deb), then run `sudo apt install ./foxglove-studio-latest-linux-amd64.deb`. The app asks you to sign in with a free Foxglove account.
+1. Install the app once from the `.deb` package; the snap is deprecated, and it gets no WebGL on the reference laptop (i7-13700H, RTX 4050, 16 GB). Download [the package](https://get.foxglove.dev/desktop/latest/foxglove-studio-latest-linux-amd64.deb), then run `sudo apt install ./foxglove-studio-latest-linux-amd64.deb`. The app asks you to sign in with a free Foxglove account.
 2. Start the simulation: `scripts/dev.sh sim`. For moving arms, also run the arm demo (§1).
 3. Start the app with `foxglove-studio`, choose **Open connection**, then **Foxglove WebSocket**, and enter `ws://127.0.0.1:8765`.
 4. In the layout menu at the top right, choose **Import from file** and select `src/hl_monitoring/layouts/engineering_v0.json`.
@@ -75,6 +75,8 @@ If the robot's legs stick out from the hips, the app is loading meshes Y-up. Imp
 | The Gazebo window does not open                          | The container cannot reach the X server                                                                   | Run `xhost +si:localuser:$USER` on the host; check that `XAUTHORITY` is set              |
 | Launch error "malformed launch argument"                 | A launch argument was given as `name=value`                                                             | Use `name:=value`                                                                          |
 
-## 7. The reference laptop has room for P1
+## 7. The reference laptop runs one walking simulation at a time near real time
 
-With camera and LiDAR on, the P0 simulation runs at a real-time factor of 0.99. It uses about 2.4 CPU cores, 1.2 GB of RAM and less than 0.4 GB of GPU memory. Foxglove and recording add about one core ([performance baseline](../performance/p0_baseline.md)).
+The reference laptop has an i7-13700H, an RTX 4050 and 16 GB of RAM. The Gate 3 walking trials ran at a median real-time factor of 0.984, with a minimum of 0.920, on CPU rendering ([Gate 3 report](../gates/G3_report.md)). A walking trial took about 2 min of wall time.
+
+Run one simulator job at a time, and never a build next to it: each container stops at 5 GB of RAM, and two heavy jobs can freeze the host. The P0 baseline, with camera and LiDAR on the pinned robot, used about 2.4 CPU cores and 1.2 GB of RAM ([performance baseline](../performance/p0_baseline.md)).

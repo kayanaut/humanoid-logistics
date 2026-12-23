@@ -2,7 +2,7 @@
 
 The first P2 mission works: the robot goes to a table, picks a box, carries it 3.2 m and places it in a truck. All 20 seeded deliveries succeeded, and an independent audit confirmed all 20 recordings. The median mission took 47.2 s of simulation time, in a hall without obstacles.
 
-P1 proved the pick and the place with a robot welded to one spot. This milestone moves the robot between two stations, on a simulated base that glides instead of walking. It is an early indicator for G2 and does not replace the gate, which needs 50 trials on unused seeds. Since then, the robot [finds its own way](p2_navigation.md) and [recovers from faults](p2_recovery.md).
+P1 proved the pick and the place with a robot welded to one spot. This milestone moves the robot between two stations, on a simulated base that glides instead of walking. It is an early indicator for Gate 2 and does not replace the gate, which needs 50 trials on unused seeds. Since then, the robot [finds its own way](p2_navigation.md) and [recovers from faults](p2_recovery.md).
 
 [![Looping replay of one delivery: the robot lifts the box at the table, carries it across the hall and places it in the truck](../media/p2/seed-3-delivery.gif)](../media/p2/seed-3-delivery.mp4)
 
@@ -45,11 +45,11 @@ The robot covered 5.6 m per mission at up to 0.41 m/s. Faster moves between the 
 
 **Heavy boxes slow the place.** It took 6.1 s with the lightest box (0.6 kg) and 16.2 s with the heaviest (2.0 kg). The loaded arms need longer to stand still, and the skill waits for that. This made seed 8 the slowest mission in both runs, at 56.6 s in the final run.
 
-## These timings led to the G2 time target
+## These timings led to the Gate 2 time target
 
 The roadmap left the mission-time target open until the first timed missions (Q6). These 20 deliveries took a median of 47.2 s, in a hall without obstacles.
 
-The target is now [75 s with two unknown obstacles](p2_navigation.md#gate-g2-allows-75-s-until-the-box-is-delivered). It uses simulation time, because wall time follows the load on the laptop and says little about the robot.
+The target is now [75 s with two unknown obstacles](p2_navigation.md#gate-2-allows-75-s-until-the-box-is-delivered). It uses simulation time, because wall time follows the load on the laptop and says little about the robot.
 
 ## The robot stopped within 42 mm, with and without the box
 
@@ -79,7 +79,7 @@ The first two missions reached 0.99, and the first run had a median of 0.97. Des
 - **The robot sees no obstacles.** It follows fixed waypoints through a hall that contains only the table and the truck. Nav2 replaced them in the next step.
 - **A simulated attachment holds the box.** It closes only after both palms touch the box.
 - **A failed step ends the mission.** Only the pick and the place have one retry. The next step added a recovery for each failure.
-- **The seeds are known.** Seeds 0–19 guided our tuning, while G2 uses seeds 100–149, which stay unused until then.
+- **The seeds are known.** Seeds 0–19 guided our tuning, while Gate 2 uses seeds 100–149, which stay unused until then.
 - **Gazebo ignored the stop signal once.** This happened after seed 0 had finished, and its recording is complete. The cause is still unknown.
 
 ## Reproduce the deliveries from a copied tree

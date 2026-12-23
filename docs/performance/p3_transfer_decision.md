@@ -1,7 +1,7 @@
 # Keep AGILE: the velocity miss comes mostly from gait sway, not from the transfer
 
-Three sensorless Gazebo pilots finished without falls, and three LiDAR Nav2 trials completed the 20 m loop.
-Their unsupported planar RMSE ranged from 0.1024–0.1066 m/s, above the 0.1 m/s G3 limit.
+Three Gazebo pilots without sensors finished without falls, and three LiDAR Nav2 trials completed the 20 m loop.
+Their unsupported planar RMSE ranged from 0.1024–0.1066 m/s, above the 0.1 m/s Gate 3 limit.
 MCAP segmentation attributes 79.2% of planar error energy to turns and steady walking, mostly lateral error.
 Most of that lateral error is [side-to-side sway at the step cycle](p3_navigation.md#side-to-side-gait-sway-causes-most-of-the-lateral-error).
 No training or fine-tuning is needed on this evidence.
@@ -35,11 +35,11 @@ Correcting the position against the map comes before the station campaign.
 
 ## Fallbacks remain unbenchmarked
 
-Evaluate these options only if the G3 campaigns fail:
+Evaluate these options only if the Gate 3 campaigns fail:
 
 1. **Another pretrained policy.** Pin the `unitree_rl_lab` export, observation contract, joint order, actuator model, and license.
 2. **OCS2 model-predictive control.** Port the `g1_control` balance and stepping controller if AGILE transfer remains the cause.
 3. **External fine-tuning.** Match Gazebo contact, actuator delay, friction, and step size before freezing artifacts.
 
 Compare stand duration, 20 m course completion, falls, x/y velocity RMSE, RTF, CPU inference time, and artifact completeness.
-Keep each candidate out of G3 until it passes the frozen course and acceptance criteria.
+Keep each candidate out of Gate 3 until it passes the frozen course and acceptance criteria.

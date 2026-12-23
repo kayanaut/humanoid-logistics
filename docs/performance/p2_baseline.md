@@ -2,9 +2,9 @@
 
 Use this tree as the starting point for the planar base. All 50 seeded missions succeeded, and an independent audit confirmed all 50 recordings. The fixes remove five timing faults; nine runs still needed a forced Gazebo shutdown.
 
-P1 passed gate G1 with 48 of 50 missions. Its two failures and several repeats looked like host overload, so results could change with the machine's load. This baseline shows which faults we removed, and what remains before P2 adds motion.
+P1 passed Gate 1 with 48 of 50 missions. Its two failures and several repeats looked like host overload, so results could change with the machine's load. This baseline shows which faults we removed, and what remains before P2 adds motion.
 
-## Every mission met the G1 criteria
+## Every mission met the Gate 1 criteria
 
 Four local workers ran seeds 0–49 in 713.1 s on the reference laptop, with the camera and LiDAR on. The [per-seed results](../gates/evidence/p2/baseline.csv), [summary](../gates/evidence/p2/baseline.json) and [frozen settings](../gates/evidence/p2/snapshot.json) are in the repository.
 
@@ -43,13 +43,13 @@ Skills and missions now measure their deadlines in simulation time. A wall-clock
 | Simulation time | 16.0 s | 18.7 s | 22.3 s | 0.20 |
 | Wall time | 17.3 s | 24.6 s | 41.4 s | −0.95 |
 
-The real-time factor ranged from 0.42 to 0.99 with a median of 0.78. Wall time therefore measures the load on the laptop, while simulation time measures the robot. The G2 mission-time target (Q6) must use simulation time.
+The real-time factor ranged from 0.42 to 0.99 with a median of 0.78. Wall time therefore measures the load on the laptop, while simulation time measures the robot. The Gate 2 mission-time target (Q6) must use simulation time.
 
 ## Two faults remain, and neither changed an outcome
 
 **Gazebo ignored the stop signal in nine runs:** seeds 11, 18, 20, 22, 28, 29, 35, 42 and 48. The cause is unknown. Each recording had closed before the forced stop, and the audit confirmed it.
 
-We also changed how we count these runs. G1 repeated a seed after a forced shutdown; the runner now keeps the result and reports the count separately. Under the G1 rule, these nine seeds would have needed a repeat.
+We also changed how we count these runs. Gate 1 repeated a seed after a forced shutdown; the runner now keeps the result and reports the count separately. Under the Gate 1 rule, these nine seeds would have needed a repeat.
 
 **MoveIt lost the first move of seed 13.** It had not yet found the trajectory controller, so it gave up before the arms moved. The mission's automatic retry started 0.4 s later and succeeded. Since the first delivery milestone, the skill server repeats a first move that `move_group` refuses before the arms start (`test_moveit_executor.py`).
 
@@ -68,4 +68,4 @@ scripts/dev.sh cpu-run "python3 src/hl_experiments/scripts/audit_p1.py \
   build/runs/baseline/local_array.json"
 ```
 
-Seeds 0–49 have guided our tuning, so this result does not predict performance on new seeds. Gate G2 uses seeds 100–149, which we keep unused until then.
+Seeds 0–49 have guided our tuning, so this result does not predict performance on new seeds. Gate 2 uses seeds 100–149, which we keep unused until then.

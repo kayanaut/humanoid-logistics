@@ -1,7 +1,7 @@
 # System Architecture: How the Humanoid Logistics Simulation Works
 
-**Status:** v0.3, 2026-12-16. This is the current architecture; phases add components to it, not layers.
-**Companion documents:** [literature_review.md](literature_review.md) · [roadmap.md](roadmap.md) · [project_context.md](project_context.md)
+**Status:** v0.4, 2026-12-23, after Gate 3. This is the current architecture; phases add components to it, not layers.
+**Companion documents:** [literature_review.md](literature_review.md) · [roadmap.md](roadmap.md) · [glossary](glossary.md) · [original brief](archive/project_context.md)
 
 The simulation runs as six layers, from the Gazebo world (L0) up to the mission API (L5), plus a safety supervisor, observability and an experiment runner beside them. This document describes each layer in enough detail to build it: operating modes, interfaces, timing, safety, orchestration and data. The decision record is at the end (§13).
 
@@ -14,7 +14,7 @@ The simulation runs as six layers, from the Gazebo world (L0) up to the mission 
 | The decisions the architecture rests on                        | §2      |
 | The big picture                                                | §3–§4 |
 | How we get a full mission working before dynamic walking works | §5      |
-| What has to be built for the G1 in Gazebo                      | §6      |
+| What has to be built for the G1 robot in Gazebo                | §6      |
 | Exact topics, actions, frames and rates                        | §7      |
 | Safe stop and recovery                                         | §8–§9 |
 | How KPIs are measured                                          | §10     |
@@ -53,7 +53,7 @@ Commands flow down from the mission to the joints, and sensor data flows back up
 | ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | **L0 Simulation**         | Physics, world, sensors                                                            | Gazebo Harmonic (DART), world SDF, G1 model, DetachableJoint, scenario randomiser                                                                                                 | Physics at 1 kHz                              |
 | **L1 Platform / HAL**     | Turns joint commands into torques; exposes sensors as ROS 2                        | `hl_gz_lowcmd_system` (a custom `gz_ros2_control` system), `ros_gz_bridge`, `robot_state_publisher`                                                                       | 500–1000 Hz control, sensors at native rates |
-| **L2 Real-time control**  | Balance or base motion, arm trajectories, joint ownership, controller-level safety | `controller_manager`, `hl_planar_base_controller` / `policy_controller`, `hl_safety_controller`, `hl_freeze_controller`, `JointTrajectoryController`, broadcasters | 50 Hz policy inside a 500–1000 Hz loop       |
+| **L2 Real-time control**  | Balance or base motion, arm trajectories, joint ownership, controller-level safety | `controller_manager`, `hl_planar_base_controller` / `policy_controller`, `hl_freeze_controller`, `JointTrajectoryController`, broadcasters | 50 Hz policy inside a 500–1000 Hz loop       |
 | **L3 Robot intelligence** | Perceive, localise, plan motion and paths, run skills                              | Perception and `hl_object_pose_source`, state estimation, Nav2, MoveIt 2, `hl_manipulation`, `hl_locomotion_skills`                                                         | 5–30 Hz                                      |
 | **L4 Orchestration**      | Sequence skills into a mission, handle failures, report status                     | `hl_mission_manager`, BT executor (BT.CPP v4), Groot2                                                                                                        | BT ticks at 10–20 Hz                         |
 | **L5 Application**        | Mission requests from an operator or a test                                        | `/hl/mission/execute` action, Foxglove panels | On demand                                     |
@@ -65,16 +65,16 @@ Commands flow down from the mission to the joints, and sensor data flows back up
 
 ### 5.1 Locomotion modes
 
-Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF. Nav2, the skills and the behaviour tree **do not change** between modes. Only the controller set and the robot-description variant change, and both are selected by a launch argument: `locomotion_mode:=pinned|planar|dynamic`.
+Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF. Nav2, the skills and the behaviour tree **do not change** between modes. Only the controller set and the robot-description variant change, and both are selected by a launch argument: `locomotion_mode:=pinned|planar|dynamic`. The modes are numbered L0–L3 in older records; the [glossary](glossary.md) maps the numbers, which differ from the layer numbers of §4.
 
 | Mode                               | Description variant                                                                                                                    | Controller on the legs                                                                                                                                                                                               | What it shows                                                        | Used in  |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
-| **L0 Pinned**                | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
-| **L1 Kinematic planar base** | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
-| **L2 Dynamic walking**       | Floating base. A detachable pelvis support holds the robot through the policy ramp.                                                     | `policy_controller` (ONNX velocity policy at 50 Hz), with target limits and a captured-pose hold on invalid input; `robot_localization` fuses IMU and stance-foot velocity for odometry | P3 pilot; full mission after G3                                      | P3       |
-| **L3 Walking with payload**  | Same as L2                                                                                                                             | A payload-aware policy, or L2 plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
+| **Pinned** (`pinned`)        | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
+| **Planar base** (`planar`)   | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
+| **Walking** (`dynamic`)      | Floating base. A detachable pelvis support holds the robot through the policy ramp.                                                     | `policy_controller` (ONNX velocity policy at 50 Hz), with target limits and a captured-pose hold on invalid input; `robot_localization` fuses IMU and stance-foot velocity for odometry; AMCL corrects it on the LiDAR | Walking between stations with Nav2 and AMCL, without a box (Gate 3) | P3       |
+| **Walking with payload** (planned) | Same as walking                                                                                                                  | A payload-aware policy, or the walking policy plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
 
-> **Honesty rule:** the active locomotion mode is shown in Foxglove and stored in every KPI record. An L1 run is reported as "kinematic locomotion", never as walking.
+> **Honesty rule:** the active locomotion mode is shown in Foxglove and stored in every KPI record. A planar-base run is reported as "kinematic locomotion", never as walking.
 
 ### 5.2 Grasp modes
 
@@ -90,7 +90,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `sim_ground_truth` | Gazebo PosePublisher via the bridge                                              | P1 bring-up; the baseline for pose-error KPIs                |
 | `fiducial`         | ArUco or AprilTag on the box faces (RGB) plus depth                              | P1 and P2. Robust, and comparable to labels on real parcels. |
-| `learned`          | A 2D detector or segmenter on RGB, then a cuboid fitted to the depth point cloud | P2 and later, trained on synthetic Gazebo renders            |
+| `learned`          | A 2D detector or segmenter on RGB, then a cuboid fitted to the depth point cloud | Planned, not implemented; would train on synthetic Gazebo renders |
 
 ---
 
@@ -141,9 +141,9 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 
 | Controller                                                     | Joints                     | Active when                                                                                                        |
 | -------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `legs_freeze_controller`                                     | 12 legs + waist roll/pitch | L0 and L1; inactive in the P3 pilot                                                                                 |
-| `hl_planar_base_controller`                                  | virtual x, y, yaw          | L1                                                                                                                 |
-| `policy_controller`                                      | 12 legs + waist roll/pitch | P3 pilot; L2 after G3                                                                                              |
+| `legs_freeze_controller`                                     | 12 legs + waist roll/pitch | pinned and planar base; inactive while walking                                                                      |
+| `hl_planar_base_controller`                                  | virtual x, y, yaw          | planar base                                                                                                        |
+| `policy_controller`                                      | 12 legs + waist roll/pitch | walking                                                                                                            |
 | `waist_yaw_freeze_controller`                                | waist yaw                  | until the upper body is acquired                                                                                   |
 | `arms_freeze_controller`                                     | 14 arm joints              | until the upper body is acquired                                                                                   |
 | `upper_body_trajectory_controller` (JTC)                     | waist yaw + the 14 arm joints | while a manipulation skill holds the upper body; it turns the torso within ±2.618 rad to reach the shelf      |
@@ -153,10 +153,10 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 - **Planar base.** `hl_planar_base_controller` integrates `/cmd_vel` into position and velocity references, and the HAL drives the three virtual joints with the same PD law as the motors.
   - The push is limited to 300 N and 100 N·m. If something blocks the base, the reference waits at most 20 mm ahead of it, so the robot cannot build up force against a table.
   - The virtual yaw drive has a rotor inertia of 1 kg·m², because the waist and the hips give way within one physics step (ADR-15).
-- **P3 pilot safety.** `policy_controller` ramps over 2 s, clamps targets to 95% of the URDF joint
+- **Walking safety.** `policy_controller` ramps over 2 s, clamps targets to 95% of the URDF joint
   range, and enforces each URDF velocity limit. Invalid inputs return the policy joints to their
   captured posture. `p3_monitor.py` latches the E-stop after a fall; the runner closes Gazebo to
-  reset the trial. A dedicated chained safety controller remains a later G3 implementation item.
+  reset the trial. A chained safety controller that detects a fall inside the control loop is planned for P4 (hazard H8).
 
 ---
 
@@ -201,7 +201,7 @@ Project interfaces live under `/hl/`, and their types are in `hl_msgs`. QoS: **R
 
 ```mermaid
 flowchart TD
-  map -->|"hl_state_estimation: ground truth or AMCL"| odom
+  map -->|"hl_state_estimation (identity) or AMCL in hl_navigation"| odom
   odom -->|"hl_state_estimation"| base_footprint
   base_footprint -->|"hl_state_estimation"| pelvis
   pelvis -->|"robot_state_publisher"| torso_link
@@ -216,16 +216,16 @@ flowchart TD
   map -->|"static, from world config"| pick_station
 ```
 
-- **`map → odom`.** In simulation this is identity, or comes from ground truth. AMCL on the LiDAR can replace it, so localisation can be benchmarked against ground truth.
+- **`map → odom`.** By default `hl_state_estimation` publishes it as identity. With `localization:=amcl` (P3), AMCL in the Nav2 process owns it and matches a planar LiDAR scan against the hall map. The trial monitor benchmarks the result against ground truth.
 - **`odom → base_footprint → pelvis`.** Published only by `hl_state_estimation`. The source depends on the mode:
-  - L0: static transforms; L1: odometry from the virtual joints at 100 Hz, with `map → odom` as identity;
-  - L2 and later: `robot_localization` fuses IMU orientation, angular rate and acceleration with
-    stance-foot leg velocity. The pelvis attitude TF uses IMU roll and pitch plus EKF yaw. Gazebo
+  - Pinned: static transforms. Planar base: odometry from the virtual joints at 100 Hz, with `map → odom` as identity.
+  - Walking: `robot_localization` fuses IMU yaw and yaw rate with stance-foot leg velocity;
+    IMU acceleration stays out, because its bias drove the velocity estimate. The pelvis attitude TF uses IMU roll and pitch plus EKF yaw. Gazebo
     publishes a separate ground-truth odometry topic for drift and fall-height measurement; that
-    stream does not feed the EKF or TF. The P3 pilot uses the EKF; `state_estimator:=ground_truth`
+    stream does not feed the EKF or TF. Gate 3 used the EKF, with AMCL publishing `map → odom` from the LiDAR; `state_estimator:=ground_truth`
     remains a diagnostic.
-    The current stance detector uses ankle height and vertical speed, since the model has no
-    foot-force sensor; WP3.6 must report its drift before Nav2 uses it for acceptance.
+    The stance detector uses ankle height and vertical speed, since the model has no
+    foot-force sensor. Acceptance does not rest on the EKF: ground truth checks every arrival, and AMCL bounds the drift ([P3 navigation report](performance/p3_navigation.md)).
 - **Object poses** are *not* TF frames. They travel on `/hl/objects` in `map`, so they do not move when the robot does.
 - **Arm chains.** In the URDF, both hands hang off `torso_link` through the 7-joint arm chains. The diagram abbreviates those chains.
 
@@ -233,7 +233,7 @@ flowchart TD
 
 | Loop                                    | Rate                | Notes                                                                               |
 | --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| Gazebo physics (DART)                   | 1000 Hz (1 ms step) | Real-time factor ≥ 0.8 is the target (gate G0)                                     |
+| Gazebo physics (DART)                   | 1000 Hz (1 ms step) | Real-time factor ≥ 0.8 is the target (Gate 0)                                     |
 | `controller_manager`                  | 500–1000 Hz        | PD law in the HAL at the physics rate (§6.3)                                       |
 | Locomotion policy                       | 50 Hz               | Decimation of the controller rate. Inference about 0.3 ms on CPU (grove-g1 figure). |
 | Arm JTC interpolation                   | Controller rate     | —                                                                                  |
@@ -251,15 +251,15 @@ flowchart TD
 
 | Tier                    | Where                               | Reaction time     | Mechanisms                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------- | ----------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **T1 Controller** | `ros2_control` (L1/L2)            | One control cycle | Torque clamps in the HAL; joint-rate clamps; `/cmd_vel` timeout → zero velocity; divergence or fall detection in `hl_safety_controller` → STRICT switch to the freeze controllers; joint ownership, so no joint is double-commanded.                                                                                                                                                                                                                                  |
-| **T2 Supervisor** | `hl_safety` node, its own process | ≤ 20 ms          | Operator E-stop (a Foxglove service call to `/hl/safety/set_estop`) → latched `/hl/safety/estop` lock, an arm freeze (one STRICT switch to the freeze controllers, retried until confirmed) and a braking base: the locomotion controller reads the lock itself and stops within one braking distance. The `cmd_vel` gate closes as well. Heartbeat watchdogs on `controller_manager`, odometry and the mission manager latch the stop; those on the camera and the LiDAR report. Fall detection from pelvis height and tilt. Mode-dependent speed limits (reduced while carrying). Nav2 `collision_monitor` slowdown and stop polygons. Publishes its events and diagnostics. |
+| **T1 Controller** | `ros2_control` (L1/L2)            | One control cycle | Torque clamps in the HAL; joint-rate clamps; `/cmd_vel` timeout → zero velocity; joint ownership, so no joint is double-commanded. The walking policy ramps in over 2 s, holds the captured pose on invalid input and zeroes its command on an E-stop. *Planned for P4:* a chained safety controller that detects a fall and switches STRICT to the freeze controllers. Until then, the Gate 3 test monitor latches the E-stop on a fall and the runner ends the trial.                                                                                                                                                                                                                                  |
+| **T2 Supervisor** | `hl_safety` node, its own process | ≤ 20 ms          | Operator E-stop (a Foxglove service call to `/hl/safety/set_estop`) → latched `/hl/safety/estop` lock, an arm freeze (one STRICT switch to the freeze controllers, retried until confirmed) and a braking base: the locomotion controller reads the lock itself and stops within one braking distance. The `cmd_vel` gate closes as well. Heartbeat watchdogs on `controller_manager`, odometry and the mission manager latch the stop; those on the camera and the LiDAR report. The velocity gate in `hl_navigation` limits the robot to 0.3 m/s while it carries a box. Nav2 `collision_monitor` slowdown and stop polygons. Publishes its events and diagnostics. |
 | **T3 Mission**    | BT and mission manager              | One BT tick       | The mission manager reads the stop lock before every tick and pauses the mission. Per-skill timeouts. Bounded retries. A **safe abort** subtree: bring a held box back to the table, lower the arms, report.                                                                                                                                                                                                                         |
 
 **Rules**
 
 - T2 never depends on T3. Resetting the stop lock is an explicit operator action, `/hl/safety/reset`.
 - A stop pauses the mission. The reset only permits motion; the robot moves again only after a separate resume, `/hl/mission/resume`. The mission manager refuses a resume and new missions until the reset.
-- In L2 and later, a fall ends the trial and the simulation is reset.
+- While walking, a fall ends the trial and the simulation is reset. Today the Gate 3 test monitor detects the fall, not `hl_safety`.
 - Four losses latch the stop after 1.5 s: joint states, a safe controller set, odometry, and the mission manager during a mission. Nobody else would react to them.
 - Two losses are only reported, as `PERCEPTION_LOST`: the camera detector and the LiDAR cloud. Their users already react: the mission step fails, and the collision monitor holds the robot. The approach and the retreat count a lost cloud as an obstacle and stop.
 - The approach and the retreat bypass the collision monitor, because they work 0.30 m from the furniture. They check the LiDAR cloud themselves: any point in a zone around the robot that the map does not explain stops the robot (`hl_locomotion_skills/clearance.py`).
@@ -438,7 +438,7 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | Odometry lost | heartbeat, 1.5 s | Stop lock: the base brakes, the arms freeze and the mission pauses; it continues after a reset and a resume | Only when the operator cancels |
 | Operator E-stop | `/hl/safety/set_estop` | As above | Only when the operator cancels |
 | Mission manager lost | heartbeat, 1.5 s | Stop lock: the base brakes and the arms freeze | The mission is lost; the operator restarts the stack |
-| Fall (L2 and later) | pelvis height or tilt | T1 freeze; the simulation is reset | The trial ends |
+| Fall (walking) | pelvis height or tilt, in the test monitor `p3_monitor.py` | E-stop lock; the runner ends the trial and resets the simulation. A T1 freeze is planned for P4 | The trial ends |
 
 `hl_gazebo/faults.py` injects these faults at seeded moments, and the fault campaign checks each end ([results](performance/p2_recovery.md)).
 
@@ -446,13 +446,14 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 
 ## 10. Observability, data and experiments
 
-**Live monitoring (`hl_monitoring`).** `foxglove_bridge` (WebSocket) serves three versioned Foxglove layouts:
+**Live monitoring (`hl_monitoring`).** `foxglove_bridge` (WebSocket) serves four versioned Foxglove layouts:
 
 | Layout                | Audience               | Contents                                                                                                                                                              |
 | --------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Engineering** | Developers             | 3D view (robot model, TF, point cloud, costmaps, planned paths, MoveIt trajectories, `/hl/objects`), camera views, joint plots, controller states, `/diagnostics` |
 | **Mission**     | Test operators         | Mission state, current BT node and phase, events log, safety state, E-stop and pause buttons (service calls)                                                          |
 | **Stakeholder** | Project leads, industry partners | Camera and 3D view, a mission progress bar, live KPI table, locomotion and grasp mode badges                                                                          |
+| **Walking**    | Project leads, industry partners | Replay of a walking mission: 3D view with LiDAR cloud, costmap and AMCL pose, head camera, IMU rotation rates, commanded and measured velocity, mission steps         |
 
 **Recording.**
 
@@ -490,21 +491,21 @@ humanoid-logistics/
 └── src/
     ├── hl_bringup/            # top-level launch: locomotion_mode, grasp_mode, object_source, world, headless
     ├── hl_description/        # G1 29-DoF xacro (from unitree_ros), sensors, ros2_control tags, pinned/planar/floating variants
-    ├── hl_gazebo/             # seeded worlds (P1 cell, P2 warehouse), box models, grasp assist, bridge config
-    ├── hl_gz_plugins/         # hl_gz_lowcmd_system (PD HAL), scenario randomiser
+    ├── hl_gazebo/             # seeded worlds (P1 cell, P2 warehouse, P3 hall), scenario randomiser, fault injector, box models, grasp assist
+    ├── hl_gz_plugins/         # hl_gz_lowcmd_system (PD HAL)
     ├── hl_common/             # start, stop and bounded teardown of the Python nodes
-    ├── hl_control/            # controller configs; planar base, policy, safety and freeze controllers; policy ONNX files
-    ├── hl_state_estimation/   # odom / TF: ground truth, virtual-joint odometry, EKF
-    ├── hl_perception/         # P1 sim-ground-truth and ArUco+depth sources; later learned detectors
-    ├── hl_navigation/         # Nav2 (MPPI, omnidirectional), floor map, LiDAR filter, collision monitor, cmd_vel gate
-    ├── hl_moveit_config/      # P1 SRDF, named postures, OMPL and Pilz planners
-    ├── hl_manipulation/       # P1 Pick / Place / SetPosture actions and holding/placement checks
+    ├── hl_control/            # controller configs; planar base, policy and freeze controllers; pinned policy download
+    ├── hl_state_estimation/   # odom / TF: ground truth, virtual-joint odometry, leg odometry and EKF
+    ├── hl_perception/         # ground-truth and ArUco+depth sources
+    ├── hl_navigation/         # Nav2 (MPPI, omnidirectional), AMCL, floor map, LiDAR filter, collision monitor, cmd_vel gate
+    ├── hl_moveit_config/      # SRDF, named postures, OMPL and Pilz planners
+    ├── hl_manipulation/       # Pick / Place / SetPosture actions and holding/placement checks
     ├── hl_locomotion_skills/  # ApproachObject and Retreat, next to the furniture
     ├── hl_orchestration/      # mission manager, stationary and delivery trees, recovery, pause and resume
-    ├── hl_safety/             # P1 E-stop lock and controller/joint-state watchdog
+    ├── hl_safety/             # E-stop lock, reset rules and heartbeat watchdogs
     ├── hl_monitoring/         # Foxglove layouts, MCAP profiles and KPI logger
-    ├── hl_experiments/        # P1 grasp spike and seeded mission campaign tools
-    └── hl_msgs/               # P1 mission/skill actions, status/events and E-stop service
+    ├── hl_experiments/        # seeded campaign runners and reporters for P1–P3, walking monitor
+    └── hl_msgs/               # mission and skill actions, status and events, E-stop and object-check services
 ```
 
 **Testing conventions**
@@ -522,8 +523,8 @@ humanoid-logistics/
 
 - Replace `hl_gz_lowcmd_system` with a `ros2_control` hardware interface that writes `rt/lowcmd` and reads `rt/lowstate` (`unitree_sdk2` / `unitree_ros2`).
 - Replace the ground-truth sources with `livox_ros_driver2`, `realsense2_camera` and LiDAR odometry. On the real robot, `hl_object_pose_source` refuses `sim_ground_truth`.
-- Validate the safety controller's blend ramp and the T2 watchdogs on a gantry before the robot stands free.
-- Everything above L1 stays as it is.
+- Validate the policy's ramp-in, a fall detector in the control loop and the T2 watchdogs on a gantry before the robot stands free.
+- Everything above the HAL layer (L1) stays as it is.
 
 **Enterprise extension** (P5):
 
@@ -544,8 +545,8 @@ The layering above keeps all of these as additions, not rewrites.
 | ADR-1  | **ROS 2 Jazzy + Gazebo Harmonic**, Ubuntu 24.04, pinned in Docker                                                                                          | Supported binary pair (`ros-jazzy-gz-ros2-control`). Jazzy is supported to 2029. grove-g1, MoveIt 2 and Nav2 are proven on Jazzy. Re-evaluate Lyrical + Jetty after the MVP. | Accepted               |
 | ADR-2  | **Gazebo is the only runtime simulator.** Policies are imported as ONNX.                                                                                   | Project requirement and user decision. Any training happens in an external tool and is not part of the demonstrator runtime.                                                   | Accepted               |
 | ADR-3  | **G1 29-DoF (rev 1.0, rubber hands in the MVP), two-handed squeeze grasp, RL lower body plus MoveIt upper body, joint ownership through `ros2_control`** | Hand and payload limits; a decoupled design is established in the literature (2603.14308, grove-g1); modular.                                                                  | Accepted               |
-| ADR-4  | **Custom Gazebo PD system plugin** that emulates `rt/lowcmd` (q, dq, kp, kd, τ)                                                                         | Imported policies and the real robot use motor PD. Makes controllers portable between simulation and robot.                                                                    | Accepted; verified in P0 ([G0 report](gates/G0_report.md)) |
-| ADR-5  | **Locomotion modes L0–L3 behind `/cmd_vel`.** The MVP runs on L1.                                                                                       | Dynamic walking in Gazebo is unproven. Keeps the end-to-end mission independent of the riskiest capability.                                                                    | Accepted               |
+| ADR-4  | **Custom Gazebo PD system plugin** that emulates `rt/lowcmd` (q, dq, kp, kd, τ)                                                                         | Imported policies and the real robot use motor PD. Makes controllers portable between simulation and robot.                                                                    | Accepted; verified in P0 ([Gate 0 report](gates/G0_report.md)) |
+| ADR-5  | **Four locomotion modes behind `/cmd_vel`: pinned, planar base, walking, walking with payload.** The MVP runs on the planar base.                        | Dynamic walking in Gazebo is unproven. Keeps the end-to-end mission independent of the riskiest capability.                                                                    | Accepted               |
 | ADR-6  | **Skills are actions; BT.CPP v4 orchestrates; the mission manager owns state**                                                                             | Cancellable, observable, and composable with recovery subtrees.                                                                                                                | Accepted               |
 | ADR-7  | **foxglove_bridge + rosbag2 MCAP + diagnostics + `/hl/events`**                                                                                          | One toolchain for live and recorded data. MCAP keeps the custom message definitions.                                                                                           | Accepted               |
 | ADR-8  | **Grasp modes *physics* and *assisted*, tagged in every KPI record**                                                                                   | Harmonic has no grasp plugin. Reporting both is honest and makes the gap visible.                                                                                              | Accepted               |

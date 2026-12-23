@@ -2,7 +2,7 @@
 
 Two-handed box handling for the G1, pinned or on the planar base. The package provides MoveIt-backed Pick, Place and SetPosture actions, assisted and physics grasp modes, collision-scene management, and ground-truth verification of holding and placement.
 
-The [G1 report](../../docs/gates/G1_report.md) links the matched trials and acceptance evidence.
+The [Gate 1 report](../../docs/gates/G1_report.md) links the matched trials and acceptance evidence.
 
 ## The palms squeeze a box from its two side faces
 

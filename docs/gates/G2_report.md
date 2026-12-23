@@ -1,4 +1,4 @@
-# P2 passes G2 with 50 of 50 deliveries and 65 of 65 faults as expected
+# P2 passes Gate 2 with 50 of 50 deliveries and 65 of 65 faults as expected
 
 The robot delivered 50 of 50 boxes on seeds 100–149, around two unknown obstacles per hall, after a median of 68.65 s. Of 65 missions with an injected fault, all 65 ended as expected. The measured criteria pass with margin, so P2 can close and the MVP is complete.
 
@@ -100,6 +100,8 @@ python3 scripts/run_fault_campaign.py --workers 2 --first-seed 100 --output buil
 ```
 
 The deliveries took 3076 s of run time with two workers, and the faults took 77 min. The CSV paths are relative to the copied tree, `build/campaigns/g2_final/`, which stays on the measurement host.
+
+The CSV and JSON files below are in git, and they carry a SHA-256 hash of every recording. The MCAP recordings are not published. Rerunning the commands regenerates them with the same seeds, but not with the same bytes.
 
 ## Evidence
 

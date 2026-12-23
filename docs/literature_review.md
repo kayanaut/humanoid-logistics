@@ -1,8 +1,8 @@
 # Literature and Technology Review
 
 **Project:** Connected Humanoid Logistics Simulation (Unitree G1, ROS 2, Gazebo, Foxglove)
-**Status:** v0.1, 2026-12-07
-**Companion documents:** [architecture.md](architecture.md) · [roadmap.md](roadmap.md) · [project_context.md](project_context.md)
+**Status:** v0.1, 2026-12-07. The review describes the field as of that date and is not kept current; one note from Gate 3 follows §4.
+**Companion documents:** [architecture.md](architecture.md) · [roadmap.md](roadmap.md) · [original brief](archive/project_context.md)
 
 This review collects the state of the art that matters for a Gazebo-based G1 demonstrator that detects a box, picks it up, carries it and places it in a truck. Sources were checked in December 2026. Repository status and licenses come from the GitHub API on 2026-12-07. Claims taken from vendor press material are marked as such.
 
@@ -79,6 +79,8 @@ This review answers five questions:
 - The Open Robotics forum threads on humanoids in Gazebo ([1](https://discourse.openrobotics.org/t/humanoid-simulation-using-ros2-jazzy-and-gazebo-harmonic/51156), [2](https://discourse.openrobotics.org/t/is-there-a-ros-2-gazebo-project-for-humanoids-robots/41094)) report no stable biped walking.
 
 > **Consequence:** dynamic G1 walking in Gazebo is unproven. It has to be an advanced milestone behind a go/no-go gate, which matches the project's own constraint, and the MVP must not depend on it.
+
+> **Note of 2026-12-23.** This project's Gate 3 is the first G1 walk in Gazebo Harmonic that this review found: 20 of 20 course trials without a fall, with the unchanged AGILE policy ([Gate 3 report](gates/G3_report.md)). The review has not searched again since 2026-12-07.
 
 ---
 
@@ -175,7 +177,7 @@ This review answers five questions:
 |---|---|---|
 | I-1 | No G1 integration for Jazzy + Harmonic exists | Treat it as our own work package: `hl_description` and `hl_gz_plugins` (architecture §6, roadmap P0) |
 | I-2 | Learned policies expect motor-level PD | Custom Gazebo PD system plugin that emulates `rt/lowcmd` (ADR-4) |
-| I-3 | Dynamic walking in Gazebo is unproven | Locomotion modes L0–L3 behind a single `/cmd_vel` interface. The MVP runs on L1 (kinematic base); L2 is gated (ADR-5, gate G3). |
+| I-3 | Dynamic walking in Gazebo is unproven | Locomotion modes (pinned, planar base, walking, walking with payload) behind a single `/cmd_vel` interface. The MVP runs on the planar base; walking is gated (ADR-5, Gate 3). |
 | I-4 | Decoupled "RL legs + planned arms" is an established pattern | MoveIt 2 for the arms, a policy for the legs, and joint ownership enforced by `ros2_control` (ADR-3) |
 | I-5 | G1 hands and payload limits | 29-DoF G1, two-handed squeeze grasp, box ≤ 2 kg in the MVP (ADR-3) |
 | I-6 | Grasp physics in Harmonic | Physics-only and assisted grasp modes, both reported in the KPIs (ADR-8) |

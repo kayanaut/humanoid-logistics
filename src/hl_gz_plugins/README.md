@@ -3,7 +3,7 @@
 `hl_gz_lowcmd_system` is the motor-level hardware abstraction (HAL) of the simulated G1 (ADR-4). It turns Unitree `rt/lowcmd`-style commands (q, q̇, τ, kp, kd) into joint torques on every 1 ms physics step. Controllers and imported policies therefore drive a motor PD loop, as on the real robot.
 
 **Status:** P0, implemented; all 29 joints pass the step-response test (`hl_bringup`).
-**Later:** P1: scenario randomiser. P3: actuator alignment with the policy contract (WP3.3).
+**Later:** actuator alignment with the policy contract (WP3.3), which P3 planned but did not run. The scenario randomiser lives in `hl_gazebo`.
 
 ## The HAL evaluates the motor law at the physics rate
 

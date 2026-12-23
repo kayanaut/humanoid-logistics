@@ -1,4 +1,4 @@
-# P1 passes G1 with 48 successful missions across 50 seeds
+# P1 passes Gate 1 with 48 successful missions across 50 seeds
 
 Advance to P2 with assisted grasp, fiducial perception and both sensors enabled. The pinned robot completed 48 of 50 seeded missions, or 96%. Two failed in controller execution above the shelf.
 
@@ -40,10 +40,12 @@ Both seeds passed separate two-worker diagnostics at 25% and 55% scaling for thi
 
 The robot used a right-wrist attachment and coordinated both hands. The headless simulation rendered the RGB-D camera and GPU LiDAR. Each trial checked nonempty RGB, depth and point-cloud messages.
 
-The lean recordings retain perception outputs and ground truth. They omit raw sensor streams. A separate ground-truth, sensorless physics diagnostic on seed 0 stopped at 3 mm squeeze clearance against a 5 mm requirement. Contact tuning later removed this stop with a 0.01 m squeeze.
+The lean recordings retain perception outputs and ground truth. They omit raw sensor streams. A separate ground-truth physics diagnostic on seed 0 stopped at 3 mm squeeze clearance against a 5 mm requirement. Contact tuning later removed this stop with a 0.01 m squeeze.
 
 A separate native Gazebo stop experiment did not resolve shutdown hangs. Two of four trials still required forced stops, and one other trial timed out during attachment. The runner retains its original signal handling for Gazebo.
 
 Use the [frozen settings](evidence/p1/snapshot.json) and [campaign procedure](../performance/p1_campaign_speedup.md) to reproduce the measurements. The original source archive, logs, MCAPs and action outputs remain under `build/p1_work/g1a/` on the measurement host. The CSV paths are relative to the repository root.
+
+The CSV and JSON files are in git, and they carry a SHA-256 hash of every recording. The MCAP recordings are not published. Rerunning the procedure regenerates them with the same seeds, but not with the same bytes.
 
 The [verified KPI report](evidence/p1/verified.json) includes the retry history and the independent recording audit. Check each local recording against its SHA-256 digest in the [verified CSV](evidence/p1/verified.csv). Slurm allocation, rendering and queue-inclusive throughput remain unverified.

@@ -23,7 +23,10 @@ controller_server:
     goal:
       plugin: nav2_controller::SimpleGoalChecker
       stateful: true
-      xy_goal_tolerance: 0.10      # m: the approach skill corrects this
+      # 0.10 m stalled the robot 0.124 m from a goal: the last lateral corrections of
+      # 0.04-0.05 m/s fall in the dead zone of the walking policy. 0.15 m plus up to 0.10 m of
+      # localization error stays inside the 0.25 m ground-truth arrival check of the trials.
+      xy_goal_tolerance: 0.15      # m: the approach skill corrects the rest
       yaw_goal_tolerance: 0.10     # rad
     FollowPath:
       plugin: nav2_mppi_controller::MPPIController
@@ -269,6 +272,50 @@ map_server:
     topic_name: /map
     frame_id: map
 
+# Loaded only with localization:=amcl. It matches the planar scan of the LiDAR filter against
+# the walls, pillars and racks of the map and publishes map -> odom.
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    global_frame_id: map
+    scan_topic: /hl/navigation/scan
+    map_topic: /map
+    robot_model_type: nav2_amcl::OmniMotionModel   # the walking robot also steps sideways
+    alpha1: 0.2
+    alpha2: 0.2
+    alpha3: 0.2
+    alpha4: 0.2
+    alpha5: 0.2
+    laser_model_type: likelihood_field
+    laser_min_range: 0.3
+    laser_max_range: 30.0
+    laser_likelihood_max_dist: 2.0
+    max_beams: 90
+    sigma_hit: 0.2
+    z_hit: 0.5
+    z_rand: 0.5
+    min_particles: 500
+    max_particles: 2000
+    pf_err: 0.05
+    pf_z: 0.99
+    resample_interval: 1
+    recovery_alpha_fast: 0.0
+    recovery_alpha_slow: 0.0
+    update_min_d: 0.10           # m: a correction every 0.25 s at full speed
+    update_min_a: 0.10           # rad
+    do_beamskip: false
+    tf_broadcast: true
+    # map -> odom is stamped this far ahead, so lookups at "now" succeed between 10 Hz scans.
+    transform_tolerance: 0.5
+    save_pose_rate: 0.5
+    first_map_only: true
+    # The P3 robot spawns at the origin of the map (sim.launch.py base_pose).
+    set_initial_pose: true
+    always_reset_initial_pose: false
+    initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}
+
 lifecycle_manager_navigation:
   ros__parameters:
     use_sim_time: true
@@ -276,4 +323,4 @@ lifecycle_manager_navigation:
     # No bonds: they would report a dead server, but a dead server ends this process. At shutdown
     # they would make the manager call servers that are already gone.
     bond_timeout: 0.0
-    node_names: [collision_monitor, map_server, controller_server, planner_server, bt_navigator]
+    # node_names comes from src/nav2_servers.cpp: the servers it loaded, in their start order.

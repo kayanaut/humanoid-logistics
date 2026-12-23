@@ -2,7 +2,7 @@
 
 Three speed-step and three ramp trials completed without falls. Their unsupported planar RMSE
 ranged from 0.089–0.094 m/s, and their minimum RTF ranged from 0.985–0.988. The profile-level
-RMSE passes the 0.1 m/s G3 limit, but the lowest step did not produce useful motion.
+RMSE passes the 0.1 m/s Gate 3 limit, but the lowest step did not produce useful motion.
 
 ## The speed steps show a repeatable linear response above 0.1 m/s
 
@@ -64,4 +64,4 @@ ros2 run hl_experiments run_p3_pilot.py --profile turn_step --trials 3 \
 ```
 
 The alignment and velocity measurements remain diagnostic. The ankle-link slip proxy also needs
-Gazebo contact validation before P3 can claim ground-relative foot slip or pass G3.
+Gazebo contact validation before P3 can claim ground-relative foot slip or pass Gate 3.

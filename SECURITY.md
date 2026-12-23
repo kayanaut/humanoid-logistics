@@ -10,4 +10,4 @@ A setting that opens one of these interfaces to the network is a security-releva
 
 ## Only the latest version on `main` receives fixes
 
-The project has no releases yet. Fixes land on `main`.
+Fixes land on `main` and reach users with the next release. Older releases, from v0.1.0 to v2.0.0, receive no backports; see [docs/releases](docs/releases/).

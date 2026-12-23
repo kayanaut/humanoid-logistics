@@ -14,10 +14,12 @@
 """
 Nav2 on the planar base: floor map, planner, MPPI controller and collision monitor.
 
-    ros2 launch hl_navigation navigation.launch.py map:=<map.yaml>
+    ros2 launch hl_navigation navigation.launch.py map:=<map.yaml> [localization:=none|amcl]
 
 Nav2 serves /navigate_to_pose. The collision monitor takes the velocities of the controller, slows
-the robot down in front of an obstacle and publishes /cmd_vel_nav for the velocity gate.
+the robot down in front of an obstacle and publishes /cmd_vel_nav for the velocity gate. With
+localization:=amcl, AMCL matches the planar LiDAR scan against the map and publishes map -> odom;
+hl_state_estimation then leaves that transform out.
 
 All servers share one process, which loads them itself (src/nav2_servers.cpp). As separate
 processes they sometimes never started, because an answer between two processes got lost. There is
@@ -31,7 +33,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 KEEP_LOADED = ('liblayers.so', 'libmppi_controller.so', 'libnav2_lifecycle_manager_core.so')
@@ -43,6 +45,8 @@ def generate_launch_description():
         DeclareLaunchArgument('map', description='map.yaml of the hall'),
         DeclareLaunchArgument('params', default_value=str(config / 'nav2.yaml'),
                               description='Nav2 parameter file'),
+        DeclareLaunchArgument('localization', default_value='none', choices=['none', 'amcl'],
+                              description='amcl: localize on the map and own map -> odom'),
         DeclareLaunchArgument('cmd_vel_shaping', default_value='false',
                               choices=['true', 'false'],
                               description='Raise sub-dead-zone P3 correction commands before '
@@ -59,10 +63,13 @@ def generate_launch_description():
                 'minimum_angular_z': LaunchConfiguration('minimum_angular_z'),
                 'input_deadband': LaunchConfiguration('input_deadband'),
             }]),
-        Node(package='hl_navigation', executable='lidar_filter.py', output='screen'),
+        Node(package='hl_navigation', executable='lidar_filter.py', output='screen',
+             parameters=[{'scan_enabled': PythonExpression(
+                 ["'", LaunchConfiguration('localization'), "' == 'amcl'"])}]),
         # Without a name here: it would rename every server in the process.
         Node(
             package='hl_navigation', executable='nav2_servers', output='screen',
+            arguments=['--localization', LaunchConfiguration('localization')],
             parameters=[LaunchConfiguration('params'), {
                 'yaml_filename': LaunchConfiguration('map'),
                 'default_nav_to_pose_bt_xml': str(config / 'navigate.xml')}],

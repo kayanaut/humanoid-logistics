@@ -2,7 +2,7 @@
 
 Nav2 now walks the robot between the table, the truck and its starting place. Each hall held two obstacles that are missing from the map. The robot delivered 20 of 20 boxes, touched no obstacle and returned to its start after a median of 86.8 s of simulation time.
 
-The first delivery followed fixed waypoints through an empty hall. This milestone replaces them with Nav2 and adds the way back. Gate G2 then repeated the delivery on 50 unused seeds, and all 50 succeeded ([G2 report](../gates/G2_report.md)).
+The first delivery followed fixed waypoints through an empty hall. This milestone replaces them with Nav2 and adds the way back. Gate 2 then repeated the delivery on 50 unused seeds, and all 50 succeeded ([Gate 2 report](../gates/G2_report.md)).
 
 [![Floor plan of three deliveries: the robot walks from the start to the table, around two obstacles to the truck, and back to the start](../media/p2/navigation_tracks.png)](../media/p2/navigation_tracks.png)
 
@@ -60,7 +60,7 @@ The mission times do not depend on this factor, because every deadline of a skil
 
 The box arrived 20.3 s later than in the [first delivery](p2_first_delivery.md), which took 47.2 s. The walk to the truck causes 16.3 s of that, because the obstacles stand on the direct way. In 14 of 20 halls of the second run, the robot took the long way past its start: about 5 m instead of 2.2 m in a straight line.
 
-## Gate G2 allows 75 s until the box is delivered
+## Gate 2 allows 75 s until the box is delivered
 
 The project owner set the target on 2026-12-16 ([question Q6](../roadmap.md#8-open-questions)). The median time until the robot has checked the delivered box may reach 75 s of simulation time, with two unknown obstacles. This leaves 7.5 s above today's 67.5 s. The target applies to the median: one of the 20 missions needed 75.8 s.
 
@@ -78,7 +78,7 @@ This table comes from the second run; the analysis of the final run follows.
 
 Clearance is the gap between the footprint, with its arms and the box, and the nearest object. The closest pass was at the table, on the way out with the box. The unknown obstacles were rarely the nearest object: the table or the truck was closer in 48 of 60 walks.
 
-The scene model of this run did not contain the wheels of the truck, which reach 0.2 m beyond the deck. With the wheels in the model, the 50 walks back of gate G2 passed the left wheel at a median of 6.7 cm and at least 2.9 cm ([G2 report](../gates/G2_report.md#the-robot-passed-every-obstacle-without-contact-with-small-margins-at-the-truck-wheel)).
+The scene model of this run did not contain the wheels of the truck, which reach 0.2 m beyond the deck. With the wheels in the model, the 50 walks back of Gate 2 passed the left wheel at a median of 6.7 cm and at least 2.9 cm ([Gate 2 report](../gates/G2_report.md#the-robot-passed-every-obstacle-without-contact-with-small-margins-at-the-truck-wheel)).
 
 ## Nav2 proved itself before it joined the mission
 
@@ -103,7 +103,7 @@ The 28 successful starts ended 4–8 mm from the goal. Nav2's tolerance therefor
 - **The robot knows its position exactly.** The virtual joints supply the position without drift, so this report says nothing about localization.
 - **The obstacles stand still.** The only moving obstacle so far is the wall in the [recovery report](p2_recovery.md).
 - **Nav2 does not guard the last 0.5 m.** The approach and the retreat move at 0.25 m/s at most without the collision monitor. They read the LiDAR cloud themselves (hazard H22, [ADR-16](../architecture.md#13-architecture-decision-records-adr-log)).
-- **The seeds of this report are known.** Seeds 0–19 guided our tuning. Gate G2 used seeds 100–149.
+- **The seeds of this report are known.** Seeds 0–19 guided our tuning. Gate 2 used seeds 100–149.
 - **Gazebo sometimes does not stop by itself.** It ignored the stop signals after seeds 11 and 18 of the final run, and Launch had to kill it. Both missions had already ended, and the cause is still unknown.
 
 ## Reproduce the deliveries from a copied tree

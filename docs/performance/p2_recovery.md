@@ -1,6 +1,6 @@
 # The robot recovers from injected faults, and an E-stop only pauses the mission
 
-We injected ten faults into 60 seeded deliveries on seeds 0–9, and all 60 ended as expected (95% Wilson interval 94–100%). Gate G2 repeated eleven faults on unused seeds, and all 65 missions ended as expected ([G2 report](../gates/G2_report.md)). An earlier campaign stopped at 22 of 25 missions, and two missions failed for a cause that the retry fix removed (see below).
+We injected ten faults into 60 seeded deliveries on seeds 0–9, and all 60 ended as expected (95% Wilson interval 94–100%). Gate 2 repeated eleven faults on unused seeds, and all 65 missions ended as expected ([Gate 2 report](../gates/G2_report.md)). An earlier campaign stopped at 22 of 25 missions, and two missions failed for a cause that the retry fix removed (see below).
 
 The first delivery could not recover: after one failed step the mission ended, sometimes with the box in the air. Now every failure has a bounded recovery, a failure code and a safe end. The [recovery matrix](../architecture.md#94-recovery-matrix) lists them all.
 
@@ -133,7 +133,7 @@ The sixth campaign produced the 60 results above. Its real-time factor had a med
 
 ## Limits
 
-- **The first campaign used known seeds.** Seeds 0–9 guided our tuning. The G2 campaign repeated the faults on seeds 100–104 and 100–109, and all 65 missions ended as expected.
+- **The first campaign used known seeds.** Seeds 0–9 guided our tuning. The Gate 2 campaign repeated the faults on seeds 100–104 and 100–109, and all 65 missions ended as expected.
 - **Small numbers per fault.** Five of five leaves a 95% Wilson interval of 57–100% for a single fault.
 - **A cancel can still collide with an E-stop.** If an operator cancels within about 10 ms of a stop, MoveIt may lose the end of its move. The arms stay frozen, but the stack then needs a restart.
 - **A box on the floor stays there.** The robot can pick only from table height, so it stops and reports `DROP`.
@@ -162,7 +162,7 @@ scripts/dev.sh run "ros2 launch hl_bringup p2.launch.py seed:=1 fault:=path_bloc
 | File | Content |
 |---|---|
 | [faults.csv](../gates/evidence/p2/faults.csv) · [faults.json](../gates/evidence/p2/faults.json) | the 60 missions of the fourth campaign, before the new E-stop rule |
-| [g2_faults.csv](../gates/evidence/p2/g2_faults.csv) · [g2_faults.json](../gates/evidence/p2/g2_faults.json) | the 65 missions of gate G2 on seeds 100–109, with the pallet fault |
+| [g2_faults.csv](../gates/evidence/p2/g2_faults.csv) · [g2_faults.json](../gates/evidence/p2/g2_faults.json) | the 65 missions of Gate 2 on seeds 100–109, with the pallet fault |
 | [faults_first_pausing_stop.csv](../gates/evidence/p2/faults_first_pausing_stop.csv) | the first ten missions with a pausing E-stop, with the failed seeds 2 and 7 |
 | [estop_during_pick.json](../gates/evidence/p2/estop_during_pick.json) · [planar_base_full_mission.json](../gates/evidence/p2/planar_base_full_mission.json) | stops during the lift and during both walks |
 | [faults.py](../../src/hl_gazebo/hl_gazebo/faults.py) | the faults, their moments and their expected ends |

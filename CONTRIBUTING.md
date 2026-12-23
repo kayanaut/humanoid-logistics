@@ -8,7 +8,7 @@ The host needs Linux, Docker, an NVIDIA GPU with the NVIDIA container toolkit, a
 
 ```bash
 scripts/dev.sh image     # build the development image (about 6 GB)
-scripts/dev.sh build     # build the workspace
+scripts/dev.sh build     # build the workspace; downloads the walking policy and checks its SHA-256
 ```
 
 The [runbook](docs/runbooks/dev_environment.md) explains daily work, isolation settings and known problems.
@@ -19,7 +19,7 @@ The [runbook](docs/runbooks/dev_environment.md) explains daily work, isolation s
 |---|---|---|
 | `scripts/dev.sh test` | always: unit tests and linters of all packages | under 1 min after a build |
 | `scripts/dev.sh ci` | before you open the pull request: the CI job on a clean copy | about 3 min |
-| `scripts/dev.sh sim-test hl_bringup` | when you change the model, the PD plugin, controllers or launch files | about 10 min |
+| `scripts/dev.sh sim-test hl_bringup` | when you change the model, the PD plugin, controllers or launch files | about 20 min |
 
 CI runs the first two on GitHub. Simulator tests need a GPU, so state in the pull request that you ran them and attach their result.
 

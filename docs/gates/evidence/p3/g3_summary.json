@@ -1,0 +1,30 @@
+{
+  "gate": "G3",
+  "g3_checks": {
+    "course_gate_passed": true,
+    "station_mission_gate_passed": true
+  },
+  "g3_pass": true,
+  "course_campaign": "docs/gates/evidence/p3/g3_course.json",
+  "station_campaign": "docs/gates/evidence/p3/g3_stations.json",
+  "course_gate_checks": {
+    "course_is_at_least_20_m_with_4_turns": true,
+    "at_least_20_independent_course_trials": true,
+    "every_course_trial_completed": true,
+    "no_falls": true,
+    "mcap_recording_for_every_trial": true,
+    "averaged_velocity_rmse_below_0p1_m_s": true,
+    "minimum_rtf_at_least_0p5": true
+  },
+  "station_gate_checks": {
+    "at_least_20_independent_station_trials": true,
+    "no_falls": true,
+    "mcap_recording_for_every_trial": true,
+    "station_navigation_success_at_least_90_percent": true
+  },
+  "course_trials_started": 20,
+  "station_trials_started": 20,
+  "course_fall_count": 0,
+  "station_fall_count": 0,
+  "station_navigation_success_rate": 0.95
+}

@@ -13,7 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Release the P3 support after a five-second ramp and navigate a repeatable course."""
+"""
+Release the P3 support after a five-second ramp and navigate a repeatable course.
+
+A goal succeeds only if Nav2 (or the mission) reports success and simulator ground truth puts the
+robot within the arrival tolerance of the goal. A success that ground truth contradicts ends the
+trial as false_arrival: the localization, not the walking, missed the goal.
+"""
 
 import argparse
 import json
@@ -22,26 +28,39 @@ import pathlib
 import sys
 import time
 
-from action_msgs.msg import GoalStatus
+from action_msgs.msg import GoalStatus, GoalStatusArray
+from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped
 from hl_msgs.action import ExecuteMission
 from lifecycle_msgs.msg import TransitionEvent
 from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
-from p3_course import DEFAULT_COURSE, parse_waypoint
+from p3_course import (arrival, ARRIVAL_TOLERANCE_M, ARRIVAL_YAW_TOLERANCE_RAD, DEFAULT_COURSE,
+                       first_message_time, LIDAR_TIMEOUT_S, parse_waypoint, station_goals)
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import JointState, PointCloud2
 from std_msgs.msg import Empty, String
+import yaml
+
+GROUND_TRUTH_MAX_AGE_S = 0.5    # sim time; ground truth arrives at 50 Hz
+MISSION_ARRIVAL_WAIT_S = 1.0    # wall time for the last Nav2 status after the mission result
+
+
+def yaw_of(orientation):
+    return math.atan2(2.0 * (orientation.w * orientation.z + orientation.x * orientation.y),
+                      1.0 - 2.0 * (orientation.y ** 2 + orientation.z ** 2))
 
 
 class NavigationTrial(Node):
 
     def __init__(self, output, waypoints, runs, startup_timeout, goal_timeout,
-                 lidar_timeout, mission_mode):
+                 lidar_timeout, mission_mode, ground_truth_topic='/hl/p3/ground_truth/odom',
+                 station_goals=(), arrival_tolerance_m=ARRIVAL_TOLERANCE_M,
+                 arrival_yaw_tolerance_rad=ARRIVAL_YAW_TOLERANCE_RAD):
         super().__init__('p3_navigation_trial')
         self.output = pathlib.Path(output)
         self.output.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +81,7 @@ class NavigationTrial(Node):
         self.odom_ready = False
         self.lidar_ready = False
         self.lidar_messages = 0
+        self.lidar_first_wall_s = None
         self.nav2_active = False
         self.nav2_state_future = None
         self.nav2_state_requested_at = None
@@ -78,6 +98,14 @@ class NavigationTrial(Node):
         self.finished = False
         self.result = 'running'
         self.goal_results = []
+        self.station_goals = station_goals
+        self.arrival_tolerance_m = arrival_tolerance_m
+        self.arrival_yaw_tolerance_rad = arrival_yaw_tolerance_rad
+        self.ground_truth_pose = None
+        self.ground_truth_sim_ns = None
+        self.succeeded_goal_ids = set()
+        self.station_arrivals = []
+        self.mission_pending = None
         action_name = '/hl/mission/execute' if mission_mode else '/navigate_to_pose'
         self.client = ActionClient(self, self.action_type, action_name)
         self.nav2_state_client = self.create_client(GetState, '/bt_navigator/get_state')
@@ -89,6 +117,13 @@ class NavigationTrial(Node):
         self.create_subscription(Odometry, '/odom', self.on_odom, 10)
         self.create_subscription(PointCloud2, '/hl/navigation/points', self.on_lidar,
                                  qos_profile_sensor_data)
+        self.create_subscription(Odometry, ground_truth_topic, self.on_ground_truth, 10)
+        if mission_mode:
+            # The mission's own NavigateToPose goals: the k-th success is the k-th station goal.
+            status_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE,
+                                    durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            self.create_subscription(GoalStatusArray, '/navigate_to_pose/_action/status',
+                                     self.on_nav2_status, status_qos)
         self.timer = self.create_timer(0.05, self.tick)
 
     def on_support(self, message):
@@ -106,7 +141,41 @@ class NavigationTrial(Node):
     def on_odom(self, _message):
         self.odom_ready = True
 
+    def on_ground_truth(self, message):
+        pose = message.pose.pose
+        self.ground_truth_pose = (pose.position.x, pose.position.y, yaw_of(pose.orientation))
+        self.ground_truth_sim_ns = self.get_clock().now().nanoseconds
+
+    def current_ground_truth(self):
+        """Return the ground-truth pose if it is fresh, else None."""
+        if self.ground_truth_sim_ns is None:
+            return None
+        age_s = (self.get_clock().now().nanoseconds - self.ground_truth_sim_ns) * 1.0e-9
+        return self.ground_truth_pose if age_s <= GROUND_TRUTH_MAX_AGE_S else None
+
+    def check_arrival(self, goal):
+        pose = self.current_ground_truth()
+        if pose is None:
+            return {'goal': list(goal), 'ground_truth': None, 'arrival_position_error_m': None,
+                    'arrival_yaw_error_rad': None, 'arrived': None}
+        return {'goal': list(goal), 'ground_truth': list(pose),
+                **arrival(goal, pose, self.arrival_tolerance_m, self.arrival_yaw_tolerance_rad)}
+
+    def on_nav2_status(self, message):
+        for status in message.status_list:
+            goal_id = bytes(status.goal_info.goal_id.uuid)
+            if status.status != GoalStatus.STATUS_SUCCEEDED or goal_id in self.succeeded_goal_ids:
+                continue
+            self.succeeded_goal_ids.add(goal_id)
+            index = len(self.station_arrivals)
+            if index >= len(self.station_goals):
+                self.get_logger().warning('More Nav2 successes than station goals in one run')
+                continue
+            self.station_arrivals.append(self.check_arrival(self.station_goals[index]))
+
     def on_lidar(self, _message):
+        self.lidar_first_wall_s = first_message_time(
+            self.lidar_first_wall_s, time.monotonic() - self.wall_started)
         self.lidar_ready = True
         self.lidar_messages += 1
 
@@ -165,9 +234,13 @@ class NavigationTrial(Node):
             if self.support_detached_sim_ns is not None else None,
             'lidar_ready': self.lidar_ready,
             'lidar_messages': self.lidar_messages,
+            'lidar_first_wall_s': self.lidar_first_wall_s,
+            'lidar_timeout_s': self.lidar_timeout,
             'total_wall_time_s': time.monotonic() - self.wall_started,
             'active_wall_time_s': time.monotonic() - self.active_wall_started
             if self.active_wall_started is not None else None,
+            'arrival_tolerance_m': self.arrival_tolerance_m,
+            'arrival_yaw_tolerance_rad': self.arrival_yaw_tolerance_rad,
             'goal_results': self.goal_results,
         }
         self.output.write_text(json.dumps(payload, indent=2) + '\n')
@@ -222,8 +295,8 @@ class NavigationTrial(Node):
         wall_s = time.monotonic() - self.goal_wall_started
         sim_s = max(0, self.get_clock().now().nanoseconds - self.goal_sim_started) * 1.0e-9
         result_success = (wrapped.result.success if self.mission_mode else True)
-        success = wrapped.status == GoalStatus.STATUS_SUCCEEDED and result_success
-        self.goal_results.append({
+        reported_success = wrapped.status == GoalStatus.STATUS_SUCCEEDED and result_success
+        entry = {
             'run': self.run_index,
             'waypoint': None if self.mission_mode else self.waypoint_index,
             'x_m': None if self.mission_mode else self.waypoints[self.waypoint_index][0],
@@ -231,17 +304,50 @@ class NavigationTrial(Node):
             'wall_time_s': wall_s,
             'sim_time_s': sim_s,
             'status': int(wrapped.status),
-            'success': success,
+            'reported_success': reported_success,
             'failure_code': (wrapped.result.failure_code if self.mission_mode else
                              wrapped.result.error_code),
             'failure_reason': (wrapped.result.failure_reason if self.mission_mode else
                                wrapped.result.error_msg),
-        })
-        self.pending_goal = False
+        }
         self.last_progress_wall = time.monotonic()
         self.goal_wall_started = None
-        if not success:
+        if self.mission_mode:
+            # The status of the last station goal may arrive after the mission result.
+            self.mission_pending = (entry, time.monotonic() + MISSION_ARRIVAL_WAIT_S)
+            self.conclude_mission()
+            return
+        entry.update(self.check_arrival(self.waypoints[self.waypoint_index]))
+        self.conclude_goal(entry)
+
+    def conclude_mission(self, force=False):
+        entry, deadline = self.mission_pending
+        expected = len(self.station_goals)
+        if entry['reported_success'] and len(self.station_arrivals) < expected and \
+                not force and time.monotonic() < deadline:
+            return
+        self.mission_pending = None
+        arrivals = self.station_arrivals
+        self.station_arrivals = []
+        entry['arrivals'] = arrivals
+        if len(arrivals) < expected or any(item['arrived'] is None for item in arrivals):
+            entry['arrived'] = None
+        else:
+            entry['arrived'] = all(item['arrived'] for item in arrivals)
+        self.conclude_goal(entry)
+
+    def conclude_goal(self, entry):
+        entry['success'] = bool(entry['reported_success'] and entry['arrived'])
+        self.goal_results.append(entry)
+        self.pending_goal = False
+        if not entry['reported_success']:
             self.fail('navigation_goal_failed')
+            return
+        if entry['arrived'] is None:
+            self.fail('arrival_unverified')
+            return
+        if not entry['arrived']:
+            self.fail('false_arrival')
             return
         if self.mission_mode:
             self.run_index += 1
@@ -260,6 +366,9 @@ class NavigationTrial(Node):
     def tick(self):
         if self.finished:
             return
+        if self.mission_pending is not None:
+            self.conclude_mission()
+            return
         wall_elapsed = time.monotonic() - self.wall_started
         if self.ready_sim_ns is None:
             if wall_elapsed > self.lidar_timeout and not self.lidar_ready:
@@ -271,6 +380,7 @@ class NavigationTrial(Node):
                 self.ready_sim_ns = self.get_clock().now().nanoseconds
                 print('P3_NAVIGATION_READY ' + json.dumps({
                     'startup_wall_s': wall_elapsed,
+                    'lidar_first_wall_s': self.lidar_first_wall_s,
                     'sim_start_ns': self.ready_sim_ns,
                 }), flush=True)
             elif wall_elapsed > self.startup_timeout:
@@ -317,18 +427,35 @@ def main(argv=None):
     parser.add_argument('--output', type=pathlib.Path,
                         default=pathlib.Path('data/p3/navigation/trial.json'))
     parser.add_argument('--startup-timeout', type=float, default=120.0)
-    parser.add_argument('--lidar-timeout', type=float, default=20.0)
+    parser.add_argument('--lidar-timeout', type=float, default=LIDAR_TIMEOUT_S)
     parser.add_argument('--goal-timeout', type=float, default=180.0)
+    parser.add_argument('--ground-truth-topic', default='/hl/p3/ground_truth/odom',
+                        help='world-frame Odometry of the simulator; the arrival check uses it')
+    parser.add_argument('--arrival-tolerance-m', type=float, default=ARRIVAL_TOLERANCE_M)
+    parser.add_argument('--arrival-yaw-tolerance-rad', type=float,
+                        default=ARRIVAL_YAW_TOLERANCE_RAD)
+    parser.add_argument('--station-record', type=pathlib.Path,
+                        help='station record of the mission; default hl_gazebo p3_stations.yaml')
+    parser.add_argument('--station-distance', type=float, default=0.5,
+                        help='station_distance of the mission manager [m]')
     args, ros_args = parser.parse_known_args(argv)
     if args.runs < 1:
         parser.error('--runs must be positive')
     if args.mission and args.waypoint:
         parser.error('--mission uses the P3 station route and cannot take --waypoint')
+    if args.arrival_tolerance_m <= 0.0 or args.arrival_yaw_tolerance_rad <= 0.0:
+        parser.error('arrival tolerances must be positive')
+    goals = ()
+    if args.mission:
+        record_path = args.station_record or pathlib.Path(
+            get_package_share_directory('hl_gazebo')) / 'config' / 'p3_stations.yaml'
+        goals = station_goals(yaml.safe_load(record_path.read_text()), args.station_distance)
     rclpy.init(args=ros_args)
     node = NavigationTrial(args.output, tuple(args.waypoint or (() if args.mission else
                                                                 DEFAULT_COURSE)), args.runs,
                            args.startup_timeout, args.goal_timeout, args.lidar_timeout,
-                           args.mission)
+                           args.mission, args.ground_truth_topic, goals,
+                           args.arrival_tolerance_m, args.arrival_yaw_tolerance_rad)
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:

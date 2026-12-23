@@ -32,7 +32,7 @@ ROS 2 does not promise that a message or an answer arrives during a busy start. 
 
 ### P2: move_group timed its first move with a clock that read zero
 
-- **Symptom.** G1 seed 4 lost its first move after 1.7 s of simulation time, although MoveIt's limit was 3.5 s. The automatic retry succeeded.
+- **Symptom.** Gate 1 seed 4 lost its first move after 1.7 s of simulation time, although MoveIt's limit was 3.5 s. The automatic retry succeeded.
 - **Cause.** A node's ROS clock reads zero until its first `/clock` message, which can arrive seconds late under load. MoveIt noted zero as the start time, so the first real clock value made the move look about 11 s old. Holding `/clock` back from `move_group` for 1 s into the move reproduced the timeout.
 - **Fix.** Turning MoveIt's limit off, as above, also removes this fault. A longer limit did not: with a 5 s margin, the same test still timed out. The mission manager had the same zero clock for 2.4 s in one mission, so it now waits for `/clock` before it starts.
 
@@ -158,7 +158,7 @@ The palms contact 0.06 m above each box centre. The slot centre sits 0.04 m insi
 
 - **Symptom.** A `<gazebo reference="*_rubber_hand">` block with `mu1` and `mu2` left the generated SDF unchanged.
 - **Cause.** The URDF-to-SDF step merges each rubber hand into its wrist link, together with the palm pad collision. The tags still name the removed link, so the converter drops them.
-- **Fix.** None is needed for G1. DART combines friction with the minimum, and the pads keep the default μ = 1.0, above the box range of 0.4–0.6. The box μ therefore sets the grip, as `p1_contact_tuning.md` records.
+- **Fix.** None is needed for Gate 1. DART combines friction with the minimum, and the pads keep the default μ = 1.0, above the box range of 0.4–0.6. The box μ therefore sets the grip, as `p1_contact_tuning.md` records.
 
 ### P2: only the top marker of the box was readable
 
@@ -202,7 +202,7 @@ The planners did what their settings allowed. The limits now come from measureme
 
 ### P2: MoveIt canceled shelf moves that the controller would have accepted
 
-- **Symptom.** G1 seeds 38 and 43 failed above the shelf with MoveIt error code -6. Both passed when repeated.
+- **Symptom.** Gate 1 seeds 38 and 43 failed above the shelf with MoveIt error code -6. Both passed when repeated.
 - **Cause.** MoveIt ends a move about 0.5 s after its planned end, but the loaded right wrist needs up to about 0.6 s to settle. Seed 43 finished this move in 1.28–1.31 s against a limit of 1.26 s, so chance decided the outcome. One worker at full simulation speed showed the same 1.3 s.
 - **Fix.** `moveit_controllers.yaml` turns MoveIt's execution limit off. The trajectory controller now decides, with its own limit of 1.0 s and its unchanged 0.05 rad/s tolerance. `moveit_executor.py` cancels a move that has no result after 120 s of simulation time.
 
@@ -250,7 +250,7 @@ The viewer, a test and the laptop gave a wrong picture of a working robot. Check
 ### The Foxglove snap got no WebGL, so the app now runs from the .deb package
 
 - **Symptom.** The 3D panel reported "Error creating WebGL context", and the app warned that hardware acceleration was off.
-- **Cause.** The snap is deprecated, and its sandbox found no usable GPU visual on this laptop ("Invalid visual ID requested").
+- **Cause.** The snap is deprecated, and its sandbox found no usable GPU visual on the reference laptop ("Invalid visual ID requested").
 - **Fix.** The [runbook](runbooks/dev_environment.md#4-foxglove-shows-the-live-simulation) installs the `.deb` package from get.foxglove.dev, which renders on the GPU.
 
 ### Empty panels meant that no simulation was running

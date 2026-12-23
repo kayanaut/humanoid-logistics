@@ -1,6 +1,6 @@
 # hl_safety
 
-Safety supervisor (tier T2): E-stop lock, watchdogs, fall detection, speed limits.
+Safety supervisor (tier T2): E-stop lock, reset rules and heartbeat watchdogs. Fall detection is planned for P4 (hazard H8); the velocity gate in `hl_navigation` limits speed.
 
 **Status:** E-stop and watchdogs implemented and verified in the simulator. An E-stop during a lift freezes the arms within 0.07 s of simulation time, and the arms then drift at most 0.003 rad over 2 s.
 

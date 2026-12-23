@@ -1,6 +1,6 @@
 # The initial P1 contact study measured no physics-only successes
 
-This study used an earlier elbow attachment. The [G1 campaign](../gates/G1_report.md) subsequently validated a right-wrist attachment and different palm targets.
+This study used an earlier elbow attachment. The [Gate 1 campaign](../gates/G1_report.md) subsequently validated a right-wrist attachment and different palm targets.
 
 **Status:** measured 2026-12-11 against base revision `c08a571`, with the P1 worktree changes in this checkout. This is a repeatable baseline, not a passing grasp design.
 
@@ -31,7 +31,7 @@ The spike's elbow attachment also failed, with 1 success in 20 attempts, so the 
 - It plans the lift with the box as an attached object.
 - It sends gravity and load set-points to stiff P1 arm gains.
 
-With that design, 48 of 50 assisted G1 missions succeeded ([G1 report](../gates/G1_report.md)). The spike's wrist pilot, which tilted 109.9°, ran without these changes.
+With that design, 48 of 50 assisted Gate 1 missions succeeded ([Gate 1 report](../gates/G1_report.md)). The spike's wrist pilot, which tilted 109.9°, ran without these changes.
 
 Contact tuning (issue #9) later re-measured physics-only grasps with the G1 skill server. With a 0.01 m squeeze, 46 of 50 boxes held for 2 s, but half tilted more than 10° ([contact tuning](p1_contact_tuning.md)).
 

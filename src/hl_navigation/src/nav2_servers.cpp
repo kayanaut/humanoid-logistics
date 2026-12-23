@@ -15,11 +15,15 @@
 /**
  * All Nav2 servers in one process (configuration: config/nav2.yaml).
  *
+ *     nav2_servers [--localization none|amcl] --ros-args ...
+ *
  * A standard component container loads each node through a service. During the busy start of the
  * simulation, ROS 2 sometimes drops the answer to such a request, and Launch then waits forever.
- * This container loads its nodes itself, so there is no answer to lose.
+ * This container loads its nodes itself, so there is no answer to lose. With amcl it also loads
+ * AMCL, which then publishes map -> odom. The lifecycle manager starts exactly the loaded servers.
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <memory>
 #include <stdexcept>
@@ -27,6 +31,7 @@
 #include <vector>
 
 #include <composition_interfaces/srv/load_node.hpp>
+#include <rcl_interfaces/msg/parameter.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_components/component_manager_isolated.hpp>
 
@@ -55,12 +60,45 @@ const std::vector<Server> SERVERS = {
     "lifecycle_manager_navigation", {}},
 };
 
+// AMCL starts after the map server, whose map it matches the scans against.
+const Server AMCL = {"nav2_amcl", "nav2_amcl::AmclNode", "amcl", {}};
+
+std::vector<Server> servers_for(const std::string & localization)
+{
+  std::vector<Server> servers = SERVERS;
+  if (localization == "amcl") {
+    const auto map_server = std::find_if(
+      servers.begin(), servers.end(), [](const Server & server) {
+        return server.name == "map_server";
+      });
+    servers.insert(map_server + 1, AMCL);
+  } else if (localization != "none") {
+    throw std::invalid_argument("--localization must be none or amcl, not " + localization);
+  }
+  return servers;
+}
+
+// The value after --localization among the arguments that are not ROS arguments.
+std::string localization_argument(int argc, char ** argv)
+{
+  const auto arguments = rclcpp::remove_ros_arguments(argc, argv);
+  const auto flag = std::find(arguments.begin(), arguments.end(), "--localization");
+  if (flag == arguments.end()) {
+    return "none";
+  }
+  if (flag + 1 == arguments.end()) {
+    throw std::invalid_argument("--localization needs a value: none or amcl");
+  }
+  return *(flag + 1);
+}
+
 class Nav2Servers : public rclcpp_components::ComponentManagerIsolated<>
 {
 public:
   using ComponentManagerIsolated::ComponentManagerIsolated;
 
-  void load(const Server & server)
+  void load(
+    const Server & server, const std::vector<rcl_interfaces::msg::Parameter> & parameters = {})
   {
     const auto request = std::make_shared<composition_interfaces::srv::LoadNode::Request>();
     const auto response = std::make_shared<composition_interfaces::srv::LoadNode::Response>();
@@ -68,6 +106,7 @@ public:
     request->plugin_name = server.plugin;
     request->node_name = server.name;
     request->remap_rules = server.remap_rules;
+    request->parameters = parameters;
     on_load_node(nullptr, request, response);
     if (!response->success) {
       throw std::runtime_error("cannot load " + server.name + ": " + response->error_message);
@@ -91,8 +130,17 @@ int main(int argc, char ** argv)
   const auto executor = std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
   const auto servers = std::make_shared<hl_navigation::Nav2Servers>(executor, "nav2_servers");
   try {
-    for (const auto & server : hl_navigation::SERVERS) {
-      servers->load(server);
+    const auto selected = hl_navigation::servers_for(
+      hl_navigation::localization_argument(argc, argv));
+    std::vector<std::string> managed;
+    for (const auto & server : selected) {
+      if (server.package != "nav2_lifecycle_manager") {
+        servers->load(server);
+        managed.push_back(server.name);
+        continue;
+      }
+      // Parameters of a load request override the parameter files of the process.
+      servers->load(server, {rclcpp::Parameter("node_names", managed).to_parameter_msg()});
     }
   } catch (const std::exception & error) {
     RCLCPP_FATAL(servers->get_logger(), "%s", error.what());

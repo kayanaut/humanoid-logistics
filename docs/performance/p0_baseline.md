@@ -1,10 +1,10 @@
 # P0 performance baseline: the laptop runs the full simulation in real time
 
-The reference laptop runs the P0 simulation at a real-time factor of 0.99 with the camera and the LiDAR on. That clears the G0 threshold of 0.8 with a wide margin. The sensor rates therefore stay at 15 Hz for the camera and 10 Hz for the LiDAR.
+The reference laptop runs the P0 simulation at a real-time factor of 0.99 with the camera and the LiDAR on. That clears the Gate 0 threshold of 0.8 with a wide margin. The sensor rates therefore stay at 15 Hz for the camera and 10 Hz for the LiDAR.
 
 Every headless configuration kept the PD loop at 1000 Hz and `controller_manager` at its set rate of 500 or 1000 Hz. Only the Gazebo GUI caused stalls: its slowest second ran at half of real time. Experiments therefore run headless, and people watch them in Foxglove.
 
-**Why this note exists.** Gate G0 requires a real-time factor of at least 0.8 with all sensors on, on the target hardware (WP0.7). The maintainers chose this laptop as the reference hardware on 2026-12-07 (roadmap Q4). This note records the measurement, fixes the sensor rates, and gives later phases a budget.
+**Why this note exists.** Gate 0 requires a real-time factor of at least 0.8 with all sensors on, on the target hardware (WP0.7). The maintainers chose a laptop with an i7-13700H, an RTX 4050 and 16 GB as the reference hardware on 2026-12-07 (roadmap Q4). This note records the measurement, fixes the sensor rates, and gives later phases a budget.
 
 ## 1. The measurement covers eight configurations of 60 simulated seconds each
 

@@ -38,8 +38,9 @@ DEFAULTS = {
     'mission_stack': 'false',
     'navigation': 'false',
     'navigation_shaping': 'true',
+    'localization': 'none',
     'navigation_map': (get_package_share_directory('hl_navigation') +
-                       '/maps/p3_open.yaml'),
+                       '/maps/p3_hall.yaml'),
     'navigation_params': (get_package_share_directory('hl_navigation') +
                           '/config/nav2_p3.yaml'),
     'station_mission': 'false',

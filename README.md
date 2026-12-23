@@ -6,120 +6,90 @@
 [![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E)](https://docs.ros.org/en/jazzy/)
 [![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)](https://gazebosim.org/docs/harmonic/)
 
-**A simulated Unitree G1 carries boxes from a table to a truck, around obstacles it has never seen.** In gate G2 it delivered 50 of 50 boxes on a simulated moving base. The first release covers the stationary task: 48 of 50 boxes (96%) moved from a table to a shelf.
+**A simulated Unitree G1 walks a warehouse hall with a learned policy and, on a virtual base, delivers boxes to a truck.** Every result below links to a gate report and its raw evidence.
 
-[![Looping replay of one delivery: the robot lifts the box at the table, carries it across the hall and places it in the truck](docs/media/p2/seed-3-delivery.gif)](docs/media/p2/seed-3-delivery.mp4)
+<table>
+  <tr>
+    <td width="50%"><a href="docs/media/p3/seed-400-station-mission.mp4"><img width="100%" src="docs/media/p3/seed-400-station-mission.gif" alt="A camera follows the G1 as it walks from its start to two stations in the hall"></a></td>
+    <td width="50%"><a href="docs/media/p2/seed-3-delivery.mp4"><img width="100%" src="docs/media/p2/seed-3-delivery.gif" alt="The G1 lifts a box at the table, carries it across the hall and places it in the truck"></a></td>
+  </tr>
+  <tr>
+    <td>P3: the policy walks the station route.</td>
+    <td>P2: the robot delivers a box on a virtual base.</td>
+  </tr>
+</table>
 
-*Trial 3 at four times real speed. The robot glides on a virtual base and does not walk yet.*
+*Both clips show Gazebo at four times real speed. We filmed the walk in a separate run of seed 400; the gate evidence is in the [Gate 3 report](docs/gates/G3_report.md).*
 
-## The robot finds its way to a truck and recovers from faults
+[![Foxglove replay of seed 400 in the Walking layout: LiDAR returns, local costmap and planned path in 3D, the head camera above a checker floor, IMU rotation rates, commanded and measured velocity, and the mission steps](docs/media/p3/walking_layout_seed_400.png)](docs/media/p3/walking_layout_seed_400.png)
 
-[![Floor plan of three deliveries: the robot walks from the start to the table, around two obstacles to the truck, and back to the start](docs/media/p2/navigation_tracks.png)](docs/media/p2/navigation_tracks.png)
+*The Walking layout replays seed 400. The 3D view shows LiDAR returns (orange), the local costmap (purple) and the planned path (blue). Below it run the IMU rotation rates and the commanded against the measured velocity. It is a filming run, not gate evidence; `scripts/demo.sh p3` records and opens it.*
 
-*Three deliveries from above. The robot learns about the grey obstacles only from its LiDAR.*
+## Four of six phases passed
 
-- The robot delivered **50 of 50** boxes on seeds that no tuning had used, around two unknown obstacles per hall, and returned to its start. [G2 report](docs/gates/G2_report.md) · [Navigation report](docs/performance/p2_navigation.md)
-- It delivered a box after a median of **68.65 s** of simulation time, against a limit of 75 s, and placed each one within **4.0 mm** of its slot.
-- It parked within 5 mm of its goal, while the pick accepts errors of 1.5 cm or more. [Parking tolerance](docs/performance/p2_parking_tolerance.md)
-- All **65 of 65** missions with an injected fault ended as expected, such as a blocked way, a dropped box or a pallet behind the robot. [Recovery report](docs/performance/p2_recovery.md)
-- An E-stop stopped the moving robot within 42 mm, with and without the box. It pauses the mission, which continues only after a reset and a resume. [Hazard log](docs/safety/hazard_log.md)
-- The approach and the retreat read the LiDAR cloud and stop for anything that the map does not explain. [Recovery report](docs/performance/p2_recovery.md#a-pallet-behind-the-robot-stops-the-retreat)
+Gates 1 to 3 ran on seeds that no tuning had used. Two campaigns needed a repeat, and both reports disclose it:
 
-The robot glides on a virtual base, knows its position exactly and holds the box with a simulated attachment. Each delivery ran once, and we reran no seed. [Limits](docs/gates/G2_report.md#six-limits-remain)
+- **Gate 1** repeated seeds 8, 14 and 18, because Gazebo hung on shutdown after three successful missions. The repeats gave the same outcomes.
+- **Gate 3** passed its station check on a second campaign, with new seeds 400–419. The first campaign lost one trial to a 20 s start-up wait.
 
-## A learned policy walks the robot, and gate G3 has not run yet
+| Phase | Goal                                                           | Result                                               | Evidence                            |
+| ----- | -------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------- |
+| P0    | Control the G1 and record its sensors                          | 4 of 4 criteria met                                  | [Gate 0 report](docs/gates/G0_report.md) |
+| P1    | Pick and place a box while standing                            | 48 of 50 missions (96%), limit 90%                   | [Gate 1 report](docs/gates/G1_report.md) |
+| P2    | Deliver a box around unknown obstacles and recover from faults | 50 of 50 deliveries, 65 of 65 faults as expected     | [Gate 2 report](docs/gates/G2_report.md) |
+| P3    | Walk the hall with a learned policy                            | 20 of 20 courses, 19 of 20 station missions, 0 falls; velocity error 0.044 m/s averaged over 1 s (0.11 m/s unaveraged), limit 0.1 m/s | [Gate 3 report](docs/gates/G3_report.md) |
+| P4    | Walk while carrying a box                                      | Planned; Gate 4 needs 70% mission success            | [Roadmap](docs/roadmap.md)           |
+| P5    | Prepare remote monitoring, cloud simulation and a real robot   | Planned; ends in a feasibility report                | [Roadmap](docs/roadmap.md)           |
 
-The pre-trained AGILE velocity policy from NVIDIA walks the G1 in Gazebo behind the same `/cmd_vel` interface. We trained nothing ourselves. [Pilot report](docs/performance/p3_pilot.md)
+## We integrate and verify; we train nothing
 
-- The pilot ran 3 of 3 times without a fall. On a 20 m Nav2 course, 3 of 3 runs reached all 12 goals without a fall. [Navigation report](docs/performance/p3_navigation.md)
-- The velocity error was 0.102–0.107 m/s, just above the 0.1 m/s limit of G3. Gait sway causes most of it.
-- The estimated position drifted by 0.6–0.8 m from the true position. This is the largest open risk. [Transfer decision](docs/performance/p3_transfer_decision.md)
+- **Six layers with their own safety path.** The mission API, behaviour tree, navigation and motion control run as separate ROS 2 layers. A Gazebo plugin applies the motor PD law at every 1 ms physics step, and `controller_manager` runs at 500 Hz of simulated time. The E-stop acts without the mission logic; on the planar base in P2, it stopped the robot within 42 mm.
+- **Seeded campaigns with hashed evidence.** Each trial runs on a fixed seed and records an MCAP file, whose SHA-256 the evidence table keeps. Gates run from a copied tree, so edits cannot change a running campaign.
+- **Missions that recover from faults.** A BehaviorTree.CPP mission retries, pauses on an E-stop and resumes after a reset. All 65 injected faults, such as a blocked way or a dropped box, ended as expected.
+- **A pre-trained walking policy behind `/cmd_vel`.** NVIDIA's AGILE policy walks the G1 at 50 Hz, and the build checks its pinned SHA-256. We trained nothing; EKF odometry, AMCL on a LiDAR map and Nav2 steer it.
 
-## Stationary handling passed its reliability gate
+## Six commands run and replay a mission
 
-[![Looping replay of the Unitree G1 lifting a marked box with both hands and placing it on the shelf](docs/media/p1/seed-49-success.gif)](docs/media/p1/seed-49-success.mp4)
+The host needs four things; everything else runs in a pinned container of about 6 GB.
 
-*Trial 49. The robot stands in place and locates the box by its visual markers.*
+- Linux with an X11 session, Docker, and an NVIDIA GPU with the NVIDIA container toolkit.
+- 16 GB of RAM, as on the reference laptop; each container stops at 5 GB.
+- About 10 GB of free disk for the image and the build, plus 0.1–0.3 GB per recording.
+- Internet access during the build, which downloads the walking policy and checks its SHA-256.
 
-- The robot moved 48 of 50 boxes, all within **6.38 mm** of the target. The median error of the measured box position was **4.56 mm**. [Trial report](docs/gates/G1_report.md) · [Per-trial results](docs/gates/evidence/p1/verified.csv)
-- The other two trials timed out above the shelf. [Watch a timeout (seed 38)](docs/media/p1/seed-38-controller-timeout.mp4) The cause is fixed, and a later run completed 50 of 50. [Baseline](docs/performance/p2_baseline.md)
-- A simulated wrist attachment holds the box. Without it, physics-only grasps held 46 of 50 boxes, but half tilted more than 10°. [Contact tuning](docs/performance/p1_contact_tuning.md)
-- Four local workers cut elapsed time from **150.3 s to 62.9 s** on the same four trials, with matching outcomes. [Benchmark](docs/performance/p1_campaign_speedup.md)
-
-## The roadmap moves from stationary handling to warehouse delivery
-
-| Phase | Goal                                                                             | Exit criterion                                 | Status                                                                                                         |
-| ----- | -------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| P0    | Control the G1 and record its sensors in Gazebo                                  | [G0 report](docs/gates/G0_report.md)            | Passed                                                                                                         |
-| P1    | Stationary two-handed pick and place                                             | [G1](docs/gates/G1_report.md) · ≥ 90% success | Passed at 96% · [Closeout](docs/roadmap.md#p1-closeout-verified-safety-planning-and-contact-and-prepared-v100) |
-| P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | Passed at 100% on 50 unused seeds · [G2 report](docs/gates/G2_report.md) · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2) |
-| P3    | Dynamic walking in Gazebo                                                        | G3 · 20 course runs without a fall            | Pilot done · [Pilot report](docs/performance/p3_pilot.md) · G3 not run yet                                     |
-| P4    | Walk while carrying a box                                                        | G4 · ≥ 70% mission success                   | Planned                                                                                                        |
-| P5    | Remote monitoring, cloud simulation, and real-robot readiness                    | Feasibility report                             | Planned                                                                                                        |
-
-Each phase ends at a gate with measurable criteria and published evidence. [Full project roadmap](docs/roadmap.md)
-
-## Six layers separate the mission from the motors
-
-Commands flow from the mission API down to a motor-level PD loop in Gazebo, and sensor data flows back up. A separate safety supervisor can stop the robot without the mission logic. The stack combines ROS 2 Jazzy, Gazebo Harmonic, `ros2_control`, MoveIt 2, BehaviorTree.CPP and Foxglove.
-
-[![System architecture: six runtime layers from the Gazebo world to the mission API, with the safety supervisor, observability and the experiment runner beside them](docs/system_architecture.svg)](docs/architecture.md)
-
-## Four commands run a seeded mission on your machine
-
-You need Linux with Docker, an NVIDIA GPU with the container toolkit, and an X11 session. Everything else runs in a pinned container of about 6 GB.
+The simulator needs the GPU; a Foxglove replay does not. The P3 gate trials rendered the LiDAR on the CPU (llvmpipe), with the camera off.
 
 ```bash
 scripts/dev.sh image   # build the development image
-scripts/dev.sh build   # build the workspace
-scripts/dev.sh run "ros2 launch hl_bringup p1.launch.py seed:=49 headless:=true"
+scripts/dev.sh build   # build the workspace and fetch the walking policy
+scripts/dev.sh run "ros2 launch hl_bringup p3.launch.py navigation:=true lidar:=true localization:=amcl station_mission:=true"
 scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/ExecuteMission '{mission_id: demo}'"
 ```
 
-Run the last command in a second terminal. For a delivery to the truck, start `p2.launch.py` instead of `p1.launch.py`. Then connect Foxglove to `ws://127.0.0.1:8765` and import `src/hl_monitoring/layouts/mission_v1.json`. `scripts/dev.sh test` runs the unit tests and linters as CI does; the [runbook](docs/runbooks/dev_environment.md) covers simulator tests, campaigns and recording.
+Run the last command in a second terminal. For the standing pick, start `p1.launch.py seed:=49 headless:=true`; for a delivery, start `p2.launch.py`. `scripts/dev.sh test` runs the unit tests and linters as CI does, and the [runbook](docs/runbooks/dev_environment.md) covers campaigns and recording.
 
-To see a finished delivery, run `scripts/demo.sh`. It records one delivery in about 3 minutes and opens it in Foxglove with the Stakeholder layout. [Demo runbook](docs/runbooks/demo.md)
+```bash
+scripts/demo.sh        # P2: record one delivery (about 3 minutes) and open it in Foxglove
+scripts/demo.sh p3     # P3: record one walking mission with the head camera on (about 5 minutes)
+```
 
-## Documents
+## Five parts are not real yet
 
-**Technical: how the system works**
+- **The delivering robot does not walk.** In P2 it glides on a virtual base and knows its position exactly.
+- **A simulated wrist attachment holds the box.** Physics-only grasps held 46 of 50 boxes, but half tilted more than 10°.
+- **The walking robot carries no box.** P4 needs a policy that handles the payload.
+- **The sensors are perfect, and so is the map.** No camera, LiDAR or IMU has a noise model, and the navigation map is drawn from the world file.
+- **Everything ran in Gazebo on one laptop.** Nothing has run on a real G1.
 
-| Document | Content |
-| --- | --- |
-| [Architecture](docs/architecture.md) | layers, interfaces, timing, safety and decision records |
-| [Runbook](docs/runbooks/dev_environment.md) | build, test, record and run campaigns in the container |
-| [Demo runbook](docs/runbooks/demo.md) | record one delivery and replay it in Foxglove with the Stakeholder layout |
-| [Policy contract](docs/policy_contract_wbc_agile_g1.md) | what the candidate walking policy expects, and the gaps |
-| [Errors and challenges](docs/errors_challenges_along_the_way.md) | 41 problems, grouped by cause, with their fixes |
+The gate reports list the remaining limits: [Gate 2 limits](docs/gates/G2_report.md#six-limits-remain) · [Gate 3 limits](docs/gates/G3_report.md#six-limits-remain)
 
-**Technical: what we measured**
+## The evidence files are in git; the recordings are not
 
-| Document | Content |
-| --- | --- |
-| [Navigation](docs/performance/p2_navigation.md) | deliveries around obstacles: success, time and clearance |
-| [Recovery](docs/performance/p2_recovery.md) | missions with injected faults, and how each one ended |
-| [First delivery](docs/performance/p2_first_delivery.md) | deliveries in an empty hall: success, time, stops, limits |
-| [Parking tolerance](docs/performance/p2_parking_tolerance.md) | how precisely the robot must park for a pick and a place |
-| [Baseline](docs/performance/p2_baseline.md) | 50 stationary missions that no longer depend on the laptop's load |
-| [Contact tuning](docs/performance/p1_contact_tuning.md) | physics-only grasp settings and their measured hold rate |
-| [Earlier performance notes](docs/performance/) | real-time factor, campaign speed-up and the squeeze-grasp spike |
+Each gate report links CSV and JSON files with one row per trial, and each row carries the SHA-256 of its MCAP recording. The recordings themselves, several GB per gate, stay on the measurement host. Run a report's "Reproduce" commands to record the same seeds again; outcomes repeat, but the bytes differ.
 
-**Management**
+## The documentation index guides each reader
 
-| Document | Content |
-| --- | --- |
-| [Roadmap](docs/roadmap.md) | phases, effort, gates, risks and open questions |
-| [G0 report](docs/gates/G0_report.md) · [G1 report](docs/gates/G1_report.md) · [G2 report](docs/gates/G2_report.md) | results against each gate's criteria, with evidence |
-| [Release notes](docs/releases/) | what each release delivers and its limits |
-| [Hazard log](docs/safety/hazard_log.md) | hazards, controls and evidence |
-| [Dependency register](docs/dependency_register.md) | every dependency with its version and license |
-
-**Industry**
-
-| Document | Content |
-| --- | --- |
-| [Project context](docs/project_context.md) | purpose, target users, requirements and constraints |
-| [Literature review](docs/literature_review.md) | research and industrial deployments of humanoids in logistics |
+[docs/README.md](docs/README.md) sorts every document by what you want to do: run the simulation, understand the design, check the results, or contribute. The [glossary](docs/glossary.md) explains the codes, such as P2, Gate 3, WP3.6 or H8.
 
 ## Contributing
 

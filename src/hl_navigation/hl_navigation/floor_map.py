@@ -16,10 +16,12 @@ The floor map of the hall, drawn from the scenario: what a surveyor would have m
 
 The map holds the table and the truck, and as a light shade the dock leveler. Everything else in
 the hall, for example a pallet, is unknown to it, and the robot has to see it with the LiDAR.
+A fixed world, such as the P3 hall, gives its static boxes instead (world_furniture).
 """
 
 import math
 import pathlib
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import yaml
@@ -45,15 +47,31 @@ def draw(bounds, furniture, marks=(), resolution=RESOLUTION):
     return image[::-1]
 
 
-def write(directory, bounds, furniture, marks=(), resolution=RESOLUTION):
-    """Write map.pgm and map.yaml for nav2_map_server; return the path of map.yaml."""
+def world_furniture(world):
+    """Return the static boxes of an SDF world as (name, (x, y, yaw), (length, width))."""
+    furniture = []
+    for model in ET.parse(world).getroot().iter('model'):
+        if (model.findtext('static') or '').strip() != 'true':
+            continue
+        size = model.find('link/collision/geometry/box/size')
+        if size is None:
+            continue
+        x, y, _, _, _, yaw = map(float, (model.findtext('pose') or '0 0 0 0 0 0').split())
+        length, width, _ = map(float, size.text.split())
+        furniture.append((model.get('name'), (x, y, yaw), (length, width)))
+    return furniture
+
+
+def write(directory, bounds, furniture, marks=(), resolution=RESOLUTION, name='map'):
+    """Write <name>.pgm and <name>.yaml for nav2_map_server; return the path of the yaml."""
     image = draw(bounds, furniture, marks, resolution)
     directory = pathlib.Path(directory)
     height, width = image.shape
-    (directory / 'map.pgm').write_bytes(f'P5\n{width} {height}\n255\n'.encode() + image.tobytes())
-    path = directory / 'map.yaml'
+    (directory / f'{name}.pgm').write_bytes(
+        f'P5\n{width} {height}\n255\n'.encode() + image.tobytes())
+    path = directory / f'{name}.yaml'
     path.write_text(yaml.safe_dump({
-        'image': 'map.pgm', 'mode': 'trinary', 'resolution': resolution,
+        'image': f'{name}.pgm', 'mode': 'trinary', 'resolution': resolution,
         'origin': [float(bounds[0]), float(bounds[1]), 0.0], 'negate': 0,
         'occupied_thresh': 0.65, 'free_thresh': 0.25}))
     return path

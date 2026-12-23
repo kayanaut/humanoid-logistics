@@ -242,6 +242,26 @@ def test_the_stakeholder_layout_replays_from_the_demo_profile():
                ) <= set(demo['topics'])
 
 
+def test_the_walking_layout_replays_from_the_p3_demo_profile():
+    """A walking replay shows camera, LiDAR, costmap, AMCL pose and gait, with no service button."""
+    layout = json.loads((PACKAGE / 'layouts' / 'walking_v1.json').read_text())
+    assert sorted(panels(layout['layout'])) == sorted(layout['configById'])
+    assert not any(panel.startswith('CallService!') for panel in layout['configById'])
+    scenes = [c['scene'] for p, c in layout['configById'].items() if p.startswith('3D!')]
+    assert scenes and all(scene.get('meshUpAxis') == 'z_up' for scene in scenes)
+    shown = layout_topics(layout)
+    shown |= {config['path'].split('.')[0] for config in layout['configById'].values()
+              if 'path' in config}
+    assert {'/head_camera/color/image_raw', '/lidar/points', '/amcl_pose', '/imu/data',
+            '/cmd_vel', '/odom', '/local_costmap/costmap', '/map'} <= shown
+    demo = yaml.safe_load((PACKAGE / 'config' / 'record_p3_demo.yaml').read_text())
+    assert shown <= set(demo['topics']), shown - set(demo['topics'])
+    assert set(yaml.safe_load((PACKAGE / 'config' / 'record_p3.yaml').read_text())['topics']
+               ) <= set(demo['topics'])
+    overrides = yaml.safe_load((PACKAGE / 'config' / demo['qos_overrides']).read_text())
+    assert overrides['/map']['durability'] == 'transient_local'
+
+
 def test_the_kpi_table_lists_the_missions_so_far(tmp_path):
     kpi_logger = load_script('kpi_logger')
     rclpy.init()

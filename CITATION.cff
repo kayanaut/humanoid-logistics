@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it with these metadata."
+title: "Humanoid Logistics Simulation"
+abstract: >-
+  A ROS 2 Jazzy and Gazebo Harmonic simulation of a Unitree G1 humanoid
+  that delivers boxes on a planar base and walks a warehouse hall with a
+  pre-trained learned policy. Every result links to a gate report with
+  seeded, hashed evidence.
+type: software
+authors:
+  - alias: kayanaut
+version: 2.0.0
+date-released: "2026-12-23"
+license: Apache-2.0
+repository-code: "https://github.com/kayanaut/humanoid-logistics"
+keywords:
+  - ROS 2
+  - Gazebo
+  - humanoid robot
+  - Unitree G1
+  - logistics
+  - simulation

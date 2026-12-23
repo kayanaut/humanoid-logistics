@@ -2,8 +2,9 @@
 
 `launch/sim.launch.py` starts the seeded Gazebo cell, G1, controllers, bridge and optional Foxglove/recording. `launch/p1.launch.py` adds MoveIt, perception, manipulation, safety, mission orchestration and KPI logging for a complete P1 mission. `launch/p2.launch.py` runs the same stack in the warehouse, on the planar base, with the delivery mission.
 
-**Status:** `pinned` (L0) and `planar` (L1) keep their existing launch defaults. The opt-in P3
-pilot adds `dynamic` (L2) on a flat, sensorless world.
+**Status:** `pinned` and `planar` keep their launch defaults. `launch/p3.launch.py` adds `dynamic`,
+the walking mode. Its defaults start a flat world without sensors; the Gate 3 runner turns on the
+LiDAR, Nav2 and AMCL.
 
 ## One launch file starts the whole simulation
 

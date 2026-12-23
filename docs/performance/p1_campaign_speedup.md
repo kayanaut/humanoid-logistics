@@ -1,6 +1,6 @@
 # Four workers cut P1 turnaround by 58% on the matched sample
 
-Use four local workers for headless G1 trials on this workstation. All four seeds matched the serial outcomes in 62.9 s, down from 150.3 s. The two-worker run needed a forced Gazebo shutdown, so it failed the infrastructure check.
+Use four local workers for headless Gate 1 trials on this workstation. All four seeds matched the serial outcomes in 62.9 s, down from 150.3 s. The two-worker run needed a forced Gazebo shutdown, so it failed the infrastructure check.
 
 The [50-seed gate report](../gates/G1_report.md) records 48 successes and 2 controller timeouts in 860.989 s, including three shutdown retries. The serial rate projects to 1,878.7 s for 50 seeds. The matched four-seed run is the only direct serial comparison.
 
@@ -73,7 +73,7 @@ The runner records lean MCAPs and a terminal KPI row per mission. It verifies RG
 
 ## Keep infrastructure retries separate from mission failures
 
-**Since P2, a forced Gazebo shutdown needs no retry.** The runner keeps the mission result and reports `forced_shutdowns` separately, and the audit must still confirm the recording. The steps below reproduce the G1 campaign under its original rule.
+**Since P2, a forced Gazebo shutdown needs no retry.** The runner keeps the mission result and reports `forced_shutdowns` separately, and the audit must still confirm the recording. The steps below reproduce the Gate 1 campaign under its original rule.
 
 Inspect the audit and original logs before a retry. Only a forced Gazebo shutdown after recorder closure qualifies. Repeat those seeds on the same frozen settings and worker limit, with fresh output paths.
 
@@ -138,7 +138,7 @@ Run the report after each array finishes, setting `JOB_ID` to its Slurm array ID
 
 ## Historical baselines explain the original failures
 
-The earlier campaign CSV recorded seed 0 passing and seeds 1, 4 and 6 failing clearance. A subsequent A2 baseline produced a different outcome. These measurements predate the current assisted grasp and carry no weight in G1.
+The earlier campaign CSV recorded seed 0 passing and seeds 1, 4 and 6 failing clearance. A subsequent A2 baseline produced a different outcome. These measurements predate the current assisted grasp and carry no weight in Gate 1.
 
 | Run | Elapsed | Speedup | Throughput | Passed | Complete MCAPs |
 |---|---:|---:|---:|---:|---:|

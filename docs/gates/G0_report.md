@@ -1,8 +1,8 @@
-# Gate G0 report: the G1 is controllable in Gazebo
+# Gate 0 report: the G1 is controllable in Gazebo
 
-**G0 passed on 2026-12-07.** Every criterion is met with evidence that a reader can re-run; GitHub CI confirmed criterion 4a on the P0 commit. The visual check in the Foxglove app passed on 2026-12-07, after a layout fix for turned meshes.
+**Gate 0 passed on 2026-12-07.** Every criterion is met with evidence that a reader can re-run; GitHub CI confirmed criterion 4a on the P0 commit. The visual check in the Foxglove app passed on 2026-12-07, after a layout fix for turned meshes.
 
-| #  | G0 criterion (roadmap §P0)                                                                                                       | Result                                                   | Evidence                                                                                                                                              |
+| #  | Gate 0 criterion (roadmap §P0)                                                                                                       | Result                                                   | Evidence                                                                                                                                              |
 | -- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1  | The 29-DoF G1 stands pinned in Gazebo, and all 29 joints follow step commands through the PD plugin with the expected PD response | **Met**                                            | [Step-response report](evidence/step_response/report.md): 29 of 29 joints pass                                                                         |
 | 2a | `controller_manager` runs at ≥ 500 Hz                                                                                          | **Met**                                            | HAL `read()` rate 500 Hz in every 500 Hz run, 1000 Hz in the 1 kHz runs ([baseline](../performance/p0_baseline.md))                                  |
@@ -39,7 +39,7 @@ Only the Gazebo GUI caused stalls, with a slowest second of 0.49. Experiments th
 
 The first check had drawn every mesh 90° off its link, with the legs sticking out from the hips. Foxglove loads STL meshes Y-up unless the scene sets `meshUpAxis` to `z_up`, the ROS convention. The layout now sets it, and a unit test guards it ([errors and challenges](../errors_challenges_along_the_way.md)).
 
-The [runbook](../runbooks/dev_environment.md#4-foxglove-shows-the-live-simulation) installs the `.deb` package, because the deprecated snap gets no WebGL on this laptop.
+The [runbook](../runbooks/dev_environment.md#4-foxglove-shows-the-live-simulation) installs the `.deb` package, because the deprecated snap gets no WebGL on the reference laptop.
 
 `test_mcap_roundtrip.py` recorded 10.6 s of simulation with camera and LiDAR into one MCAP file of 187 MiB. Reading it back returned every one of the 6,607 messages. Replaying it into a separate ROS domain delivered all 12 topics that publish continuously or are latched.
 
@@ -96,4 +96,4 @@ scripts/dev.sh ci                         # criterion 4a on a clean copy
 scripts/dev.sh run "ros2 run hl_experiments perf_baseline.py --json build/perf/p0_baseline.json"
 ```
 
-The bridge check of criterion 3a needs a running simulation: start `scripts/dev.sh sim`, then run `scripts/dev.sh run "ros2 run hl_monitoring check_foxglove_bridge.py"` in a second terminal. The evidence in [evidence/](evidence/) was produced on 2026-12-07 from the working tree, before the first commit.
+The bridge check of criterion 3a needs a running simulation: start `scripts/dev.sh sim`, then run `scripts/dev.sh run "ros2 run hl_monitoring check_foxglove_bridge.py"` in a second terminal. The evidence in [evidence/](evidence/) was produced on 2026-12-07 from the working tree, before the first commit. These files are in git. The one MCAP recording of criterion 3b is not published; the simulator test records a new one.

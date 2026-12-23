@@ -53,6 +53,11 @@ rosdep update --rosdistro jazzy -q || echo "warning: rosdep update failed, using
 rosdep check --from-paths src --ignore-src --rosdistro jazzy
 endgroup
 
+group "docs"
+# Links, media, release notes and the dependency register must match the tree (docs/README.md).
+python3 scripts/ci/check_docs.py
+endgroup
+
 group "colcon build"
 colcon build --event-handlers console_cohesion+ desktop_notification-
 endgroup
