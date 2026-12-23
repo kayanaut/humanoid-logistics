@@ -26,6 +26,7 @@ import statistics
 import subprocess
 import time
 
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from hl_common.node_main import run
 from hl_msgs.msg import MissionEvent, MissionStatus
 from rclpy.node import Node
@@ -119,7 +120,42 @@ class KpiLogger(Node):
         self.create_subscription(Detection3DArray, '/hl/objects', self._objects, 50)
         self.create_subscription(Float64MultiArray, '/hl/perception/pose_error',
                                  self._pose_error, 50)
+        # The Stakeholder layout shows this table, live and in a recording.
+        self.diagnostics_pub = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
+        self.create_timer(1.0, self._publish_table)
         self.get_logger().info(f'writing mission KPIs under {self.output}')
+
+    def _publish_table(self):
+        """Publish the KPIs of the missions so far as one diagnostic status: a key-value table."""
+        times = [float(row['cycle_sim_s']) for row in self.rows if row.get('cycle_sim_s') != '']
+        successes = sum(row['success'] is True or str(row['success']).lower() == 'true'
+                        for row in self.rows)
+        last = self.rows[-1] if self.rows else None
+        values = {
+            'Locomotion': {'pinned': 'standing', 'planar': 'planar base (L1)',
+                           'dynamic': 'walking (L3)'}.get(self.locomotion, self.locomotion),
+            'Grasp': self.default_mode,
+            'Object source': self.default_source,
+            'Missions': str(len(self.rows)),
+            'Delivered': f'{successes} of {len(self.rows)}',
+            'Median time': f'{statistics.median(times):.1f} s' if times else 'n/a',
+            'P90 time': f'{_percentile(times, 0.90):.1f} s' if times else 'n/a',
+            'Last mission': f"{last['state']}, seed {last['seed']}" if last else 'none',
+        }
+        reasons = {}
+        for row in self.rows:
+            if str(row['success']).lower() != 'true':
+                reason = row.get('failure_code') or row.get('failure_reason') or 'unspecified'
+                reasons[reason] = reasons.get(reason, 0) + 1
+        failures = ', '.join(f'{reason} x{count}' for reason, count in reasons.items())
+        values['Failures'] = failures or 'none'
+        status = DiagnosticStatus(level=DiagnosticStatus.OK, name='Mission KPIs',
+                                  hardware_id='hl_kpi', message=values['Delivered'],
+                                  values=[KeyValue(key=key, value=value)
+                                          for key, value in values.items()])
+        message = DiagnosticArray(status=[status])
+        message.header.stamp = self.get_clock().now().to_msg()
+        self.diagnostics_pub.publish(message)
 
     def _probe(self, key, msg):
         if msg.width and msg.height and len(msg.data) and key in self.probes:

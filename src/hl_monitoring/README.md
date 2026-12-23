@@ -1,8 +1,8 @@
 # hl_monitoring
 
-Live and recorded observability (ADR-7): the Foxglove bridge, the Engineering layout, MCAP recording of trials, and a check that Foxglove receives what it needs.
+Live and recorded observability (ADR-7): the Foxglove bridge, the Engineering and Stakeholder layouts, MCAP recording of trials, and a check that Foxglove receives what it needs.
 
-**Status:** implemented for P0, P1 and the P2 delivery.
+**Status:** implemented for P0, P1 and P2, including the Stakeholder demo.
 
 ## Foxglove connects to a local bridge
 
@@ -40,6 +40,8 @@ The lean P1 profile records robot state, scenario, detections, pose-error sample
 Four buttons in that layout let an operator act: **E-STOP**, **Reset E-stop**, **Pause mission** and **Resume mission**. They call services, so they work only on a live simulation. An E-stop pauses the mission; to go on, press **Reset E-stop** and then **Resume mission**.
 
 The P2 profile (`config/record_p2.yaml`) adds `/odom`, `/cmd_vel` and the states of the virtual joints to the P1 profile.
+
+The demo profile (`config/record_demo.yaml`) adds the colour image, `/map` and the LiDAR cloud to the P2 profile. `scripts/demo.sh` records with it. The Stakeholder layout `layouts/stakeholder_v1.json` replays that recording: a 3D view, the camera image, the mission progress and steps, the KPI table and the events. It has no buttons, because a recording has no live services. `kpi_logger.py` publishes the KPI table once per second as the diagnostic status `Mission KPIs` on `/diagnostics`. The [demo runbook](../../docs/runbooks/demo.md) describes the replay.
 
 The P3 profile records the policy inputs, targets, gains, timing, floating-base ground truth, IMU,
 joint states and HAL diagnostics. `hl_experiments/p3_monitor.py` writes per-sample velocity,

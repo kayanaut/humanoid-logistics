@@ -6,7 +6,7 @@
 [![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E)](https://docs.ros.org/en/jazzy/)
 [![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-F58113)](https://gazebosim.org/docs/harmonic/)
 
-**A simulated Unitree G1 carries boxes from a table to a truck, around obstacles it has never seen.** In the latest test it delivered 20 of 20 boxes on a simulated moving base. The first release covers the stationary task: 48 of 50 boxes (96%) moved from a table to a shelf.
+**A simulated Unitree G1 carries boxes from a table to a truck, around obstacles it has never seen.** In gate G2 it delivered 50 of 50 boxes on a simulated moving base. The first release covers the stationary task: 48 of 50 boxes (96%) moved from a table to a shelf.
 
 [![Looping replay of one delivery: the robot lifts the box at the table, carries it across the hall and places it in the truck](docs/media/p2/seed-3-delivery.gif)](docs/media/p2/seed-3-delivery.mp4)
 
@@ -18,13 +18,14 @@
 
 *Three deliveries from above. The robot learns about the grey obstacles only from its LiDAR.*
 
-- The robot delivered **20 of 20** boxes around two unknown obstacles per hall and returned to its start. We ran these 20 trials four times while fixing faults, and 76 of 80 succeeded. [Navigation report](docs/performance/p2_navigation.md)
-- It delivered a box after a median of **67.5 s** of simulation time and placed each one within **3.6 mm** of its slot.
+- The robot delivered **50 of 50** boxes on seeds that no tuning had used, around two unknown obstacles per hall, and returned to its start. [G2 report](docs/gates/G2_report.md) · [Navigation report](docs/performance/p2_navigation.md)
+- It delivered a box after a median of **68.65 s** of simulation time, against a limit of 75 s, and placed each one within **4.0 mm** of its slot.
 - It parked within 5 mm of its goal, while the pick accepts errors of 1.5 cm or more. [Parking tolerance](docs/performance/p2_parking_tolerance.md)
-- All **60 of 60** missions with an injected fault ended as expected, such as a blocked way or a dropped box. [Recovery report](docs/performance/p2_recovery.md)
+- All **65 of 65** missions with an injected fault ended as expected, such as a blocked way, a dropped box or a pallet behind the robot. [Recovery report](docs/performance/p2_recovery.md)
 - An E-stop stopped the moving robot within 42 mm, with and without the box. It pauses the mission, which continues only after a reset and a resume. [Hazard log](docs/safety/hazard_log.md)
+- The approach and the retreat read the LiDAR cloud and stop for anything that the map does not explain. [Recovery report](docs/performance/p2_recovery.md#a-pallet-behind-the-robot-stops-the-retreat)
 
-These trials used known seeds. Gate G2 still needs 50 trials on unused seeds and a packaged demo. [Progress towards G2](docs/gates/G2_progress.md)
+The robot glides on a virtual base, knows its position exactly and holds the box with a simulated attachment. Each delivery ran once, and we reran no seed. [Limits](docs/gates/G2_report.md#six-limits-remain)
 
 ## A learned policy walks the robot, and gate G3 has not run yet
 
@@ -51,7 +52,7 @@ The pre-trained AGILE velocity policy from NVIDIA walks the G1 in Gazebo behind 
 | ----- | -------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | P0    | Control the G1 and record its sensors in Gazebo                                  | [G0 report](docs/gates/G0_report.md)            | Passed                                                                                                         |
 | P1    | Stationary two-handed pick and place                                             | [G1](docs/gates/G1_report.md) · ≥ 90% success | Passed at 96% · [Closeout](docs/roadmap.md#p1-closeout-verified-safety-planning-and-contact-and-prepared-v100) |
-| P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | In progress · [Progress towards G2](docs/gates/G2_progress.md) · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2) |
+| P2    | Deliver a box, recover from interruptions, and return on a simulated mobile base | G2 · ≥ 80% mission success                   | Passed at 100% on 50 unused seeds · [G2 report](docs/gates/G2_report.md) · [P2 milestone](https://github.com/kayanaut/humanoid-logistics/milestone/2) |
 | P3    | Dynamic walking in Gazebo                                                        | G3 · 20 course runs without a fall            | Pilot done · [Pilot report](docs/performance/p3_pilot.md) · G3 not run yet                                     |
 | P4    | Walk while carrying a box                                                        | G4 · ≥ 70% mission success                   | Planned                                                                                                        |
 | P5    | Remote monitoring, cloud simulation, and real-robot readiness                    | Feasibility report                             | Planned                                                                                                        |
@@ -77,6 +78,8 @@ scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/Exe
 
 Run the last command in a second terminal. For a delivery to the truck, start `p2.launch.py` instead of `p1.launch.py`. Then connect Foxglove to `ws://127.0.0.1:8765` and import `src/hl_monitoring/layouts/mission_v1.json`. `scripts/dev.sh test` runs the unit tests and linters as CI does; the [runbook](docs/runbooks/dev_environment.md) covers simulator tests, campaigns and recording.
 
+To see a finished delivery, run `scripts/demo.sh`. It records one delivery in about 3 minutes and opens it in Foxglove with the Stakeholder layout. [Demo runbook](docs/runbooks/demo.md)
+
 ## Documents
 
 **Technical: how the system works**
@@ -85,8 +88,9 @@ Run the last command in a second terminal. For a delivery to the truck, start `p
 | --- | --- |
 | [Architecture](docs/architecture.md) | layers, interfaces, timing, safety and decision records |
 | [Runbook](docs/runbooks/dev_environment.md) | build, test, record and run campaigns in the container |
+| [Demo runbook](docs/runbooks/demo.md) | record one delivery and replay it in Foxglove with the Stakeholder layout |
 | [Policy contract](docs/policy_contract_wbc_agile_g1.md) | what the candidate walking policy expects, and the gaps |
-| [Errors and challenges](docs/errors_challenges_along_the_way.md) | 37 problems, grouped by cause, with their fixes |
+| [Errors and challenges](docs/errors_challenges_along_the_way.md) | 41 problems, grouped by cause, with their fixes |
 
 **Technical: what we measured**
 
@@ -105,7 +109,7 @@ Run the last command in a second terminal. For a delivery to the truck, start `p
 | Document | Content |
 | --- | --- |
 | [Roadmap](docs/roadmap.md) | phases, effort, gates, risks and open questions |
-| [G0 report](docs/gates/G0_report.md) · [G1 report](docs/gates/G1_report.md) · [G2 progress](docs/gates/G2_progress.md) | results against each gate's criteria, with evidence |
+| [G0 report](docs/gates/G0_report.md) · [G1 report](docs/gates/G1_report.md) · [G2 report](docs/gates/G2_report.md) | results against each gate's criteria, with evidence |
 | [Release notes](docs/releases/) | what each release delivers and its limits |
 | [Hazard log](docs/safety/hazard_log.md) | hazards, controls and evidence |
 | [Dependency register](docs/dependency_register.md) | every dependency with its version and license |

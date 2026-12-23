@@ -1,6 +1,6 @@
-# Hazard log v1.3 (P1, updated in P2)
+# Hazard log v1.4 (P1, updated in P2)
 
-P1 controls eight of the twelve P0 hazards and three new ones that the stationary pick and place revealed. P2 added eight more: two at its start (H16 and H17), three with the moving base (H18 to H20), and three with navigation and recovery (H21 to H23). Each of the eighteen controlled hazards has evidence that a reader can re-run. Of the five open hazards, one belongs to the last metre before the furniture (P2) and four belong to walking (P3).
+P1 controls eight of the twelve P0 hazards and three new ones that the stationary pick and place revealed. P2 added eight more: two at its start (H16 and H17), three with the moving base (H18 to H20), and three with navigation and recovery (H21 to H23). Each of the nineteen controlled hazards has evidence that a reader can re-run. The four open hazards all belong to walking (P3).
 
 The log covers hazards to the simulated robot, to a future real robot that inherits our controllers, and to the validity of our evidence. Each hazard names its cause, its controls and the evidence that the controls work. The roadmap asks for a safety review at every gate; v0 was the input to the G0 review, and this version is the input to the G1 review (2026-12-14).
 
@@ -17,7 +17,7 @@ The log covers hazards to the simulated robot, to a future real robot that inher
 | H5 | Another machine reaches or commands the simulation | DDS, gz-transport or Foxglove listening on the network | ROS discovery limited to localhost on domain 42; `GZ_IP=127.0.0.1`; Foxglove bridge bound to 127.0.0.1 | Discovery and bridge settings in `docker/compose.yaml`, `docker/Dockerfile` and `foxglove.launch.py` | Controlled for development; review in P5 |
 | H6 | Test evidence comes from the wrong simulation | Two simulations share a ROS domain or a Gazebo partition | Each simulator test and each performance run gets its own domain and partition; the launch stops Gazebo cleanly | `hl_bringup/CMakeLists.txt` assigns domains 61–66; the six simulator tests pass in sequence, each on a fresh simulation | Controlled |
 
-## 2. P1 and P2 control the E-stop, arm sag and ten new hazards
+## 2. P1 and P2 control the E-stop, arm sag and eleven new hazards
 
 | ID | Hazard | Cause | Controls in place | Evidence | Status |
 |---|---|---|---|---|---|
@@ -32,11 +32,12 @@ The log covers hazards to the simulated robot, to a future real robot that inher
 | H19 | The base pushes furniture with full force | The virtual joints are stiff, and a blocked base winds up its reference | The reference waits at most 20 mm ahead of the robot; the drive is limited to 300 N and 100 N·m | `test_planar_base.cpp` covers the waiting reference ([cause](../errors_challenges_along_the_way.md#p2-the-base-pushed-a-table-with-up-to-3000-n)) | Controlled |
 | H20 | The robot walks into an obstacle that the mission does not know | Nav2 plans with what the LiDAR sees, and a held box hides part of it | The planner keeps 0.52 m around the robot. The costmaps keep obstacles that the box hides. The collision monitor brakes 1 s before contact, and holds the robot when the LiDAR falls silent. With a box, the velocity gate limits the robot to 0.3 m/s | No contact in 20 deliveries with two unknown obstacles each; the smallest gap was 7.9 cm ([navigation report](../performance/p2_navigation.md)). With the LiDAR off for 10 s, the robot waited and then went on ([recovery report](../performance/p2_recovery.md)). `test_navigation.py` covers the filter and both footprints | Controlled in simulation |
 | H21 | The robot moves on by itself after an E-stop reset | The mission continues by itself, or a source keeps sending its old velocity while the stop is latched | The reset only permits motion. The mission stays paused until the operator resumes it, and a resume before the reset is refused. After a reset, the velocity gate ignores a source until it has been silent once | `test_deliver_box.py`, `test_estop_during_pick.py` and `test_planar_base.py` reset without a resume: the arms and the base stand still ([base](../gates/evidence/p2/planar_base_full_mission.json), [arms](../gates/evidence/p2/estop_during_pick.json)). `test_velocity_gate.cpp` sends through a stop and a reset | Controlled |
+| H22 | The robot touches something that enters the last metre before the furniture | The approach and the retreat bypass the collision monitor, because the robot parks 0.30 m from the box | The skills read the filtered LiDAR cloud. Points that lie on mapped furniture do not count. At least four other points in a zone around the body stop the robot, and after 3 s of simulation time the skill fails with the position of the obstacle. A lost cloud or a missing map counts as an obstacle. The truck wheels, which reach beyond the deck, are part of the map | `test_clearance.py` and `test_locomotion_server.py` cover the zone, the map filter, the wait, the lost cloud and the missing map. In the fault `retreat_blocked`, 5 of 5 robots stood still 0.41–0.59 m from the pallet, and none of the 50 deliveries ended a skill with a stop by the guard ([recovery report](../performance/p2_recovery.md#a-pallet-behind-the-robot-stops-the-retreat), [G2 report](../gates/G2_report.md)) | Controlled in simulation |
 | H23 | The robot moves although nobody controls or localises it | The mission manager or the odometry dies during a walk; Nav2 and the skills go on | The supervisor latches the stop when `/odom`, or the mission status during a mission, stays silent for 1.5 s | The fault `odometry_lost` led to the stop lock in 5 of 5 missions. With the pause rule, the repeat on the final code delivered the box in 5 of 5 missions after a reset and a resume. A killed mission manager led to the stop after 1.96 s ([recovery report](../performance/p2_recovery.md)). `test_watchdog.py` covers every heartbeat | Controlled in simulation |
 
 **Limit of the T2 watchdog.** In `gz_ros2_control`, the controller manager runs inside the Gazebo step. A stalled controller manager therefore also stops physics, and the HAL keeps holding the last command. The watchdog test simulates the stall by stopping `joint_state_broadcaster`; a real robot needs a hardware-side watchdog, which P5 reviews.
 
-## 3. Five hazards stay open and have an owner
+## 3. Four hazards stay open, and all belong to walking
 
 | ID | Hazard | Cause | Planned control | Owner |
 |---|---|---|---|---|
@@ -44,7 +45,6 @@ The log covers hazards to the simulated robot, to a future real robot that inher
 | H9 | A policy commands the wrong joint | The policy's joint order differs from ours | Bind every index by name and refuse to start on a mismatch ([policy contract](../policy_contract_wbc_agile_g1.md) §3) | P3, WP3.2 |
 | H10 | A policy reacts violently to a misread input | Quaternion order, output scaling or gains differ from training | Offline checks V1–V4 of the policy contract; ramp-in by the safety controller | P3, WP3.2 |
 | H12 | The feet slip or the robot tips when standing on the floor | Each foot touches the floor through four 5 mm spheres only | Box or multi-sphere soles; contact tuning (policy contract, gap A3) | P3, WP3.3 |
-| H22 | The robot touches something that enters the last metre before the furniture | The approach and the retreat bypass the collision monitor, because the robot parks 0.30 m from the box. They see the box, but no obstacle | Today the skills move at 0.25 m/s at most, cover 0.5 m and stop with the stop lock. A check of the LiDAR cloud beside and behind the robot should guard both skills | P2, before G2 |
 
 H6 occurred once during P0: a test option list put the domain setting after the labels, so a test joined a running simulation. Fixing the option order and re-running all simulator tests closed the incident.
 

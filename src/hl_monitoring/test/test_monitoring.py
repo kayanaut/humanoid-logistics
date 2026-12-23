@@ -220,3 +220,50 @@ def test_kpi_row_separates_simulation_time_from_real_time(tmp_path, monkeypatch,
     assert row['steps_sim_s'] == 'pick=10.00;paused=5.00;place=5.50'
     assert (row['failure_code'], row['recoveries']) == ('NAV', '1')
     assert row['failure_reason'] == 'walk_to_table failed: no path'
+
+
+def stakeholder_layout():
+    return json.loads((PACKAGE / 'layouts' / 'stakeholder_v1.json').read_text())
+
+
+def test_the_stakeholder_layout_replays_from_the_demo_profile():
+    """The stakeholder sees only what the demo recording holds, and no panel needs a service."""
+    layout = stakeholder_layout()
+    assert sorted(panels(layout['layout'])) == sorted(layout['configById'])
+    kinds = {panel.split('!')[0] for panel in layout['configById']}
+    assert {'3D', 'Image', 'Gauge', 'StateTransitions', 'DiagnosticStatusPanel'} <= kinds
+    assert not any(panel.startswith('CallService!') for panel in layout['configById'])
+    shown = layout_topics(layout)
+    shown |= {config['path'].split('.')[0] for config in layout['configById'].values()
+              if 'path' in config}
+    demo = yaml.safe_load((PACKAGE / 'config' / 'record_demo.yaml').read_text())
+    assert shown <= set(demo['topics']), shown - set(demo['topics'])
+    assert set(yaml.safe_load((PACKAGE / 'config' / 'record_p2.yaml').read_text())['topics']
+               ) <= set(demo['topics'])
+
+
+def test_the_kpi_table_lists_the_missions_so_far(tmp_path):
+    kpi_logger = load_script('kpi_logger')
+    rclpy.init()
+    try:
+        node = kpi_logger.KpiLogger(parameter_overrides=[
+            Parameter('output_dir', value=str(tmp_path)),
+            Parameter('locomotion_mode', value='planar')])
+        sent = []
+        node.diagnostics_pub = type('Publisher', (), {'publish': staticmethod(sent.append)})
+        for seed, state, success, seconds in ((0, 'SUCCEEDED', True, 60.0),
+                                              (1, 'SUCCEEDED', True, 80.0),
+                                              (2, 'FAILED', False, 30.0)):
+            node.rows.append({'seed': seed, 'state': state, 'success': success,
+                              'cycle_sim_s': seconds, 'failure_code': '' if success else 'NAV'})
+        node._publish_table()
+        node.destroy_node()
+    finally:
+        rclpy.shutdown()
+    status, = sent[0].status
+    table = {item.key: item.value for item in status.values}
+    assert (status.name, status.hardware_id) == ('Mission KPIs', 'hl_kpi')
+    assert table['Locomotion'] == 'planar base (L1)'
+    assert table['Delivered'] == '2 of 3' and table['Failures'] == 'NAV x1'
+    assert table['Median time'] == '60.0 s' and table['P90 time'] == '80.0 s'
+    assert table['Last mission'] == 'FAILED, seed 2'

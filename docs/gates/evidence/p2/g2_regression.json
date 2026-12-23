@@ -1,0 +1,74 @@
+{
+ "generated_utc": "2026-12-23T08:10:20.644432+00:00",
+ "workers": 2,
+ "mission": "stationary",
+ "launch_args": [],
+ "complete_mcap_count": 8,
+ "complete_kpi_count": 8,
+ "detection_measured_count": 8,
+ "ik_seed": 42,
+ "ik_seed_pick_lift": -1,
+ "ik_seed_place_carry": -1,
+ "snapshot_id": "24235f04e37c1928ac5ec59d9478dd53d9484135553779c4c844c794935778fb",
+ "snapshot_manifest": "build/snap_p1/baseline_snapshot.json",
+ "seeds": [
+  0,
+  1,
+  4,
+  6,
+  38,
+  43,
+  44,
+  48
+ ],
+ "trial_count": 8,
+ "successes": 8,
+ "success_rate": 1.0,
+ "success_rate_wilson_95": [
+  0.6755843804891231,
+  1.0
+ ],
+ "elapsed_s": 172.375,
+ "trials_per_hour": 167.078,
+ "complete_trial_evidence_count": 8,
+ "infrastructure_failures": 0,
+ "infrastructure_failure_seeds": [],
+ "failure_stages": {},
+ "terminal_states": {
+  "SUCCEEDED": 8
+ },
+ "safety_stops": 0,
+ "time_medians_s": {
+  "startup_s": 15.631499999999999,
+  "detection_s": 0.08499999999999999,
+  "ik_s": 0.23299999999999998,
+  "planning_s": 0.294,
+  "execution_s": 12.318,
+  "shutdown_s": 3.012,
+  "wall_s": 42.0895,
+  "queue_time_s": 0.0,
+  "mission_cycle_s": 20.351,
+  "mission_sim_s": 20.043
+ },
+ "real_time_factor_median": 0.9895,
+ "real_time_factor_min": 0.983,
+ "step_medians_sim_s": {
+  "pick": 10.89,
+  "place": 9.11,
+  "detect_object": 0.12
+ },
+ "mission_sim_s": {
+  "median": 20.043,
+  "p90": 21.607,
+  "max": 21.607
+ },
+ "forced_shutdowns": 0,
+ "pose_error_median_m": 0.004026378817762426,
+ "pose_error_p90_m": 0.004096952324455663,
+ "pose_yaw_error_median_deg": 0.09523471198227264,
+ "pose_yaw_error_p90_deg": 0.11296161288921965,
+ "audit": {
+  "checked": 8,
+  "errors": []
+ }
+}

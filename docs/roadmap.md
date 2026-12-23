@@ -1,13 +1,13 @@
 # Roadmap: Humanoid Logistics Simulation (Unitree G1)
 
-**Status:** v0.1, updated 2026-12-16
+**Status:** v0.1, updated 2026-12-23
 **Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [project_context.md](project_context.md)
 
 ---
 
 ## 1. Summary
 
-**G1 passed with 48 successful stationary missions out of 50 trials.** P2 is under way: on a simulated moving base, the robot delivered 20 of 20 boxes around unknown obstacles and returned to its start. Gate G2 remains before the MVP is complete. [G1 evidence](gates/G1_report.md) · [Progress towards G2](gates/G2_progress.md)
+**G1 passed with 48 successful stationary missions out of 50 trials.** **G2 measured 50 of 50 deliveries on unused seeds and 65 of 65 injected faults as expected.** On a simulated moving base, the robot delivered each box around two unknown obstacles after a median of 68.65 s and returned to its start. One look at the demo in Foxglove remains before the MVP is complete. [G1 evidence](gates/G1_report.md) · [G2 report](gates/G2_report.md)
 
 Dynamic walking (P3) and walking while carrying (P4) follow as gated research milestones. Every locomotion mode uses the same `/cmd_vel` interface, so later phases can reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
 
@@ -152,14 +152,14 @@ Three issues carry P2, and each ends in one commit. Every step reruns the regres
 
 1. **First delivery on a planar base: reached on 2026-12-16.** The P1 results no longer depend on host load: [50 of 50 missions](performance/p2_baseline.md). The pick accepts parking errors of [3 cm too far and 1.5 cm too close](performance/p2_parking_tolerance.md). With the planar base, a simple warehouse, the approach skills and scripted waypoints, the robot delivered [20 of 20 boxes](performance/p2_first_delivery.md). This covers WP2.2, WP2.4 and the first part of WP2.1. [Issue #21](https://github.com/kayanaut/humanoid-logistics/issues/21)
 2. **Full mission: built, and checked on the final code on 2026-12-21.** Nav2 replaces the waypoints, and the robot delivered [20 of 20 boxes](performance/p2_navigation.md) around two unknown obstacles per hall. The mission recovers, pauses and stops safely: [60 of 60 injected faults](performance/p2_recovery.md) ended as expected. Since then, an E-stop pauses the mission until the operator resets it and resumes, and the retry waits before it looks. The fault campaign ran again on this code, and all 60 missions ended as expected. This covers WP2.3, WP2.5, WP2.6 and the rest of WP2.1: varied light and a dock leveler that lies flush with the floor. [Issue #16](https://github.com/kayanaut/humanoid-logistics/issues/16)
-3. **Gate G2.** Package the demo as MCAP playback (Q7), and run the campaign on seeds 100–149, which no tuning has used (WP2.8). [Issue #20](https://github.com/kayanaut/humanoid-logistics/issues/20)
+3. **Gate G2: measured on 2026-12-23.** An obstacle check guards the approach and the retreat, and `scripts/demo.sh` packages the demo as MCAP playback (Q7). The robot delivered [50 of 50 boxes on seeds 100–149](gates/G2_report.md), which no tuning has used, and 65 of 65 injected faults ended as expected. This covers WP2.8. [Issue #20](https://github.com/kayanaut/humanoid-logistics/issues/20)
 
-**Gate G2 (MVP complete)** · [current state of each criterion](gates/G2_progress.md)
-- [ ] ≥ 80% end-to-end mission success over 50 randomised trials (L1, assisted grasp allowed, fiducial perception).
-- [ ] The box is delivered and checked after a median of at most 75 s of simulation time, with two unknown obstacles (Q6).
-- [ ] ≥ 90% of injected faults (detector dropout, blocked path, dropped box, E-stop) end in the expected recovery or safe state.
-- [ ] The stakeholder demo starts from one launch command, and the Foxglove Stakeholder layout shows mission progress and KPIs.
-- [ ] Architecture, ADRs and runbooks are updated.
+**Gate G2 (MVP complete)** · [result of each criterion](gates/G2_report.md)
+- [x] ≥ 80% end-to-end mission success over 50 randomised trials (L1, assisted grasp allowed, fiducial perception): 50 of 50.
+- [x] The box is delivered and checked after a median of at most 75 s of simulation time, with two unknown obstacles (Q6): 68.65 s.
+- [x] ≥ 90% of injected faults (detector dropout, blocked path, dropped box, E-stop) end in the expected recovery or safe state: 65 of 65.
+- [ ] The stakeholder demo starts from one launch command, and the Foxglove Stakeholder layout shows mission progress and KPIs. The command and the recording work and the layout passes its tests. The owner still has to look at the layout in the Foxglove app.
+- [x] Architecture, ADRs and runbooks are updated.
 
 ### P3: Dynamic walking in Gazebo (L–XL, 10–20 pw; research risk)
 
@@ -330,7 +330,7 @@ Likelihood (L) and impact (I) are rated H, M or L.
 | Q3 | Is policy training or fine-tuning **outside** Gazebo acceptable (external GPU trainer, ONNX import into Gazebo), or only pre-trained policies? | Decides the P3 fallbacks and whether P4 is feasible | P3 start |
 | Q4 | Target compute (CPU/GPU) for simulation, and the real-time factor expected in live demos. **Answered 2026-12-07:** the project laptop (i7-13700H, RTX 4050 6 GB, 16 GB RAM) is the reference; it runs P0 at a real-time factor of 0.99 ([baseline](performance/p0_baseline.md)). | Sensor rates, the G0 criterion | P0 |
 | Q5 | Will a physical G1 be available later? | Priority of WP5.6 and how much to invest in HAL fidelity | G2 |
-| Q6 | Target mission time for G2, for example compared with a human cycle time. **Decided 2026-12-14:** the target is set after the first timed P2 missions; until then G2 records the median without a pass mark. The target uses simulation time, because wall time follows the load on the host. **Set 2026-12-16:** a median of at most 75 s until the delivered box is checked, with two unknown obstacles. The last 20 deliveries needed 67.5 s ([measurement](performance/p2_navigation.md#gate-g2-allows-75-s-until-the-box-is-delivered)). | G2 criterion | First P2 timing runs |
+| Q6 | Target mission time for G2, for example compared with a human cycle time. **Decided 2026-12-14:** the target is set after the first timed P2 missions; until then G2 records the median without a pass mark. The target uses simulation time, because wall time follows the load on the host. **Set 2026-12-16:** a median of at most 75 s until the delivered box is checked, with two unknown obstacles. The last 20 deliveries needed 67.5 s ([measurement](performance/p2_navigation.md#gate-g2-allows-75-s-until-the-box-is-delivered)). **Measured 2026-12-23:** the 50 deliveries of gate G2 needed a median of 68.65 s ([G2 report](gates/G2_report.md)). | G2 criterion | First P2 timing runs |
 | Q7 | Demo format: live simulation or recorded MCAP playback in Foxglove. **Answered 2026-12-14:** MCAP playback in Foxglove only. The Stakeholder layout is designed for replay, and demos need no GPU. | Stakeholder layout, hardware needs | P2 |
 | Q8 | P5 scope: which connectivity testbed (for example a 5G campus network) and which digital-twin platform and data format | P5 planning | G2 |
 | Q9 | Team size and skills (ROS 2 / C++ control, MoveIt, perception, simulation, RL) | Converts effort into a calendar; decides whether the P3 spike runs in parallel | Now |

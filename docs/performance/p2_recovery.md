@@ -1,6 +1,6 @@
 # The robot recovers from injected faults, and an E-stop only pauses the mission
 
-We injected ten faults into 60 seeded deliveries on the final code, and all 60 ended as expected (95% Wilson interval 94–100%). Gate G2 asks for 90%, measured on unused seeds ([progress](../gates/G2_progress.md)). An earlier campaign stopped at 22 of 25 missions, and two missions failed for a cause that the retry fix removed (see below).
+We injected ten faults into 60 seeded deliveries on seeds 0–9, and all 60 ended as expected (95% Wilson interval 94–100%). Gate G2 repeated eleven faults on unused seeds, and all 65 missions ended as expected ([G2 report](../gates/G2_report.md)). An earlier campaign stopped at 22 of 25 missions, and two missions failed for a cause that the retry fix removed (see below).
 
 The first delivery could not recover: after one failed step the mission ended, sometimes with the box in the air. Now every failure has a bounded recovery, a failure code and a safe end. The [recovery matrix](../architecture.md#94-recovery-matrix) lists them all.
 
@@ -84,6 +84,31 @@ Without the mission heartbeat, Nav2 kept walking at 0.18 m/s after its mission m
 
 `/hl/mission/pause` cancels the running skill, and `/hl/mission/resume` starts the same step again. A pick that already holds the box continues with the lift, and a step back covers only the rest of its distance. All ten paused missions delivered their box, after a median of 75.5 s.
 
+## A pallet behind the robot stops the retreat
+
+The approach and the retreat work 0.30 m from the furniture, so the collision monitor cannot guard them. They read the filtered LiDAR cloud instead. Points on a mapped cell are furniture, and at least four other points in a zone around the body are an obstacle ([ADR-16](../architecture.md#13-architecture-decision-records-adr-log)).
+
+The fault `retreat_blocked` puts a pallet of 0.3 m × 0.5 m into the way of the retreat, about 0.5 m behind the robot, as the retreat starts. In 5 of 5 missions on seeds 100–104, the robot stopped, waited 3 s of simulation time and failed the skill with the position of the pallet.
+
+| Seed | Distance to the pallet | Result |
+|---:|---:|---|
+| 100 | 0.56 m | `APPROACH`, robot standing, box in its hands |
+| 101 | 0.41 m | the same |
+| 102 | 0.51 m | the same |
+| 103 | 0.41 m | the same |
+| 104 | 0.59 m | the same |
+
+The mission retried the step two or three times, and the pallet stayed. The recovery then tried to put the box back on the table, found no free path and ended the mission. A robot that cannot move and holds a box is the safe end here, and no operator command was needed to prevent a collision.
+
+### A pallet that leaves again stays in the costmap
+
+The variant `retreat_blocked_briefly` removed the pallet after a few seconds. It passed in 1 of 5 missions and we dropped it.
+
+- **Seeds 2–4** ended with `NAV` and "no free path (208)". The LiDAR looks forward, so the costmap kept the pallet that stood behind the robot.
+- **Seed 1** ran until the mission limit of 244 s without a result from the action. We did not find the cause.
+
+The guard itself behaved correctly in all five missions, because it reads the cloud, and not the costmap. The planner needs a rear view or a timeout for cells that nobody observes.
+
 ## Darker and brighter halls changed neither the result nor the marker error
 
 Each seed now draws its own light: the ambient level, the sun and its angle. We delivered a box in the darkest and in the brightest of 50 halls.
@@ -108,11 +133,12 @@ The sixth campaign produced the 60 results above. Its real-time factor had a med
 
 ## Limits
 
-- **The seeds are known.** Seeds 0–9 guided our tuning. G2 repeats the faults on unused seeds.
+- **The first campaign used known seeds.** Seeds 0–9 guided our tuning. The G2 campaign repeated the faults on seeds 100–104 and 100–109, and all 65 missions ended as expected.
 - **Small numbers per fault.** Five of five leaves a 95% Wilson interval of 57–100% for a single fault.
 - **A cancel can still collide with an E-stop.** If an operator cancels within about 10 ms of a stop, MoveIt may lose the end of its move. The arms stay frozen, but the stack then needs a restart.
 - **A box on the floor stays there.** The robot can pick only from table height, so it stops and reports `DROP`.
-- **The approach and the retreat see no obstacles.** They cover the last 0.5 m at 0.25 m/s at most (hazard H22).
+- **A pallet that leaves stays in the costmap.** See the section above; the robot waits for it in vain.
+- **A blocked retreat leaves the robot holding the box.** The mission ends with `APPROACH`, and an operator must clear the way.
 - **Some simulations did not stop by themselves.** In the fourth campaign, Gazebo ignored the stop signal twice and the manipulation server once, after their missions had ended. Python nodes now [end within 3 s](../errors_challenges_along_the_way.md#p2-a-python-node-ignored-the-stop-signals); the cause in Gazebo is still unknown.
 - **The real-time factor stayed low.** The median was 0.76, and 38 of 60 missions stayed below our target of 0.8; the lowest reached 0.53. No outcome changed.
 - **Three simulations did not stop by themselves.** Gazebo ignored the stop signal in two LiDAR missions and one brief wall; each recording closed and was audited.
@@ -136,6 +162,7 @@ scripts/dev.sh run "ros2 launch hl_bringup p2.launch.py seed:=1 fault:=path_bloc
 | File | Content |
 |---|---|
 | [faults.csv](../gates/evidence/p2/faults.csv) · [faults.json](../gates/evidence/p2/faults.json) | the 60 missions of the fourth campaign, before the new E-stop rule |
+| [g2_faults.csv](../gates/evidence/p2/g2_faults.csv) · [g2_faults.json](../gates/evidence/p2/g2_faults.json) | the 65 missions of gate G2 on seeds 100–109, with the pallet fault |
 | [faults_first_pausing_stop.csv](../gates/evidence/p2/faults_first_pausing_stop.csv) | the first ten missions with a pausing E-stop, with the failed seeds 2 and 7 |
 | [estop_during_pick.json](../gates/evidence/p2/estop_during_pick.json) · [planar_base_full_mission.json](../gates/evidence/p2/planar_base_full_mission.json) | stops during the lift and during both walks |
 | [faults.py](../../src/hl_gazebo/hl_gazebo/faults.py) | the faults, their moments and their expected ends |
