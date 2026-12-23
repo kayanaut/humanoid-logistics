@@ -11,7 +11,7 @@ The documents use short codes, such as P3, Gate 3, WP3.6 or H8. This page explai
 | G0–G4 | Older spelling of Gate 0–4; it survives in file names such as `G3_report.md` | [Gate reports](gates/) |
 | G1 | The Unitree G1 29-DoF humanoid robot that the simulation models | [hl_description](../src/hl_description/README.md) |
 | MVP | The minimum viable demonstrator: the P2 delivery on the planar base | [Roadmap §3](roadmap.md#3-phase-plan-and-critical-path) |
-| v0.1.0, v1.0.0, v2.0.0 | The release tags after Gate 0, Gate 1 and Gate 2 | [Release notes](releases/) |
+| v0.1.0, v1.0.0, v2.0.0, v3.0.0 | The release tags after Gate 0, Gate 1, Gate 2 and Gate 3 | [Release notes](releases/) |
 
 ## Plan items carry a letter and a number
 

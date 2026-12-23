@@ -29,7 +29,7 @@ Every document in this folder appears below once, sorted by the reader's goal. N
 | [Gate 3 report](gates/G3_report.md) | Does the learned policy walk the hall and reach its stations without falling? |
 | [Gate evidence](gates/evidence/) | The CSV and JSON files behind each report, with a SHA-256 hash for every recording |
 | [Hazard log](safety/hazard_log.md) | Which hazards are controlled, with which evidence, and which stay open |
-| [Release notes](releases/) | What each tag, from v0.1.0 to v2.0.0, delivered |
+| [Release notes](releases/) | What each tag, from v0.1.0 to v3.0.0, delivered |
 | [Faults along the way](errors_challenges_along_the_way.md) | Which faults we met, what caused them and how we fixed them |
 
 The performance reports record the measurements between gates, in phase order:
