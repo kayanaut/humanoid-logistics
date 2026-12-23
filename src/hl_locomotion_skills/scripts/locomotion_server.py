@@ -22,6 +22,12 @@ The skills publish /hl/cmd_vel_skill and read /odom, so they do not know whether
 or legs carry the robot. Nav2 walks the long ways (hl_navigation). It keeps its distance from
 everything, while these skills have to come close; they are slow and bounded instead.
 
+They also watch the LiDAR cloud without the robot (/hl/navigation/points). Points on the furniture
+of /map are no obstacle. Any other point in the zone of hl_locomotion_skills.clearance stops the
+robot. It goes on when the zone clears within BLOCKED_WAIT seconds; otherwise the skill fails. A
+cloud that is older than CLOUD_TIMEOUT, or a missing map, counts as an obstacle, because the robot
+would walk blind.
+
 Every odometry message triggers one control step, and all limits count in its time stamps, so
 the skills behave the same at any simulation speed.
 """
@@ -32,14 +38,19 @@ import time
 
 from geometry_msgs.msg import TwistStamped
 from hl_common.node_main import run
-from hl_locomotion_skills.motion_laws import Approach, Retreat as RetreatLaw, STOPPED
+from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap
+from hl_locomotion_skills.motion_laws import (
+    Approach, in_frame, Retreat as RetreatLaw, STOPPED)
 from hl_msgs.action import ApproachObject, Retreat
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
+from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformException, TransformListener
 from vision_msgs.msg import Detection3DArray
@@ -48,6 +59,10 @@ STANDING = (0.005, 0.01)     # m/s, rad/s: slower than this counts as standing
 STANDING_STEPS = 5           # consecutive odometry messages
 ODOMETRY_WAIT = 5.0          # s of wall time without /odom before a skill gives up
 LOCALISATION_WAIT = 10.0     # s of wall time for the map transform, which may follow the start-up
+BLOCKED_WAIT = 3.0           # s of simulated time that an obstacle may stand in the zone
+CLOUD_TIMEOUT = 1.0          # s of simulated time after which the LiDAR cloud counts as lost
+BASE_FRAME = 'base_footprint'
+MOVING = 1e-3                # m/s or rad/s: a command above this moves the robot
 
 
 class SkillError(RuntimeError):
@@ -67,6 +82,14 @@ def seconds(stamp):
     return stamp.sec + stamp.nanosec * 1e-9
 
 
+def rotation_matrix(q):
+    x, y, z, w = q.x, q.y, q.z, q.w
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
 class LocomotionServer(Node):
 
     def __init__(self):
@@ -74,11 +97,14 @@ class LocomotionServer(Node):
         self.map_frame = self.declare_parameter('map_frame', 'map').value
         self.approach_timeout = self.declare_parameter('approach_timeout', 30.0).value
         self.object_timeout = self.declare_parameter('object_timeout', 2.0).value
+        self.clearance_check = self.declare_parameter('clearance_check', True).value
         self.callbacks = ReentrantCallbackGroup()
         self.odometry = None
         self.odometry_arrived = threading.Condition()
         self.objects = {}
         self.estop = False
+        self.cloud = None   # (stamp [s], points in base_footprint [m]) of the latest LiDAR cloud
+        self.static_map = None
         self._busy = threading.Lock()
 
         self.tf_buffer = Buffer(node=self)
@@ -88,6 +114,12 @@ class LocomotionServer(Node):
                                  callback_group=self.callbacks)
         self.create_subscription(Detection3DArray, '/hl/objects', self._on_objects, 10,
                                  callback_group=self.callbacks)
+        self.create_subscription(
+            OccupancyGrid, '/map', self._on_map,
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                       reliability=ReliabilityPolicy.RELIABLE), callback_group=self.callbacks)
+        self.create_subscription(PointCloud2, '/hl/navigation/points', self._on_cloud,
+                                 qos_profile_sensor_data, callback_group=self.callbacks)
         self.create_subscription(
             Bool, '/hl/safety/estop', self._on_estop,
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -116,6 +148,48 @@ class LocomotionServer(Node):
 
     def _on_estop(self, msg):
         self.estop = bool(msg.data)
+
+    def _on_map(self, msg):
+        grid = np.array(msg.data, dtype=np.int8).reshape(msg.info.height, msg.info.width)
+        origin = msg.info.origin.position
+        self.static_map = StaticMap(grid >= 65, msg.info.resolution, (origin.x, origin.y))
+
+    def _on_cloud(self, cloud):
+        """Keep the latest cloud in the base frame, without the points on the map's furniture."""
+        if self.static_map is None:
+            return
+        stamp = Time.from_msg(cloud.header.stamp)
+        try:
+            # The transforms at acquisition time, because the base moves between two clouds.
+            to_base = self.tf_buffer.lookup_transform(
+                BASE_FRAME, cloud.header.frame_id, stamp).transform
+            base_in_map = self.tf_buffer.lookup_transform(
+                self.map_frame, BASE_FRAME, stamp).transform
+        except TransformException:
+            return
+        points = point_cloud2.read_points_numpy(cloud, ['x', 'y', 'z'])
+        points = points[np.isfinite(points).all(axis=1)]
+        offset = to_base.translation
+        points = points @ rotation_matrix(to_base.rotation).T + (offset.x, offset.y, offset.z)
+        offset = base_in_map.translation
+        in_map = points @ rotation_matrix(base_in_map.rotation).T + (offset.x, offset.y, offset.z)
+        unknown = ~self.static_map.explains(in_map[:, :2])
+        self.cloud = (seconds(cloud.header.stamp), points[unknown])
+
+    def _obstacle(self, now, remaining):
+        """Return a text that names the obstacle in the zone, or None when the zone is free."""
+        if not self.clearance_check:
+            return None
+        cloud = self.cloud
+        if self.static_map is None:
+            return 'no map'
+        if cloud is None or now - cloud[0] > CLOUD_TIMEOUT:
+            return f'no LiDAR cloud for {CLOUD_TIMEOUT:.0f} s'
+        nearest = nearest_obstacle(cloud[1], remaining)
+        if nearest is None:
+            return None
+        return (f'an obstacle {math.hypot(*nearest):.2f} m from the robot '
+                f'(x {nearest[0]:.2f} m, y {nearest[1]:.2f} m)')
 
     def _next_odometry(self):
         with self.odometry_arrived:
@@ -154,14 +228,15 @@ class LocomotionServer(Node):
             float, velocity)
         self.command_pub.publish(command)
 
-    def _walk(self, handle, step, timeout, report):
+    def _walk(self, handle, step, remaining, timeout, report):
         """
         Command the velocity of `step(pose, now)` until it is done and the robot stands still.
 
-        Return the last pose. The robot also stops when the skill fails or is canceled.
+        `remaining(pose)` gives what is left to walk, (ahead, left), for the zone that must stay
+        free. Return the last pose. The robot also stops when the skill fails or is canceled.
         """
         odometry = self._next_odometry()
-        started, standing = seconds(odometry.header.stamp), 0
+        started, standing, blocked_since = seconds(odometry.header.stamp), 0, None
         try:
             while True:
                 now = seconds(odometry.header.stamp)
@@ -173,6 +248,15 @@ class LocomotionServer(Node):
                     raise SkillError(f'goal not reached within {timeout:.0f} s')
                 pose = self._pose(odometry)
                 velocity, done = step(pose, now)
+                obstacle = (self._obstacle(now, remaining(pose))
+                            if max(map(abs, velocity)) > MOVING else None)
+                if obstacle:
+                    blocked_since = now if blocked_since is None else blocked_since
+                    if now - blocked_since > BLOCKED_WAIT:
+                        raise SkillError(f'blocked for {BLOCKED_WAIT:.0f} s by {obstacle}')
+                    velocity, done = STOPPED, False
+                else:
+                    blocked_since = None
                 self._command(odometry.header.stamp, velocity)
                 twist = odometry.twist.twist
                 slow = (math.hypot(twist.linear.x, twist.linear.y) < STANDING[0] and
@@ -239,7 +323,9 @@ class LocomotionServer(Node):
                 error = law.parking_error(pose, state['target'])
                 handle.publish_feedback(ApproachObject.Feedback(
                     stage='approach', distance=math.hypot(error[0], error[1])))
-            pose = self._walk(handle, step, self.approach_timeout, every(10, report))
+            pose = self._walk(
+                handle, step, lambda pose: law.parking_error(pose, state['target'])[:2],
+                self.approach_timeout, every(10, report))
             error = law.parking_error(pose, state['target'])
             # The result tells where the robot stands, not what is left to walk.
             result.distance_error, result.lateral_error, result.heading_error = (
@@ -264,7 +350,8 @@ class LocomotionServer(Node):
 
             def report(pose):
                 handle.publish_feedback(Retreat.Feedback(distance=distance - law.walked(pose)))
-            pose = self._walk(handle, lambda pose, _now: law.step(pose), self.approach_timeout,
+            pose = self._walk(handle, lambda pose, _now: law.step(pose),
+                              lambda pose: in_frame(pose, law.goal)[:2], self.approach_timeout,
                               every(10, report))
             result.distance = law.walked(pose)
 

@@ -261,7 +261,8 @@ flowchart TD
 - A stop pauses the mission. The reset only permits motion; the robot moves again only after a separate resume, `/hl/mission/resume`. The mission manager refuses a resume and new missions until the reset.
 - In L2 and later, a fall ends the trial and the simulation is reset.
 - Four losses latch the stop after 1.5 s: joint states, a safe controller set, odometry, and the mission manager during a mission. Nobody else would react to them.
-- Two losses are only reported, as `PERCEPTION_LOST`: the camera detector and the LiDAR cloud. Their users already react: the mission step fails, and the collision monitor holds the robot.
+- Two losses are only reported, as `PERCEPTION_LOST`: the camera detector and the LiDAR cloud. Their users already react: the mission step fails, and the collision monitor holds the robot. The approach and the retreat count a lost cloud as an obstacle and stop.
+- The approach and the retreat bypass the collision monitor, because they work 0.30 m from the furniture. They check the LiDAR cloud themselves: any point in a zone around the robot that the map does not explain stops the robot (`hl_locomotion_skills/clearance.py`).
 - `test_estop_during_pick.py`, `test_planar_base.py` and the fault campaign verify the stops in the simulator; the [hazard log](safety/hazard_log.md) records the evidence.
 - On an E-stop the planar base brakes at 1.5 m/s² and then ignores `/cmd_vel`. The supervisor refuses a reset while the base still moves faster than 0.01 m/s.
 - Safety events go to `/hl/events` and are counted in the KPIs (safety stops per trial).
@@ -425,6 +426,7 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | Box not detected | no detection within 15 s | Second viewpoint 0.25 m aside (≤ 2 retries) | `NO_OBJECT` |
 | Way blocked | Nav2 result code | Nav2 forgets far obstacles and plans again (≤ 3); then the robot turns, waits 5 s and starts over (≤ 2) | `NAV` |
 | Approach failed | action result or timeout | Step back 0.2 m, then approach with another distance (≤ 2) | `APPROACH` |
+| Obstacle in the last metre | LiDAR points in the zone around the robot, not on the furniture of the map | The skill stops the robot and waits 3 s; if the zone stays occupied, it fails, the mission retries the step (≤ 2) and then ends safely with the robot standing still | `APPROACH` |
 | No IK or no plan | planner, before the arms move | Step back and approach with another distance (≤ 2) | `PLAN` |
 | Grasp failed | `is_holding` after a 20 mm lift | Put the box down, step back, detect and pick again (≤ 2) | `GRASP` |
 | Box dropped at the table | `IsHolding` after the retreat | Step back, detect and pick again (≤ 2); a box on the floor is not picked up | `DROP` |
@@ -554,3 +556,4 @@ The layering above keeps all of these as additions, not rewrites.
 | ADR-13 | **Model rotor armature as extra link inertia (rotor disk)** | SDF 1.11 has no armature. Without it, kd·dt/M exceeds 0.3 on the wrists and the explicit PD loop goes unstable at 1 kHz; with it, the ratio stays below 0.1. | Accepted (P0); align with the policy's 0.02 kg·m² in WP3.3 |
 | ADR-14 | **Start `gz sim` directly from the launch file, and bind gz-transport to loopback (`GZ_IP=127.0.0.1`)** | The `ros_gz_sim` shell wrapper orphans the Gazebo server on Ctrl-C. Multicast discovery fails behind a VPN and would expose the simulation to the network. | Accepted (P0) |
 | ADR-15 | **Give the virtual yaw drive a rotor inertia of 1 kg·m²** | Within one 1 ms step the waist and the hips give way, so the drive pushes against the pelvis alone (0.11 kg·m²). Its damping then sits at 1.8 of the stability limit of 2, and the yaw rate alternates between steps. With the rotor every damped mode stays below 0.4. | Accepted (P2) |
+| ADR-16 | **The approach and the retreat guard themselves with the LiDAR cloud, and the map explains away the furniture** | The collision monitor would stop the robot at the furniture that it must touch within 0.30 m. A fixed zone cannot tell the table from a pallet, and a zone that ignores the table would also ignore a pallet beside it. The skill compares each point with the occupied cells of `/map`. Points on the map are furniture, and four or more other points in the zone are an obstacle. The truck wheels belong to the map, because they reach 0.2 m beyond the deck. A lost cloud or a missing map stops the skill. | Accepted (P2) |

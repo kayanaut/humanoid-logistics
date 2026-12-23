@@ -28,11 +28,17 @@ SUCCEEDED = ''
 
 # A wall across the hall, between the robot at the table and the truck.
 WALL = {'name': 'fault_wall', 'pose': [1.0, 1.6, 0.0], 'size': [6.0, 0.1, 1.0]}
+# A pallet behind the robot at the table, in the way of its retreat. The table stands 2 m from
+# the start, and the retreat leads 0.5 m back. It stays: when it leaves, the costmap of Nav2
+# keeps it for a long time, because the LiDAR does not look behind the robot (see the recovery
+# report).
+PALLET = {'name': 'fault_pallet', 'pose': [1.2, 0.0, 0.0], 'size': [0.3, 0.5, 1.0]}
 
 
 @dataclass(frozen=True)
 class Fault:
-    action: str               # detector_off, lidar_off, odometry_off, wall, drop, estop or pause
+    action: str               # detector_off, lidar_off, odometry_off, wall, pallet, drop,
+    #                           estop or pause
     steps: tuple              # of the mission; the seed picks one
     expected: str             # failure code of the mission, or SUCCEEDED
     delay: tuple = (0.0, 2.0)     # s of simulation time after the start of the step
@@ -52,6 +58,7 @@ FAULTS = {
     'odometry_lost': Fault('odometry_off', MOVING, SUCCEEDED, duration=10.0),
     'path_blocked_briefly': Fault('wall', ('walk_to_truck',), SUCCEEDED, duration=25.0),
     'path_blocked': Fault('wall', ('walk_to_truck',), 'NAV'),
+    'retreat_blocked': Fault('pallet', ('leave_table',), 'APPROACH', delay=(0.0, 0.5)),
     'box_dropped_at_table': Fault('drop', ('pick',), SUCCEEDED, delay=(3.0, 4.0), holding=True),
     'box_dropped': Fault('drop', ('walk_to_truck',), 'DROP', delay=(2.0, 10.0)),
     'estop': Fault('estop', STEPS, SUCCEEDED, duration=5.0),

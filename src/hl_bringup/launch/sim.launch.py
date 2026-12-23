@@ -350,7 +350,9 @@ def launch_setup(context):
         if mode != 'pinned':
             stack.append(Node(
                 package='hl_locomotion_skills', executable='locomotion_server.py',
-                output='screen'))
+                output='screen',
+                # The obstacle check reads the filtered LiDAR cloud of Nav2's launch.
+                parameters=[{'clearance_check': flag(context, 'navigation')}]))
         actions.append(RegisterEventHandler(OnProcessExit(
             target_action=controllers[-1],
             on_exit=continue_after_success(stack))))

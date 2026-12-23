@@ -13,7 +13,15 @@ The skills next to the furniture: step up to a box or a slot, and step back. The
 
 `scripts/locomotion_server.py` runs one skill at a time. It rejects a goal while another skill runs or while the stop lock holds. A cancel, an error or an E-stop always ends in a zero command.
 
-**The skills see no obstacle.** They work where Nav2 must not go: 0.30 m from the furniture. They stay slow (0.25 m/s at most) and end after 30 s.
+**The skills watch the LiDAR themselves.** They work where Nav2 must not go: 0.30 m from the furniture. They stay slow (0.25 m/s at most) and end after 30 s. A zone around the robot must stay free of obstacles, as the next section explains.
+
+## An obstacle in the zone stops the robot
+
+The zone covers the body of the robot, 0.52 m to each side and 0.40 m behind it, and it grows by the distance that the robot still has to walk (`hl_locomotion_skills/clearance.py`). The server reads the LiDAR cloud without the robot and its box (`/hl/navigation/points`). It drops every point that lies on the furniture of `/map`. Four or more points of anything else stop the robot.
+
+- **The robot waits 3 s of simulation time.** It goes on when the zone clears. After 3 s, the skill fails and the mission recovers or ends with `APPROACH`.
+- **A blind robot stands still.** A cloud older than 1 s, or a missing map, counts as an obstacle.
+- **The check follows the navigation launch.** `sim.launch.py` sets `clearance_check` only with `navigation:=true`, because the cloud comes from that launch.
 
 ## The approach follows the measured box
 
@@ -23,6 +31,6 @@ The result reports the remaining distance, side and heading errors. In the first
 
 ## Tests
 
-`test/test_motion_laws.py` drives the velocity laws in `hl_locomotion_skills/motion_laws.py` without ROS. `test/test_locomotion_server.py` runs the server against a simulated base: a late map transform, a lost box, an E-stop, a cancel and a refused second goal.
+`test/test_motion_laws.py` drives the velocity laws in `hl_locomotion_skills/motion_laws.py` without ROS. `test/test_clearance.py` covers the zone and the map filter. `test/test_locomotion_server.py` runs the server against a simulated base: a late map transform, a lost box, an E-stop, a cancel, a refused second goal, an obstacle that appears and leaves, one that stays, furniture that the map does not know, a lost LiDAR and a missing map.
 
 See [architecture.md §9](../../docs/architecture.md#9-mission-orchestration) and the [roadmap](../../docs/roadmap.md).

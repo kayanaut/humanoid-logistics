@@ -127,7 +127,9 @@ class FaultInjector(Node):
         if action == 'drop':
             self.drop_pub.publish(Empty())
         elif action == 'wall':
-            self.wall(broken)
+            self.obstacle(faults.WALL, broken)
+        elif action == 'pallet':
+            self.obstacle(faults.PALLET, broken)
         elif action in SILENCED:
             self.call(action, SetParameters.Request(
                 parameters=[Parameter('enabled', value=not broken).to_parameter_msg()]))
@@ -142,19 +144,20 @@ class FaultInjector(Node):
             self.get_logger().error(f'{client.srv_name} is unavailable')
         return client.call_async(request)
 
-    def wall(self, broken):
+    def obstacle(self, obstacle, broken):
+        """Put a box into the hall, or take it out again."""
         if broken:
             request = EntityFactory()
-            request.sdf = f'<sdf version="1.10">{scenario.obstacle_model(faults.WALL)}</sdf>'
+            request.sdf = f'<sdf version="1.10">{scenario.obstacle_model(obstacle)}</sdf>'
             answer = self.gz.request(f'/world/{self.world}/create', request, EntityFactory,
                                      Boolean, 5000)
         else:
             request = Entity()
-            request.name, request.type = faults.WALL['name'], Entity.MODEL
+            request.name, request.type = obstacle['name'], Entity.MODEL
             answer = self.gz.request(f'/world/{self.world}/remove', request, Entity, Boolean,
                                      5000)
         if not answer[0] or not answer[1].data:
-            self.get_logger().error('Gazebo did not move the wall')
+            self.get_logger().error(f'Gazebo did not move {obstacle["name"]}')
 
 
 if __name__ == '__main__':

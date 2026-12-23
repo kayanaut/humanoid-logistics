@@ -70,10 +70,12 @@ def test_the_map_shows_the_furniture_where_it_stands(tmp_path):
     def occupied(x, y):
         return grey(x, y) == floor_map.OCCUPIED
 
-    for _, (x, y, yaw), (length, across) in furniture:
+    for name, (x, y, yaw), (length, across) in furniture:
+        # The wheels of the truck overlap the truck, so only their inside tells them apart.
+        outside = () if name.startswith('truck wheel') else (
+            (0.5 + 0.1 / length, 0.0, False), (0.0, 0.5 + 0.1 / across, False))
         for ahead, aside, expected in (
-                (0.0, 0.0, True), (0.49, 0.49, True), (-0.49, -0.49, True),
-                (0.5 + 0.1 / length, 0.0, False), (0.0, 0.5 + 0.1 / across, False)):
+                (0.0, 0.0, True), (0.49, 0.49, True), (-0.49, -0.49, True), *outside):
             dx, dy = ahead * length, aside * across
             assert occupied(x + math.cos(yaw) * dx - math.sin(yaw) * dy,
                             y + math.sin(yaw) * dx + math.cos(yaw) * dy) is np.bool_(expected)

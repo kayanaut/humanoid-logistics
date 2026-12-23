@@ -54,6 +54,7 @@ Three launch arguments make the hall harder. None of them changes the box, the s
 |---|---|---|
 | `detector_dropout`, `detector_lost` | the camera detector, for 35 s or for good | delivered; `NO_OBJECT` |
 | `path_blocked_briefly`, `path_blocked` | a wall closes the hall, for 25 s or for good | delivered; `NAV` |
+| `retreat_blocked` | a pallet stands behind the robot at the table, for good | `APPROACH`, the robot stands still |
 | `box_dropped_at_table`, `box_dropped` | the box leaves the hands | delivered; `DROP` |
 | `lidar_dropout` | the LiDAR cloud, for 10 s | delivered |
 | `odometry_lost` | the odometry, for 10 s while the robot moves | delivered, after a reset and a resume |

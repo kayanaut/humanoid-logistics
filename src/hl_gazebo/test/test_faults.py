@@ -57,3 +57,12 @@ def test_the_wall_leaves_no_way_to_the_truck():
     # It stands between the robot, which is still near the table, and its waypoint at the truck.
     assert record.pick_station[1] + 1.0 < y - width / 2.0
     assert y + width / 2.0 < record.place_station[1] - 0.5 - 0.2
+
+
+def test_the_pallet_stands_in_the_retreat_from_the_table():
+    record = scenario.sample(0, WAREHOUSE)
+    (x, y, _), (length, width, _) = faults.PALLET['pose'], faults.PALLET['size']
+    station = record.pick_station
+    assert station[2] == 0.0 and abs(y - station[1]) < width / 2.0
+    rear = station[0] - 0.5 - 0.25         # after the retreat; the legs reach 0.25 m back
+    assert rear < x + length / 2.0 < station[0] - 0.4

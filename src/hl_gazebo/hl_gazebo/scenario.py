@@ -161,6 +161,13 @@ def furniture(config, record):
         truck = cell['shelf']
         plans.append(('truck', record.place_station, truck['front_x'] + truck['depth'] / 2.0, 0.0,
                       [truck['depth'], truck['width'] + 0.06]))    # with both side walls
+        # The wheels reach beyond the deck towards the robot. The LiDAR sees them, so the map
+        # must show them, or the skills at the truck would take them for an obstacle.
+        chassis = record.shelf_top - truck['thickness'] - truck['underride']
+        radius = truck['underride'] + chassis / 2.0
+        for name, sign in (('truck wheel left', 1), ('truck wheel right', -1)):
+            plans.append((name, record.place_station, truck['front_x'] + truck['depth'] - radius,
+                          sign * (truck['width'] / 2.0 - 0.07), [2.0 * radius, 0.14]))
     return [_on_floor(*plan) for plan in plans]
 
 

@@ -14,8 +14,8 @@
 """
 The locomotion server against a simulated base: late localisation, lost box, E-stop, busy server.
 
-The base integrates each command over 20 ms and answers with the next /odom, so the test runs
-without Gazebo and faster than real time.
+The base integrates each command over 20 ms and answers with the next /odom and a LiDAR cloud, so
+the test runs without Gazebo and faster than real time.
 """
 
 import importlib.util
@@ -26,15 +26,18 @@ import time
 
 from geometry_msgs.msg import TransformStamped, TwistStamped
 from hl_msgs.action import ApproachObject, Retreat
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 import pytest
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import Bool
-from tf2_ros import StaticTransformBroadcaster
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py import point_cloud2
+from std_msgs.msg import Bool, Header
+from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 from vision_msgs.msg import Detection3D, Detection3DArray
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / 'scripts' / 'locomotion_server.py'
@@ -48,20 +51,47 @@ class Base(Node):
         super().__init__('mock_base')
         self.pose, self.velocity, self.time = [0.0, 0.0, 0.0], (0.0, 0.0, 0.0), 1.0
         self.box = None
+        self.obstacle = None     # (x, y) in the map; the LiDAR shows it as a small cluster
+        self.cloud_on = True
+        self.table_edge = True   # the LiDAR sees a table 0.14 m beyond the parked robot
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
         self.odometry_pub = self.create_publisher(Odometry, '/odom', 1)
         self.objects_pub = self.create_publisher(Detection3DArray, '/hl/objects', 10)
         self.estop_pub = self.create_publisher(Bool, '/hl/safety/estop', latched)
+        self.cloud_pub = self.create_publisher(
+            PointCloud2, '/hl/navigation/points', qos_profile_sensor_data)
         self.transforms = StaticTransformBroadcaster(self)
+        self.base_transform = TransformBroadcaster(self)
+        self.map_pub = self.create_publisher(OccupancyGrid, '/map', latched)
         self.create_subscription(TwistStamped, '/hl/cmd_vel_skill', self._on_command, 1)
         self.create_timer(0.01, self._step)
 
-    def localise(self):
+    def localise(self, mapped=True):
         transform = TransformStamped()
         transform.header.frame_id, transform.child_frame_id = 'map', 'odom'
         transform.transform.rotation.w = 1.0
         self.transforms.sendTransform(transform)
+        self.publish_map(mapped)
+
+    def base_localisation_only(self):
+        """Return the map transform without the map, for a test of the missing map."""
+        transform = TransformStamped()
+        transform.header.frame_id, transform.child_frame_id = 'map', 'odom'
+        transform.transform.rotation.w = 1.0
+        return transform
+
+    def publish_map(self, table):
+        """Publish a hall of 4 m by 2 m with the table at x 0.9 to 1.4 m, if `table` is set."""
+        grid = OccupancyGrid()
+        grid.header.frame_id = 'map'
+        grid.info.resolution, grid.info.width, grid.info.height = 0.05, 80, 40
+        grid.info.origin.position.x, grid.info.origin.position.y = -1.0, -1.0
+        cells = np.zeros((40, 80), dtype=np.int8)
+        if table:
+            cells[:, 38:68] = 100
+        grid.data = cells.flatten().tolist()
+        self.map_pub.publish(grid)
 
     def stamp(self, header):
         header.stamp.sec = int(self.time)
@@ -87,6 +117,15 @@ class Base(Node):
         odometry.twist.twist.linear.x, odometry.twist.twist.linear.y = x, y
         odometry.twist.twist.angular.z = yaw
         self.odometry_pub.publish(odometry)
+        base = TransformStamped()
+        base.header.stamp, base.header.frame_id = odometry.header.stamp, 'odom'
+        base.child_frame_id = 'base_footprint'
+        base.transform.translation.x, base.transform.translation.y = self.pose[:2]
+        base.transform.rotation.z = math.sin(self.pose[2] / 2.0)
+        base.transform.rotation.w = math.cos(self.pose[2] / 2.0)
+        self.base_transform.sendTransform(base)
+        if self.cloud_on:
+            self._publish_cloud(odometry.header)
         if self.box is not None:
             detections, detection = Detection3DArray(), Detection3D(id='box')
             self.stamp(detections.header)
@@ -94,6 +133,23 @@ class Base(Node):
             detection.bbox.center.position.x, detection.bbox.center.position.y = self.box
             detections.detections.append(detection)
             self.objects_pub.publish(detections)
+
+    def _publish_cloud(self, header):
+        """Publish a far wall, and the obstacle as six points in the frame of the robot."""
+        points = [(8.0, y / 10.0, 0.5) for y in range(-5, 6)]
+        if self.obstacle is not None:
+            points += [self._in_base(self.obstacle[0] + 0.01 * i, self.obstacle[1], 0.5)
+                       for i in range(6)]
+        if self.table_edge:
+            points += [self._in_base(0.9, y / 10.0, 0.78) for y in range(-4, 5)]
+        header = Header(stamp=header.stamp, frame_id='base_footprint')
+        self.cloud_pub.publish(point_cloud2.create_cloud_xyz32(header, points))
+
+    def _in_base(self, x, y, z):
+        """Return the world point as the robot sees it."""
+        dx, dy = x - self.pose[0], y - self.pose[1]
+        cos, sin = math.cos(self.pose[2]), math.sin(self.pose[2])
+        return cos * dx + sin * dy, -sin * dx + cos * dy, z
 
 
 class Setup:
@@ -212,3 +268,59 @@ def test_cancel_stops_the_robot(setup):
     assert wait(handle.cancel_goal_async().done)
     assert setup.result(handle).failure_reason == 'canceled'
     assert wait(lambda: setup.base.velocity == (0.0, 0.0, 0.0))
+
+
+def test_an_obstacle_behind_the_robot_stops_the_retreat_and_it_goes_on_when_it_leaves(setup):
+    setup.base.localise()
+    handle = setup.send(Retreat, Retreat.Goal(distance=1.0))
+    assert wait(lambda: setup.base.pose[0] < -0.2)
+    setup.base.obstacle = (-0.95, 0.0)
+    assert wait(lambda: setup.base.velocity == (0.0, 0.0, 0.0))
+    stopped_at = setup.base.pose[0]
+    assert -0.45 < stopped_at < -0.2
+    time.sleep(0.3)
+    assert setup.base.pose[0] == pytest.approx(stopped_at, abs=0.005)
+    setup.base.obstacle = None
+    result = setup.result(handle)
+    assert result.success, result.failure_reason
+    assert result.distance == pytest.approx(1.0, abs=0.035)
+
+
+def test_an_obstacle_that_stays_ends_the_retreat(setup):
+    setup.base.localise()
+    setup.base.obstacle = (-0.7, 0.0)
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=1.0)))
+    assert not result.success
+    assert 'blocked' in result.failure_reason and 'obstacle' in result.failure_reason
+    assert setup.base.velocity == (0.0, 0.0, 0.0)
+
+
+def test_an_obstacle_beside_the_robot_stops_the_approach(setup):
+    setup.base.localise()
+    setup.base.box = (1.06, 0.04)
+    setup.base.obstacle = (0.2, 0.5)
+    result = setup.result(setup.send(ApproachObject, approach()))
+    assert not result.success and 'obstacle' in result.failure_reason
+    assert setup.base.pose[0] < 0.5
+
+
+def test_a_lost_lidar_ends_the_motion(setup):
+    setup.base.localise()
+    setup.base.cloud_on = False
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
+    assert not result.success and 'no LiDAR cloud' in result.failure_reason
+    assert setup.base.pose[0] > -0.05
+
+
+def test_furniture_that_the_map_does_not_know_is_an_obstacle(setup):
+    setup.base.localise(mapped=False)
+    setup.base.box = (1.06, 0.04)
+    result = setup.result(setup.send(ApproachObject, approach()))
+    assert not result.success and 'obstacle' in result.failure_reason
+    assert setup.base.pose[0] < 0.76
+
+
+def test_a_missing_map_ends_the_motion(setup):
+    setup.base.transforms.sendTransform(setup.base.base_localisation_only())
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
+    assert not result.success and 'no map' in result.failure_reason

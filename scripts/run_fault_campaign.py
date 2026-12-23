@@ -78,6 +78,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--faults', default=','.join(faults.FAULTS))
     parser.add_argument('--workers', type=int, choices=(1, 2), default=2)
+    parser.add_argument('--first-seed', type=int, default=0,
+                        help='seeds count up from here; gate G2 uses 100, which no tuning used')
     parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('build/runs/faults'))
     args = parser.parse_args()
     names = args.faults.split(',')
@@ -86,7 +88,8 @@ def main():
         parser.error(f'unknown faults: {", ".join(sorted(unknown))}')
     rows = []
     for name in names:
-        seeds = range(10 if len(faults.FAULTS[name].steps) > 5 else 5)
+        count = 10 if len(faults.FAULTS[name].steps) > 5 else 5
+        seeds = range(args.first_seed, args.first_seed + count)
         rows += run_fault(name, seeds, args)
         with (ROOT / args.output / 'faults.csv').open('w', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=FIELDS)
