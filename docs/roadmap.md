@@ -1,20 +1,21 @@
 # Roadmap: Humanoid Logistics Simulation (Unitree G1)
 
-**Status:** v0.2, updated 2026-12-25. Gates 0–3 passed; P4 is in progress.
+**Status:** v0.3, updated 2026-12-26. Gates 0–4 passed; P5 has not started.
 **Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [glossary](glossary.md) · [original brief](archive/project_context.md)
 
 ---
 
 ## 1. Summary
 
-**Four gates have passed: the robot is controllable, picks while standing, delivers on a planar base and walks.**
+**Five gates have passed: the robot is controllable, picks while standing, delivers on a planar base, walks, and delivers while walking.**
 
 - **Gate 0** (P0): the G1 is controllable in Gazebo and records its sensors. [Report](gates/G0_report.md)
 - **Gate 1** (P1): 48 of 50 stationary missions succeeded. [Report](gates/G1_report.md)
 - **Gate 2** (P2): 50 of 50 deliveries on unused seeds, after a median of 68.65 s, and 65 of 65 injected faults ended as expected. This completes the MVP; one look at the demo in Foxglove is still open. [Report](gates/G2_report.md)
 - **Gate 3** (P3): the learned walking policy completed 20 of 20 courses and 19 of 20 station missions without a fall. [Report](gates/G3_report.md)
+- **Gate 4** (P4): the walking robot delivered 48 of 50 boxes with AMCL and an assisted grasp, without a drop or a fall. Physics-only delivery does not work yet. [Report](gates/G4_report.md)
 
-Walking while carrying (P4) follows as a gated research milestone. Every locomotion mode uses the same `/cmd_vel` interface, so later phases reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
+Every locomotion mode uses the same `/cmd_vel` interface, so later phases reuse the mission and KPI tools. [Locomotion modes](architecture.md#5-operating-modes-how-the-mission-runs-before-walking-works)
 
 P5 extends the MVP with connectivity, cloud batch simulation, a digital twin and real-robot readiness. Each phase has an effort estimate and measurable exit criteria.
 
@@ -24,7 +25,7 @@ P5 extends the MVP with connectivity, cloud batch simulation, a digital twin and
 | **P1** | MVP-A: stationary pick and place | pinned | L (9–14 pw) | **Gate 1**: ≥ 90% stationary success. *Passed.* |
 | **P2** | MVP-B: full mission on a kinematic base | planar base | L (9–14 pw) | **Gate 2**: ≥ 80% end-to-end success. **MVP complete.** *Passed.* |
 | **P3** | Dynamic walking in Gazebo | walking | L–XL (10–20 pw) | **Gate 3**: go/no-go on walking. *Passed.* |
-| **P4** | Walking while carrying (loco-manipulation) | walking with payload | XL (15–25 pw) | **Gate 4**: ≥ 70% end-to-end while walking with a box |
+| **P4** | Walking while carrying (loco-manipulation) | walking with payload | XL (15–25 pw) | **Gate 4**: ≥ 70% end-to-end while walking with a box. *Passed.* |
 | **P5** | Enterprise extension and real-robot readiness | any | M–L (6–12 pw) | Feasibility report |
 
 **Rough totals:**
@@ -225,13 +226,15 @@ Three issues carry P2, and each ends in one commit. Every step reruns the regres
 
 **Progress on 2026-12-25.** The [payload sweep](performance/p4_payload.md) answers WP4.1 and gives WP4.2 a carry posture. The pre-trained policy carried 2 kg held close, so WP4.3 is not needed so far. The stall on small sideways corrections is fixed, and a [repeat of Gate 3](gates/G3_report.md#the-fixed-code-passed-a-repeat-of-the-gate-on-new-seeds) passed with it. While the walking robot holds a box, the gate now allows 0.2 m/s sideways; only a mission applies that limit. A [walk-and-stop approach](performance/p4_approach.md) now parks the walking robot in 9 of 10 trials, and 8 of 10 with 2 kg. The [walking delivery](performance/p4_delivery.md) succeeded in 6 of 6 scenes with boxes of up to 1 kg, and in 6 of 6 more with the camera. Both sets used the true robot pose.
 
-**Open before the Gate 4 campaign: localization.** With AMCL, none of 12 scenes ended in a delivery. The pick skill mixes the true box pose with AMCL's robot pose, which stopped five of the last six runs. After that fix, new runs must show whether AMCL is accurate enough.
+**Result of 2026-12-26: Gate 4 passed.** With AMCL, the EKF and the camera, 48 of 50 walking deliveries succeeded on seeds 800–849. The robot measures the truck with its LiDAR, and the [Gate 4 report](gates/G4_report.md) holds the evidence and seven limits.
+
+**Open after the gate.** WP4.5 stays open: without the grasp assist, 0 of 50 boxes arrived, and the robot lost 28 of 44 that it lifted. Approaches ran into their time limit in 8 of 50 trials, which is the next fix.
 
 **Limitation: a walking robot carries at most 1 kg for now.** With 1 kg, it [stops](performance/p4_stopping.md) as it does with empty hands; with 1.9 kg, it travels 1.5 times as far. The grasp assist also hangs the whole box on one wrist, whose pitch motor then reaches its 5 Nm limit. The 2 kg target stays open until both hands grip the box by friction (WP4.5).
 
 **Gate 4**
-- [ ] ≥ 70% end-to-end mission success over 50 trials while walking with a box. Assisted and physics-only grasps are reported separately.
-- [ ] The drop rate while carrying and the falls per 100 m are reported against the planar-base baseline.
+- [x] ≥ 70% end-to-end mission success over 50 trials while walking with a box. Assisted and physics-only grasps are reported separately.
+- [x] The drop rate while carrying and the falls per 100 m are reported against the planar-base baseline.
 
 ### P5: Enterprise extension and real-robot readiness (M–L, 6–12 pw; not MVP; starts after Gate 2)
 

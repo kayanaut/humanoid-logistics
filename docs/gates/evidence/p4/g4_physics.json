@@ -1,0 +1,131 @@
+{
+  "base_commit": "13f0dbb9d4cef0cd319d22705f3912ec77c458e7",
+  "source_sha256": "30ba04fba4a1ab69aacb12b6a93847d3399948aa2a63ee64f32fdcf4aede3838",
+  "campaign": "build/g4_physics",
+  "config": {
+    "output": "build/g4_physics",
+    "trials": 50,
+    "seed": 800,
+    "scenario": "p4_warehouse",
+    "localization": "amcl",
+    "state_estimator": "ekf",
+    "nav_params": "install/hl_navigation/share/hl_navigation/config/nav2_p3.yaml",
+    "record_profile": "p2",
+    "grasp_mode": "physics",
+    "domain_id": 80,
+    "timeout_wall": 2400.0
+  },
+  "g4_pass": false,
+  "figures": {
+    "trials": 50,
+    "delivered": 0,
+    "success_rate": 0.0,
+    "success_rate_95": [
+      0.0,
+      0.071
+    ],
+    "failures_by_code": {
+      "APPROACH": 24,
+      "GRASP": 1,
+      "PLAN": 9,
+      "PLACE": 15,
+      "NAV": 1
+    },
+    "carried": 44,
+    "lost_while_carrying": 28,
+    "loss_rate_95": [
+      0.489,
+      0.762
+    ],
+    "falls": 0,
+    "walked_m": 844.7,
+    "falls_per_100_m": 0.0,
+    "falls_per_100_m_95_upper": 0.355,
+    "duration_s": null,
+    "step_groups_median_s": null,
+    "placed_m": null,
+    "amcl_error_at_pick_cm": {
+      "median": 8.8,
+      "min": 3.2,
+      "max": 13.8
+    },
+    "box_mass_kg": {
+      "median": 0.779,
+      "min": 0.508,
+      "max": 0.999
+    },
+    "recoveries": 110,
+    "seeds_with_recovery": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      808,
+      809,
+      810,
+      811,
+      812,
+      813,
+      814,
+      815,
+      816,
+      817,
+      818,
+      819,
+      820,
+      821,
+      822,
+      823,
+      824,
+      825,
+      826,
+      827,
+      828,
+      829,
+      830,
+      831,
+      832,
+      833,
+      834,
+      835,
+      836,
+      837,
+      838,
+      839,
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847,
+      848,
+      849
+    ],
+    "seeds_with_nav2_second_start": []
+  },
+  "planar_baseline": {
+    "evidence": "docs/gates/evidence/p2/g2_delivery.csv",
+    "conditions": "planar base with an exact pose, two unknown obstacles per hall, assisted grasp (docs/gates/G2_report.md)",
+    "trials": 50,
+    "delivered": 50,
+    "dropped": 0,
+    "falls": 0,
+    "falls_note": "the planar base is held by virtual joints and cannot fall",
+    "median_duration_s": 88.8,
+    "step_groups_median_s": {
+      "approaches": 7.8,
+      "walks": 53.2,
+      "pick_and_place": 18.4
+    },
+    "box_mass_kg": [
+      0.523,
+      1.987
+    ]
+  }
+}

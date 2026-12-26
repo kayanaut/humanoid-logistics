@@ -19,6 +19,9 @@ The launch must run sim.launch.py with locomotion_mode:=dynamic, a delivery scen
 mission_stack:=true and navigation:=true. The script waits for the policy and Nav2, releases the
 start support, sends the mission goal and writes a JSON report. At each step the report holds the
 robot's true pose from the simulator and the pose that the robot believes.
+
+Nav2 sometimes aborts its bring-up, because one answer of a server gets lost. The script then
+brings the remaining servers up once, before the mission starts, and notes this in the report.
 """
 
 import argparse
@@ -31,7 +34,9 @@ import time
 from action_msgs.msg import GoalStatus
 from hl_msgs.action import ExecuteMission
 from hl_msgs.msg import MissionEvent
-from lifecycle_msgs.srv import GetState
+from lifecycle_msgs.msg import Transition
+from lifecycle_msgs.srv import ChangeState, GetState
+from rcl_interfaces.srv import GetParameters
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.executors import ExternalShutdownException
@@ -46,6 +51,10 @@ import yaml
 
 FALLEN_PELVIS_M = 0.4          # m, a lower pelvis means that the robot fell
 SETTLE_S = 5.0                 # s of simulation time before and after the support release
+NAV2_BRINGUP_S = 90.0          # s of wall time; a healthy bring-up takes far less
+# The transitions that lead to an active server, in the order in which Nav2 makes them.
+BRINGUP = (('unconfigured', Transition.TRANSITION_CONFIGURE),
+           ('inactive', Transition.TRANSITION_ACTIVATE))
 
 
 def yaw_of(q):
@@ -60,6 +69,7 @@ class DeliveryTrial(Node):
         self.robot = None            # (x, y, yaw) of the pelvis, from the simulator
         self.pelvis_z = None
         self.lowest_pelvis = math.inf
+        self.walked = 0.0            # m, along the true path of the pelvis, after the release
         self.box = None              # (x, y, z, yaw) from the simulator
         self.policy_ready = False
         self.lidar_ready = False
@@ -68,6 +78,7 @@ class DeliveryTrial(Node):
         self.steps = []
         self.events = []
         self.pushes = []             # times at which the stop brake pushed
+        self.nav2_completed = []     # Nav2 servers that this script had to bring up
         latched = QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE,
                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(String, '/hl/sim/scenario', self.on_scenario, latched)
@@ -104,6 +115,9 @@ class DeliveryTrial(Node):
         for transform in message.transforms:
             if transform.child_frame_id == 'g1':
                 pose = transform.transform
+                if not self.attached and self.robot:
+                    self.walked += math.dist(self.robot[:2], (pose.translation.x,
+                                                              pose.translation.y))
                 self.robot = (pose.translation.x, pose.translation.y, yaw_of(pose.rotation))
                 self.pelvis_z = pose.translation.z
                 if not self.attached:
@@ -162,6 +176,31 @@ class DeliveryTrial(Node):
         end = self.now() + sim_s
         self.spin_until(lambda: self.now() >= end, 10.0 * sim_s + 30.0, 'the simulation stalled')
 
+    def call(self, service_type, name, request):
+        """Call a service once; return its response, or None without one."""
+        client = self.create_client(service_type, name)
+        try:
+            if not client.wait_for_service(timeout_sec=5.0):
+                return None
+            future = client.call_async(request)
+            rclpy.spin_until_future_complete(self, future, timeout_sec=10.0)
+            return future.result() if future.done() else None
+        finally:
+            self.destroy_client(client)
+
+    def finish_nav2_bringup(self):
+        """Configure and activate the Nav2 servers that an aborted bring-up left behind."""
+        answer = self.call(GetParameters, '/lifecycle_manager_navigation/get_parameters',
+                           GetParameters.Request(names=['node_names']))
+        names = list(answer.values[0].string_array_value) if answer else []
+        for from_state, transition in BRINGUP:
+            for name in names:
+                state = self.call(GetState, f'/{name}/get_state', GetState.Request())
+                if state and state.current_state.label == from_state:
+                    self.call(ChangeState, f'/{name}/change_state',
+                              ChangeState.Request(transition=Transition(id=transition)))
+                    self.nav2_completed.append(f'{name}:{from_state}')
+
     def nav2_active(self):
         if not self.nav2_state.service_is_ready():
             return False
@@ -176,7 +215,11 @@ class DeliveryTrial(Node):
                     self.box and self.mission.server_is_ready())
 
         self.spin_until(ready, timeout, 'the mission stack did not come up')
-        self.spin_until(self.nav2_active, timeout, 'Nav2 did not become active')
+        try:
+            self.spin_until(self.nav2_active, NAV2_BRINGUP_S, 'Nav2 did not become active')
+        except TimeoutError:
+            self.finish_nav2_bringup()
+            self.spin_until(self.nav2_active, timeout, 'Nav2 did not become active')
         self.wait(SETTLE_S)
 
         def released():
@@ -187,9 +230,9 @@ class DeliveryTrial(Node):
         self.spin_until(released, 30.0, 'the start support did not detach')
         self.wait(SETTLE_S)
 
-    def run(self, mission_id, object_source, mission_timeout):
+    def run(self, mission_id, object_source, mission_timeout, grasp_mode='assisted'):
         """Send the mission and return its result; stop it when the robot falls."""
-        goal = ExecuteMission.Goal(mission_id=mission_id, grasp_mode='assisted',
+        goal = ExecuteMission.Goal(mission_id=mission_id, grasp_mode=grasp_mode,
                                    object_source=object_source)
         sent = self.mission.send_goal_async(goal, feedback_callback=self.on_feedback)
         rclpy.spin_until_future_complete(self, sent, timeout_sec=30.0)
@@ -224,15 +267,17 @@ def main(argv=None):
                         help='s of simulation time')
     parser.add_argument('--object-source', choices=('sim_ground_truth', 'fiducial'),
                         default='sim_ground_truth', help='as in the launch')
+    parser.add_argument('--grasp-mode', choices=('assisted', 'physics'), default='assisted',
+                        help='as in the launch')
     args, ros_args = parser.parse_known_args(argv)
     rclpy.init(args=ros_args)
     node = DeliveryTrial()
-    report = {'object_source': args.object_source,
+    report = {'object_source': args.object_source, 'grasp_mode': args.grasp_mode,
               'result': {'success': False, 'failure_code': 'STARTUP'}}
     try:
         node.start(args.startup_timeout)
         report['result'] = node.run('p4_walking_delivery', args.object_source,
-                                    args.mission_timeout)
+                                    args.mission_timeout, args.grasp_mode)
         node.wait(3.0)
     except (TimeoutError, RuntimeError) as error:
         report['result']['failure_reason'] = str(error)
@@ -246,7 +291,9 @@ def main(argv=None):
             'robot_at_end': rounded(node.robot),
             'lowest_pelvis_m': None if math.isinf(node.lowest_pelvis)
             else round(node.lowest_pelvis, 3),
-            'brake_pushes_sim_s': node.pushes, 'steps': node.steps, 'events': node.events})
+            'brake_pushes_sim_s': node.pushes, 'nav2_completed_by_trial': node.nav2_completed,
+            'walked_m': round(node.walked, 2),
+            'steps': node.steps, 'events': node.events})
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=1) + '\n')
         print('P4_DELIVERY_DONE ' + json.dumps(report['result']), flush=True)

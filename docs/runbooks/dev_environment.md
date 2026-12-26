@@ -2,6 +2,13 @@
 
 Everything runs in one pinned container; the host needs only Docker, the NVIDIA container toolkit and an X11 session. `scripts/dev.sh` wraps every step, from building the image to the simulator tests.
 
+The host needs:
+
+- Linux with an X11 session, Docker, and an NVIDIA GPU with the NVIDIA container toolkit. The simulator needs the GPU; a Foxglove replay does not.
+- 16 GB of RAM, as on the reference laptop.
+- About 10 GB of free disk for the image and the build, plus 0.1–0.5 GB per recording.
+- Internet access during the build, which downloads the walking policy and checks its SHA-256.
+
 The container shares the host's network and display, but keeps ROS 2 and Gazebo traffic on the loopback interface. The host's own ROS installations therefore cannot interfere, and nothing reaches the network.
 
 ## 1. Four commands take a fresh checkout to a running simulation
@@ -16,6 +23,17 @@ scripts/dev.sh shell        # a second terminal in the same container
 `scripts/dev.sh sim` runs `ros2 launch hl_bringup sim.launch.py headless:=true`, and extra arguments pass through, for example `scripts/dev.sh sim camera:=false`. For the Gazebo window, run `scripts/dev.sh sim headless:=false`; the last value of an argument wins. VS Code users can also reopen the folder in the dev container (`.devcontainer/`).
 
 The pinned robot holds its pose and does not move by itself. To watch it move, run `scripts/dev.sh run "ros2 run hl_experiments arm_demo.py --cycles 0"` in a second terminal, before or after the simulation: the arms reach, spread and wave until Ctrl-C. Closing the Gazebo window stops the simulation and the demo; a segmentation fault that Gazebo's GUI may print on exit does no harm.
+
+Each phase has its own launch file. Start it, then send the mission from a second terminal:
+
+```bash
+scripts/dev.sh run "ros2 launch hl_bringup p1.launch.py seed:=49 headless:=true"    # P1: pick and place
+scripts/dev.sh run "ros2 launch hl_bringup p2.launch.py"                            # P2: delivery on the moving base
+scripts/dev.sh run "ros2 launch hl_bringup p3.launch.py navigation:=true lidar:=true localization:=amcl station_mission:=true"  # P3: walk
+scripts/dev.sh run "ros2 action send_goal /hl/mission/execute hl_msgs/action/ExecuteMission '{mission_id: demo}'"
+```
+
+For a walking delivery (P4), use `scripts/demo.sh p4` ([demo runbook](demo.md)).
 
 ## 2. Two test commands split fast checks from simulator runs
 

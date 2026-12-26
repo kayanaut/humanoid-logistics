@@ -1,0 +1,61 @@
+{
+  "base_commit": null,
+  "source_sha256": null,
+  "campaign": "build/campaigns/p4_fit/build/measure",
+  "config": {
+    "output": "build/measure",
+    "trials": 2,
+    "seed": 36,
+    "scenario": "p4_warehouse",
+    "localization": "amcl",
+    "state_estimator": "ekf",
+    "nav_params": "install/hl_navigation/share/hl_navigation/config/nav2_p3.yaml",
+    "record_profile": "p4",
+    "domain_id": 80,
+    "timeout_wall": 2400.0
+  },
+  "figures": {
+    "trials": 2,
+    "finished": 2,
+    "delivered": 0,
+    "success_rate": 0.0,
+    "success_rate_95": [
+      0.0,
+      0.658
+    ],
+    "failures_by_code": {
+      "APPROACH": 2
+    },
+    "dropped": 0,
+    "falls": 0,
+    "walked_m": 26.8,
+    "falls_per_100_m": 0.0,
+    "median_duration_s": null,
+    "g4_pass": false,
+    "max_duration_s": null,
+    "placed_median_m": null,
+    "placed_max_m": null,
+    "recoveries": 4,
+    "seeds_with_recovery": [
+      36,
+      37
+    ],
+    "amcl_error_at_pick_cm": {
+      "median": 6.5,
+      "max": 9.3
+    },
+    "box_mass_kg": [
+      0.816,
+      0.865
+    ]
+  },
+  "planar_baseline": {
+    "evidence": "docs/gates/evidence/p2/g2_delivery.csv",
+    "trials": 50,
+    "delivered": 50,
+    "dropped": 0,
+    "falls": 0,
+    "falls_note": "the planar base is held by virtual joints and cannot fall",
+    "median_mission_s": 88.81
+  }
+}

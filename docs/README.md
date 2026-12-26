@@ -6,7 +6,7 @@ Every document in this folder appears below once, sorted by the reader's goal. N
 
 | Document | It answers |
 |---|---|
-| [Project README](../README.md) | What the project shows, what the host needs, and the six commands that run a mission |
+| [Project README](../README.md) | The gate results, what walking costs against the moving base, and the commands to a first delivery |
 | [Development environment runbook](runbooks/dev_environment.md) | How to build, test, record and replay, and how to fix known problems |
 | [Demo runbook](runbooks/demo.md) | How one command records a mission and opens it in Foxglove |
 
@@ -27,9 +27,10 @@ Every document in this folder appears below once, sorted by the reader's goal. N
 | [Gate 1 report](gates/G1_report.md) | Does the standing robot pick and place a box in at least 90% of 50 trials? |
 | [Gate 2 report](gates/G2_report.md) | Does the robot deliver boxes around unknown obstacles and recover from faults? |
 | [Gate 3 report](gates/G3_report.md) | Does the learned policy walk the hall and reach its stations without falling? |
+| [Gate 4 report](gates/G4_report.md) | Does the walking robot deliver boxes with its own localization? |
 | [Gate evidence](gates/evidence/) | The CSV and JSON files behind each report, with a SHA-256 hash for every recording |
 | [Hazard log](safety/hazard_log.md) | Which hazards are controlled, with which evidence, and which stay open |
-| [Release notes](releases/) | What each tag, from v0.1.0 to v3.0.0, delivered |
+| [Release notes](releases/) | What each tag, from v0.1.0 to v4.0.0, delivered |
 | [Faults along the way](errors_challenges_along_the_way.md) | Which faults we met, what caused them and how we fixed them |
 
 The performance reports record the measurements between gates, in phase order:

@@ -89,6 +89,21 @@ Run separate course and station campaigns, then combine their evidence with `sum
 [stopping report](../../docs/performance/p4_stopping.md). It needs only `p3.launch.py` with
 `state_estimator:=ground_truth`; `payload_mass` and `payload_hands` set the load.
 
+`run_p4_delivery.py` runs the Gate 4 campaign: one delivery per seed, two at a time, with AMCL, the EKF and the camera. It runs no seed twice and writes `summary.json`; `--grasp-mode physics` switches the grasp assist off.
+
+```bash
+cd "$(scripts/campaign_tree.sh g4)"
+P1_CPU_QUOTA=16 scripts/dev.sh sim-run \
+  "source install/setup.bash && ros2 run hl_experiments run_p4_delivery.py --output build/g4"
+```
+
+`summarize_p4_g4.py` turns that output into one CSV row per seed, with the hash of each recording, beside the planar baseline. The [Gate 4 report](../../docs/gates/G4_report.md) holds the results.
+
+```bash
+python3 src/hl_experiments/scripts/summarize_p4_g4.py build/campaigns/g4/build/g4 \
+  --output docs/gates/evidence/p4
+```
+
 `p4_delivery_trial.py` releases the start support, sends one delivery mission and writes a JSON report, for the
 [walking delivery](../../docs/performance/p4_delivery.md). Run it next to this launch:
 

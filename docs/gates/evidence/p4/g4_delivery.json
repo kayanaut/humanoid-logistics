@@ -1,0 +1,101 @@
+{
+  "base_commit": "13f0dbb9d4cef0cd319d22705f3912ec77c458e7",
+  "source_sha256": "dd6e5b8ec1d4cee765d8a6d1e798f6f54186f209bf05af5fa829136f30a7639c",
+  "campaign": "build/g4",
+  "config": {
+    "output": "build/g4",
+    "trials": 50,
+    "seed": 800,
+    "scenario": "p4_warehouse",
+    "localization": "amcl",
+    "state_estimator": "ekf",
+    "nav_params": "install/hl_navigation/share/hl_navigation/config/nav2_p3.yaml",
+    "record_profile": "p4",
+    "domain_id": 80,
+    "timeout_wall": 2400.0
+  },
+  "g4_pass": true,
+  "figures": {
+    "trials": 50,
+    "delivered": 48,
+    "success_rate": 0.96,
+    "success_rate_95": [
+      0.865,
+      0.989
+    ],
+    "failures_by_code": {
+      "PLAN": 1,
+      "APPROACH": 1
+    },
+    "carried": 49,
+    "lost_while_carrying": 0,
+    "loss_rate_95": [
+      0.0,
+      0.073
+    ],
+    "falls": 0,
+    "walked_m": 751.5,
+    "falls_per_100_m": 0.0,
+    "falls_per_100_m_95_upper": 0.399,
+    "duration_s": {
+      "median": 129.8,
+      "min": 95.6,
+      "max": 396.9
+    },
+    "step_groups_median_s": {
+      "approaches": 45.9,
+      "walks": 39.1,
+      "pick_and_place": 17.6
+    },
+    "placed_m": {
+      "median": 0.0036,
+      "min": 0.0003,
+      "max": 0.012
+    },
+    "amcl_error_at_pick_cm": {
+      "median": 8.5,
+      "min": 5.4,
+      "max": 13.4
+    },
+    "box_mass_kg": {
+      "median": 0.779,
+      "min": 0.508,
+      "max": 0.999
+    },
+    "recoveries": 12,
+    "seeds_with_recovery": [
+      805,
+      815,
+      821,
+      826,
+      833,
+      835,
+      838,
+      847
+    ],
+    "seeds_with_nav2_second_start": [
+      811,
+      846,
+      848
+    ]
+  },
+  "planar_baseline": {
+    "evidence": "docs/gates/evidence/p2/g2_delivery.csv",
+    "conditions": "planar base with an exact pose, two unknown obstacles per hall, assisted grasp (docs/gates/G2_report.md)",
+    "trials": 50,
+    "delivered": 50,
+    "dropped": 0,
+    "falls": 0,
+    "falls_note": "the planar base is held by virtual joints and cannot fall",
+    "median_duration_s": 88.8,
+    "step_groups_median_s": {
+      "approaches": 7.8,
+      "walks": 53.2,
+      "pick_and_place": 18.4
+    },
+    "box_mass_kg": [
+      0.523,
+      1.987
+    ]
+  }
+}

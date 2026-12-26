@@ -1,0 +1,3 @@
+seed,success,failure_code,failure_reason,duration_s,placed_m,walked_m,fell,dropped,lowest_pelvis_m,recoveries,box_kind,box_mass_kg,amcl_error_at_pick_cm,amcl_error_max_cm,brake_pushes,wall_s,bag,sha256
+36,True,,,139.6,0.005,14.4,False,False,0.698,0,tote_300,0.865,10.5,13.5,0,257.4,build/verify/seed_36/bags/20261226T094052Z_p4_36/20261226T094052Z_p4_36_0.mcap,10d9962fe3845717a707484ffa48bd265c17a148015a4c8cf196a841429f4128
+37,True,,,126.5,0.0063,13.16,False,False,0.701,0,flat_300,0.816,8.3,8.3,0,247.2,build/verify/seed_37/bags/20261226T094052Z_p4_37/20261226T094052Z_p4_37_0.mcap,8b79f8e830e0addb2a71acfb4d57ae46a24b2c0ce91507ecdaf14786b6bd540f

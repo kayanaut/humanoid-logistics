@@ -1,6 +1,6 @@
 # System Architecture: How the Humanoid Logistics Simulation Works
 
-**Status:** v0.4, 2026-12-23, after Gate 3. This is the current architecture; phases add components to it, not layers.
+**Status:** v0.5, 2026-12-26, after Gate 4. This is the current architecture; phases add components to it, not layers.
 **Companion documents:** [literature_review.md](literature_review.md) · [roadmap.md](roadmap.md) · [glossary](glossary.md) · [original brief](archive/project_context.md)
 
 The simulation runs as six layers, from the Gazebo world (L0) up to the mission API (L5), plus a safety supervisor, observability and an experiment runner beside them. This document describes each layer in enough detail to build it: operating modes, interfaces, timing, safety, orchestration and data. The decision record is at the end (§13).
@@ -72,7 +72,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | **Pinned** (`pinned`)        | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
 | **Planar base** (`planar`)   | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
 | **Walking** (`dynamic`)      | Floating base. A detachable pelvis support holds the robot through the policy ramp.                                                     | `policy_controller` (ONNX velocity policy at 50 Hz), with target limits and a captured-pose hold on invalid input; `robot_localization` fuses IMU and stance-foot velocity for odometry; AMCL corrects it on the LiDAR | Walking between stations with Nav2 and AMCL, without a box (Gate 3) | P3       |
-| **Walking with payload** (up to 1 kg) | Same as walking                                                                                                                  | A payload-aware policy, or the walking policy plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
+| **Walking with payload** (up to 1 kg) | Same as walking                                                                                                                  | The same walking policy; a carry posture keeps the box close to the torso, and the velocity gate lowers the limits                                                                                                                  | The **end-to-end mission** while walking, with AMCL and a LiDAR measurement of the truck (Gate 4) | P4       |
 
 > **Honesty rule:** the active locomotion mode is shown in Foxglove and stored in every KPI record. A planar-base run is reported as "kinematic locomotion", never as walking.
 
@@ -174,6 +174,7 @@ Project interfaces live under `/hl/`, and their types are in `hl_msgs`. QoS: **R
 | `/head_camera/color/image_raw`, `/head_camera/depth/image_raw`, `…/camera_info` | `sensor_msgs/Image`, `CameraInfo`              | bridge → perception, Foxglove                                             | 15–30 Hz, BE                           |
 | `/lidar/points`                                                                      | `sensor_msgs/PointCloud2`                        | bridge → `hl_navigation` LiDAR filter → costmaps and collision monitor                                         | 10 Hz, BE                               |
 | `/hl/sim/ground_truth/poses`, `/hl/sim/scenario` | `tf2_msgs/TFMessage`, `std_msgs/String` (YAML) | Gazebo bridge → object source; scenario → mission manager, manipulation (**sim only**) | 50 Hz; once, R, TL |
+| `/hl/stations` | `vision_msgs/Detection3DArray` (in `map`) | `hl_navigation` station fit → locomotion skills, BT (AMCL only) | up to 10 Hz, R |
 | `/hl/objects`                                                                        | `vision_msgs/Detection3DArray` (in `map`)      | `hl_object_pose_source` → skills, BT, Foxglove                          | 5–15 Hz, R                             |
 | `/odom` | `nav_msgs/Odometry` | `hl_state_estimation` → Nav2, locomotion skills, safety supervisor | 100 Hz |
 | `/tf`, `/tf_static`                                                                | `tf2_msgs/TFMessage`                             | see §7.2                                                                  | —                                      |
@@ -337,16 +338,24 @@ sequenceDiagram
       </Recover>
       <Recover name="take_box" retries="2">
         <Sequence>
-          <ApproachObject name="approach_box" standoff="0.30" offsets="0.0;0.02;-0.01"/>
-          <DetectObject name="detect_parked"/>
+          <Fallback>                                    <!-- a held box is not approached again -->
+            <HasBox name="check_grip"/>
+            <Sequence>
+              <ApproachObject name="approach_box" standoff="0.30" offsets="0.0;0.02;-0.01"/>
+              <DetectObject name="detect_parked"/>
+            </Sequence>
+          </Fallback>
           <Pick name="pick"/>                           <!-- verifies is_holding -->
           <Retreat name="leave_table"/>
           <IsHolding name="check_hold"/>
         </Sequence>
-        <Sequence>
-          <Retreat name="step_back_from_box"/>
-          <DetectObject name="detect_again"/>
-        </Sequence>
+        <Fallback>
+          <HasBox name="keep_grip"/>
+          <Sequence>
+            <Retreat name="step_back_from_box"/>
+            <DetectObject name="detect_again"/>
+          </Sequence>
+        </Fallback>
       </Recover>
     </Sequence>
   </BehaviorTree>
@@ -363,11 +372,14 @@ sequenceDiagram
       <Recover name="put_box" retries="2">
         <Sequence>
           <ApproachObject name="approach_slot" standoff="0.33" offsets="0.0;0.02;-0.01"/>
+          <LocateSlot name="locate_slot"/>
           <Place name="place"/>
         </Sequence>
         <Retreat name="step_back_from_slot"/>
       </Recover>
       <Retreat name="leave_truck"/>
+      <SetPosture name="lower_arms"/>                    <!-- also turns the waist straight -->
+      <LocateSlot name="relocate_slot"/>
       <IsPlaced name="check_delivery"/>
     </Sequence>
   </BehaviorTree>
@@ -429,7 +441,7 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | Approach failed | action result or timeout | Step back 0.2 m, then approach with another distance (≤ 2) | `APPROACH` |
 | Obstacle in the last metre | LiDAR points in the zone around the robot, not on the furniture of the map | The skill stops the robot and waits 3 s; if the zone stays occupied, it fails, the mission retries the step (≤ 2) and then ends safely with the robot standing still | `APPROACH` |
 | No IK or no plan | planner, before the arms move | Step back and approach with another distance (≤ 2) | `PLAN` |
-| Grasp failed | `is_holding` after a 20 mm lift | Put the box down, step back, detect and pick again (≤ 2) | `GRASP` |
+| Grasp failed | `is_holding` after a 20 mm lift | Put the box down, step back, detect and pick again (≤ 2); a box that stays in the hands is only picked again | `GRASP` |
 | Box dropped at the table | `IsHolding` after the retreat | Step back, detect and pick again (≤ 2); a box on the floor is not picked up | `DROP` |
 | Box dropped on the way | `IsHolding` on every tick | None: the robot stops at once | `DROP` |
 | Place failed | `is_placed`, or no plan | Raise the box, step back and approach with another distance (≤ 2) | `PLACE` or `PLAN` |
@@ -438,6 +450,8 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | LiDAR lost | cloud heartbeat, 1.5 s | The collision monitor holds the robot until the cloud returns | `NAV` |
 | Odometry lost | heartbeat, 1.5 s | Stop lock: the base brakes, the arms freeze and the mission pauses; it continues after a reset and a resume | Only when the operator cancels |
 | Operator E-stop | `/hl/safety/set_estop` | As above | Only when the operator cancels |
+
+`IsHolding` reads what the manipulation skill last reported, not where the box is. A grip that fails after the pick therefore goes unnoticed, as in the physics-only run of [Gate 4](gates/G4_report.md) ([hazard H27](safety/hazard_log.md)).
 | Mission manager lost | heartbeat, 1.5 s | Stop lock: the base brakes and the arms freeze | The mission is lost; the operator restarts the stack |
 | Fall (walking) | pelvis height or tilt, in the test monitor `p3_monitor.py` | E-stop lock; the runner ends the trial and resets the simulation. A T1 freeze is planned for P4 | The trial ends |
 

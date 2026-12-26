@@ -1,0 +1,7 @@
+seed,success,failure_code,failure_reason,duration_s,placed_m,walked_m,fell,dropped,lowest_pelvis_m,recoveries,box_kind,box_mass_kg,amcl_error_at_pick_cm,amcl_error_max_cm,brake_pushes,wall_s,bag,sha256
+900,True,,,147.8,0.0036,15.86,False,False,0.698,0,flat_300,0.581,10.1,10.1,1,279.6,build/pilot/seed_900/bags/20261226T100607Z_p4_900/20261226T100607Z_p4_900_0.mcap,8c6e8e083e37ce3bd2a9d8ae5b68d38381523249d2c826c19857eee2e3e062d1
+901,True,,,134.7,0.0054,14.05,False,False,0.701,0,tote_300,0.856,9.3,9.3,0,266.4,build/pilot/seed_901/bags/20261226T100607Z_p4_901/20261226T100607Z_p4_901_0.mcap,1b8ee834d975683ec3b3af715e872d1606a1f5b591c6bdcbcb75905a785bcba9
+902,True,,,126.0,0.003,13.24,False,False,0.701,0,tote_260,0.766,7.4,7.4,0,246.9,build/pilot/seed_902/bags/20261226T101033Z_p4_902/20261226T101033Z_p4_902_0.mcap,c89dc066f778bad6c24224099ff510100bd9ec5656c06ebc017d27df78f9bb6e
+903,True,,,110.7,0.0057,12.19,False,False,0.699,0,tote_260,0.541,8.6,8.9,1,225.4,build/pilot/seed_903/bags/20261226T101046Z_p4_903/20261226T101046Z_p4_903_0.mcap,4bf0ec67d2cf3cc0ef8b9724b81687503aa1ca60b2cbf20f2d96aede10eec8d5
+904,True,,,147.2,0.0172,15.45,False,False,0.697,0,flat_300,0.914,8.4,15.1,0,271.4,build/pilot/seed_904/bags/20261226T101432Z_p4_904/20261226T101432Z_p4_904_0.mcap,2a9f7a7e4122b509fd19f4743427eddbff9021dc7a6d3b9f22505f9fa396fc3f
+905,True,,,110.3,0.0036,11.74,False,False,0.699,0,tote_260,0.965,7.7,7.7,1,222.1,build/pilot/seed_905/bags/20261226T101440Z_p4_905/20261226T101440Z_p4_905_0.mcap,fe452fa3e82713f7d6e760e95b6c51d9fb2291dfaa96acf1784901852714e8ef
