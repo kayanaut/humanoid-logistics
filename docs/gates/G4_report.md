@@ -125,7 +125,9 @@ $summarize "$tree/build/g4" --output docs/gates/evidence/p4
 $summarize "$tree/build/g4_physics" --output docs/gates/evidence/p4 --name g4_physics
 ```
 
-The CSV and JSON files are in git, and they carry a SHA-256 hash of every recording. The MCAP recordings stay on the measurement host, in `build/campaigns/p4_gate/` and `build/campaigns/p4_physics/`. A rerun regenerates them with the same seeds, but not with the same bytes.
+The CSV and JSON files are in git, and they carry a SHA-256 hash of every recording. The 100 MCAP recordings of both campaigns are public in the [gate recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings); those of the pilots are not. A rerun regenerates the recordings with the same seeds, but not with the same bytes.
+
+The CSV paths are relative to the copied trees `build/campaigns/p4_gate/` and `build/campaigns/p4_physics/` on the measurement host. The dataset keeps the file name of each recording, so a CSV row leads to its file.
 
 Each JSON file names the base commit and a hash of the copied sources, because the campaigns ran before a commit.
 

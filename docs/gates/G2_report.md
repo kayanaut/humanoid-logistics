@@ -99,9 +99,11 @@ python3 scripts/run_p1_local_array.py --mission delivery --seeds 100-149 --worke
 python3 scripts/run_fault_campaign.py --workers 2 --first-seed 100 --output build/runs/faults
 ```
 
-The deliveries took 3076 s of run time with two workers, and the faults took 77 min. The CSV paths are relative to the copied tree, `build/campaigns/g2_final/`, which stays on the measurement host.
+The deliveries took 3076 s of run time with two workers, and the faults took 77 min. The CSV paths are relative to the copied tree, `build/campaigns/g2_final/`, on the measurement host.
 
-The CSV and JSON files below are in git, and they carry a SHA-256 hash of every recording. The MCAP recordings are not published. Rerunning the commands regenerates them with the same seeds, but not with the same bytes.
+The CSV and JSON files below are in git, and they carry a SHA-256 hash for every recording except the 65 fault missions. The MCAP recordings are public in the [gate recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings), and its manifest also lists the hashes of the fault missions. Rerunning the commands regenerates the recordings with the same seeds, but not with the same bytes.
+
+The dataset keeps the file name of each recording, so a CSV row leads to its file.
 
 ## Evidence
 

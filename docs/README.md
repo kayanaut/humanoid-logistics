@@ -28,7 +28,8 @@ Every document in this folder appears below once, sorted by the reader's goal. N
 | [Gate 2 report](gates/G2_report.md) | Does the robot deliver boxes around unknown obstacles and recover from faults? |
 | [Gate 3 report](gates/G3_report.md) | Does the learned policy walk the hall and reach its stations without falling? |
 | [Gate 4 report](gates/G4_report.md) | Does the walking robot deliver boxes with its own localization? |
-| [Gate evidence](gates/evidence/) | The CSV and JSON files behind each report, with a SHA-256 hash for every recording |
+| [Gate evidence](gates/evidence/) | The CSV and JSON files behind each report, with SHA-256 hashes of the recordings |
+| [Gate recordings](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings) | The 283 MCAP recordings behind Gates 2 to 4, for replay in Foxglove |
 | [Hazard log](safety/hazard_log.md) | Which hazards are controlled, with which evidence, and which stay open |
 | [Release notes](releases/) | What each tag, from v0.1.0 to v4.0.0, delivered |
 | [Faults along the way](errors_challenges_along_the_way.md) | Which faults we met, what caused them and how we fixed them |
