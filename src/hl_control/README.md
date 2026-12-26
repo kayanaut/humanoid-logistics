@@ -76,7 +76,7 @@ references for the three virtual joints. `config/controllers_planar.yaml` sets t
 The base stops by itself: it needs no other node to brake. After an E-stop it accepts commands only
 when the lock is clear.
 
-Tests: `test/test_freeze_controller.cpp` (in-memory interfaces), `test/test_planar_base.cpp` (limits,
+Tests: `test/test_freeze_controller.cpp` (in-memory interfaces), `test/test_policy_controller.cpp` (the posture the walking policy holds), `test/test_planar_base.cpp` (limits,
 turns, timeout, E-stop and a blocked base), `test/test_load_controllers.cpp` (pluginlib exports), `test/test_joint_ownership.py` (static ownership of every activation set). The
 runtime checks (STRICT swap, PD step response, base limits and stops) are simulator tests in `hl_bringup`.
 

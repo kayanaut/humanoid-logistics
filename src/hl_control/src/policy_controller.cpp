@@ -435,10 +435,18 @@ controller_interface::CallbackReturn PolicyController::on_activate(
     RCLCPP_ERROR(get_node()->get_logger(), "No fresh G1 state is available for policy activation");
     return controller_interface::CallbackReturn::ERROR;
   }
+  // positions follows observation_joint_names_, so each joint is looked up there. state_index()
+  // counts the position and velocity interfaces: it would read another joint, or past the end.
   hold_position_.clear();
   for (const auto & joint : controlled_joint_names_) {
-    const size_t index = state_index(joint, "position");
-    hold_position_.push_back(positions[index]);
+    const auto observed = std::find(
+      observation_joint_names_.begin(), observation_joint_names_.end(), joint);
+    if (observed == observation_joint_names_.end()) {
+      RCLCPP_ERROR(get_node()->get_logger(), "Controlled joint %s is not observed", joint.c_str());
+      return controller_interface::CallbackReturn::ERROR;
+    }
+    hold_position_.push_back(
+      positions[static_cast<size_t>(std::distance(observation_joint_names_.begin(), observed))]);
   }
   latest_position_ = hold_position_;
   latest_velocity_.assign(controlled_joint_names_.size(), 0.0F);

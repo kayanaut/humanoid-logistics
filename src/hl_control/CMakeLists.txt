@@ -123,6 +123,11 @@ if(BUILD_TESTING)
   ament_add_gtest(test_planar_base test/test_planar_base.cpp)
   target_link_libraries(test_planar_base hl_control)
 
+  ament_add_gtest(test_policy_controller test/test_policy_controller.cpp)
+  target_link_libraries(test_policy_controller hl_control)
+  target_compile_definitions(test_policy_controller PRIVATE
+    HL_POLICY_YAML="${_p3_policy_yaml}")
+
   ament_add_gtest(test_load_controllers test/test_load_controllers.cpp)
   target_link_libraries(test_load_controllers
     controller_interface::controller_interface pluginlib::pluginlib rclcpp::rclcpp)
