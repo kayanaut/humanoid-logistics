@@ -138,6 +138,30 @@ class PickSkill:
                              'checking that the box stays lifted for two seconds')
         verify_holding(node, self.grasp_height, timeout=20.0, lost=lambda: (
             mode == 'assisted' and not assist.in_state(node, 'attached')))
+        if mode == 'assisted' and settings['carry_x_m'] > 0.0:
+            await self._tuck(handle, record, size, base, attached_box)
+
+    async def _tuck(self, handle, record, size, base, attached_box):
+        """
+        Bring the held box to `carry_x_m` ahead of the pelvis, before the robot walks with it.
+
+        A walking robot with the box far ahead drifts forward. The target is a distance, not a
+        step, so a repeated Pick does not pull the box any closer.
+        """
+        node, settings = self.node, self.node.settings
+        q = self.motion.settled_positions()
+        tucked = base.inverse() * pose_se3(node.box_pose)
+        tucked.translation[0] = min(tucked.translation[0], settings['carry_x_m'])
+        tuck_q = self.motion.ik(
+            self.planner.grasp_targets(node.box_in_palm, tucked), q,
+            use_waist=True, free_normal_roll=False, max_reseeds=MAX_RESEEDS,
+            collision_obstacles=(self.planner.box_obstacle(record.box.name, size, tucked),),
+            allowed_obstacle_links=ASSIST_TOUCH_LINKS,
+            minimum_joint_margins=ASSISTED_WRIST_JOINT_MARGINS, stage='pick_tuck')
+        await self.motion.stage(
+            handle, Pick, 'tuck', 0.95, tuck_q, mode='assisted', mass=record.box.mass,
+            center=tucked.translation, attached_object=attached_box,
+            allowed_obstacle_links=ASSIST_TOUCH_LINKS)
 
     async def _let_go(self, handle, record, size, base, mode):
         """

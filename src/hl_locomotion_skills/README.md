@@ -2,7 +2,7 @@
 
 The skills next to the furniture: step up to a box or a slot, and step back. They publish `/hl/cmd_vel_skill` and read `/odom`, so they do not know whether virtual joints or legs carry the robot.
 
-**Status:** P2: both skills run on the planar base. They have not yet run while walking; the Gate 3 missions carried no box. Nav2 walks the long ways ([hl_navigation](../hl_navigation/README.md)).
+**Status:** P2: both skills run on the planar base. P4: walking versions of both ran in [walking deliveries](../../docs/performance/p4_delivery.md), with the true pose. Nav2 walks the long ways ([hl_navigation](../hl_navigation/README.md)).
 
 ## One server offers two actions
 
@@ -13,7 +13,13 @@ The skills next to the furniture: step up to a box or a slot, and step back. The
 
 `scripts/locomotion_server.py` runs one skill at a time. It rejects a goal while another skill runs or while the stop lock holds. A cancel, an error or an E-stop always ends in a zero command.
 
-**The skills watch the LiDAR themselves.** They work where Nav2 must not go: 0.30 m from the furniture. They stay slow (0.25 m/s at most) and end after 30 s. A zone around the robot must stay free of obstacles, as the next section explains.
+**The skills watch the LiDAR themselves.** They work where Nav2 must not go: 0.30 m from the furniture. They stay slow (0.25 m/s at most); the planar approach ends after 30 s. A zone around the robot must stay free of obstacles, as the next section explains.
+
+## A walking robot stops early instead of creeping
+
+The walking policy ignores small commands, so `sim.launch.py` sets `walking:=true` in dynamic mode. The approach then commands 0.2 m/s or nothing, and ends each walk before the goal. A miss gets a new run-up, within 90 s.
+
+The retreat walks straight back and stops 2 cm early. The [approach report](../../docs/performance/p4_approach.md) gives the trial results and limits.
 
 ## An obstacle in the zone stops the robot
 

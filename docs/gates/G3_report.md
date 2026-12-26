@@ -4,6 +4,8 @@ The AGILE walking policy completed 20 of 20 course trials and 19 of 20 station m
 
 Two results need the reader's attention. The station gate passed on its second campaign, because a 20 s start-up wait ended one trial of the first. One station mission also stopped at the start, because floor returns became obstacles in the costmap.
 
+Later walking fixes also pass the gate. On 2026-12-25, a [repeat on new seeds](#the-fixed-code-passed-a-repeat-of-the-gate-on-new-seeds) completed 20 of 20 courses and 20 of 20 station missions.
+
 ## All three criteria pass with recorded evidence
 
 | Criterion | Measured result | Evidence |
@@ -86,6 +88,35 @@ Nav2 still commanded 0.03–0.04 m/s forward, but the forward command that reach
 - **Twenty trials leave wide intervals.** The 95% Wilson interval of the station success spans 76.4% to 99.1%.
 - **No box was carried.** The missions had no manipulation, and all trials ran on one laptop with CPU rendering. A payload-aware policy for P4 depends on question Q3: may we train or fine-tune outside Gazebo?
 
+## The fixed code passed a repeat of the gate on new seeds
+
+On 2026-12-25, both campaigns ran again with four walking fixes. They completed 20 of 20 courses and 20 of 20 station missions, with 0 falls. The [repeat summary](evidence/p3/g3_summary_repeat.json) returned `g3_pass: true`.
+
+P4 work led to the four fixes:
+
+- **Start posture.** `policy_controller` held a wrong posture while the policy ramped in, and an E-stop would have held it too ([fault](../errors_challenges_along_the_way.md#p4-one-walk-held-both-ankles-at-full-torque)). Every gate trial reached a joint torque limit, and no repeat trial did.
+- **Leg odometry.** It counted about half of every sideways and backward distance ([fault](../errors_challenges_along_the_way.md#p4-the-odometry-counted-half-of-every-sidestep)). AMCL corrected the map pose against the walls.
+- **Sideways commands.** A standing robot ignored small sideways commands, so the command shaper now raises them ([step test](../performance/p4_payload.md#on-the-gate-3-course-two-faults-stalled-the-loaded-robot)).
+- **Pelvis height.** The pelvis transform now takes the height from the legs, not from a fixed 0.789 m ([estimator](../../src/hl_state_estimation/README.md)). The fixed height cost the gate the station mission on seed 407.
+
+| Measure | Gate: seeds 200–219 and 400–419 | Repeat: seeds 600–619 and 700–719 |
+|---|---:|---:|
+| Course trials completed | 20 of 20 | 20 of 20 |
+| Station missions completed | 19 of 20 | 20 of 20 |
+| Falls | 0 | 0 |
+| Averaged XY RMSE, course / stations [m/s] | 0.0436 / 0.0506 | 0.0437 / 0.0514 |
+| Largest arrival error, course / stations [m] | 0.184 / 0.145 | 0.194 / 0.168 |
+| Odometry position RMSE, median trial, course / stations [m] | 0.073 / 0.076 | 0.037 / 0.044 |
+| Joint samples at the torque limit, median trial, course / stations | 6 / 4.5 | 0 / 0 |
+| Longest course leg, simulation time [s] | 73.6 | 22.0 |
+| Trials with a "Failed to make progress" error | 2 of 40 | 0 of 40 |
+| Lowest real-time factor, course / stations | 0.920 / 0.937 | 0.843 / 0.853 |
+| Forced Gazebo shutdowns | 5 of 40 | 4 of 40 |
+
+The repeat ran slower than the gate, and we have not measured why. Its station interval spans 83.9% to 100%, so the 95% lower bound stays below 90%. The seeds differ, so the table compares two samples, not paired trials.
+
+The repeat ran from a copy of the working tree, before the fixes had a commit. Each repeat summary therefore records the base commit and a SHA-256 hash of the patch. Run the commands below with `--seed 600` and `--seed 700` to repeat it.
+
 ## Reproduce the gate from a copied tree
 
 ```bash
@@ -112,4 +143,7 @@ The CSV and JSON files above are in git, and they carry a SHA-256 hash of every 
 | [g3_course.csv](evidence/p3/g3_course.csv) · [g3_course.json](evidence/p3/g3_course.json) | the 20 course trials and their summary, with recording hashes |
 | [g3_stations.csv](evidence/p3/g3_stations.csv) · [g3_stations.json](evidence/p3/g3_stations.json) | the 20 station missions of the gate, seeds 400–419 |
 | [g3_stations_first.csv](evidence/p3/g3_stations_first.csv) · [g3_stations_first.json](evidence/p3/g3_stations_first.json) | the first station campaign, seeds 300–319 |
+| [g3_summary_repeat.json](evidence/p3/g3_summary_repeat.json) | the combined gate checks of the repeat |
+| [g3_course_repeat.csv](evidence/p3/g3_course_repeat.csv) · [g3_course_repeat.json](evidence/p3/g3_course_repeat.json) | the 20 course trials of the repeat, seeds 600–619 |
+| [g3_stations_repeat.csv](evidence/p3/g3_stations_repeat.csv) · [g3_stations_repeat.json](evidence/p3/g3_stations_repeat.json) | the 20 station missions of the repeat, seeds 700–719 |
 | [P3 navigation report](../performance/p3_navigation.md) | tuning, localization and the analysis of the velocity error |

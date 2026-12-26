@@ -56,8 +56,14 @@ def share_dir():
 
 
 def load_config(name='p1_cell', root=None):
+    """Load a scene and the box catalogue. A scene may extend another one and replace values."""
     root = pathlib.Path(root) if root else share_dir()
     cell = yaml.safe_load((root / 'config' / f'{name}.yaml').read_text())
+    if 'extends' in cell:
+        changes, (cell, _) = cell, load_config(cell['extends'], root)
+        for key, value in changes.items():
+            cell[key] = {**cell.get(key, {}), **value} if isinstance(value, dict) else value
+        del cell['extends']
     cell['name'] = name
     boxes = yaml.safe_load((root / 'config' / 'boxes.yaml').read_text())
     return cell, boxes
@@ -199,7 +205,7 @@ def sample_obstacles(seed, count, config, record):
     rng = random.Random(f'obstacles-{int(seed)}')
     corners = [record.start_pose]
     for station in (record.pick_station, record.place_station):
-        distance = ranges['station_distance']
+        distance = cell['station_distance']
         corners.append([station[0] - distance * math.cos(station[2]),
                         station[1] - distance * math.sin(station[2]), station[2]])
     legs = [(corners[1], corners[2]), (corners[2], corners[0])]

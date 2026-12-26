@@ -51,20 +51,33 @@ def generate_launch_description():
                               choices=['true', 'false'],
                               description='Raise sub-dead-zone P3 correction commands before '
                                           'the collision monitor'),
+        DeclareLaunchArgument('arms', default_value='home', choices=['home', 'holding'],
+                              description='What the arms do at the start, for the LiDAR filter '
+                                          'and the footprint; hl_manipulation reports changes'),
+        DeclareLaunchArgument('walking', default_value='false', choices=['true', 'false'],
+                              description='Legs carry the robot, which holds a box closer'),
         DeclareLaunchArgument('minimum_linear_x', default_value='0.2'),
+        DeclareLaunchArgument('minimum_linear_y', default_value='0.2',
+                              description='Sideways speed for a lone correction'),
         DeclareLaunchArgument('minimum_angular_z', default_value='0.2'),
         DeclareLaunchArgument('input_deadband', default_value='0.05',
                               description='Ignore tiny Nav2 signals below this magnitude'),
+        DeclareLaunchArgument('lateral_deadband', default_value='0.02',
+                              description='The same for a lone sideways command'),
         Node(
             package='hl_navigation', executable='cmd_vel_shaper.py', output='screen',
             condition=IfCondition(LaunchConfiguration('cmd_vel_shaping')),
             parameters=[{
                 'minimum_linear_x': LaunchConfiguration('minimum_linear_x'),
+                'minimum_linear_y': LaunchConfiguration('minimum_linear_y'),
                 'minimum_angular_z': LaunchConfiguration('minimum_angular_z'),
                 'input_deadband': LaunchConfiguration('input_deadband'),
+                'lateral_deadband': LaunchConfiguration('lateral_deadband'),
             }]),
         Node(package='hl_navigation', executable='lidar_filter.py', output='screen',
-             parameters=[{'scan_enabled': PythonExpression(
+             parameters=[{'arms': LaunchConfiguration('arms'),
+                          'walking': LaunchConfiguration('walking'),
+                          'scan_enabled': PythonExpression(
                  ["'", LaunchConfiguration('localization'), "' == 'amcl'"])}]),
         # Without a name here: it would rename every server in the process.
         Node(

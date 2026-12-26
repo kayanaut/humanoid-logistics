@@ -72,7 +72,7 @@ Every mode takes the same `/cmd_vel` input and publishes the same `/odom` and TF
 | **Pinned** (`pinned`)        | Pelvis welded to the world                                                                                                             | `hl_freeze_controller` holds a standing pose                                                                                                                                                                       | Stationary manipulation and perception                               | P1       |
 | **Planar base** (`planar`)   | Three virtual joints (x, y, yaw) between the world and the pelvis at standing height. Legs are frozen and the feet hang 5 mm above the floor. | `hl_planar_base_controller` turns `/cmd_vel` into references for the virtual joints, inside a walking-like envelope: 0.5 m/s forwards, 0.2 m/s sideways and 0.6 rad/s, with acceleration limits | The **end-to-end mission**: navigation, approach, carry, place | P2 (MVP) |
 | **Walking** (`dynamic`)      | Floating base. A detachable pelvis support holds the robot through the policy ramp.                                                     | `policy_controller` (ONNX velocity policy at 50 Hz), with target limits and a captured-pose hold on invalid input; `robot_localization` fuses IMU and stance-foot velocity for odometry; AMCL corrects it on the LiDAR | Walking between stations with Nav2 and AMCL, without a box (Gate 3) | P3       |
-| **Walking with payload** (planned) | Same as walking                                                                                                                  | A payload-aware policy, or the walking policy plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
+| **Walking with payload** (up to 1 kg) | Same as walking                                                                                                                  | A payload-aware policy, or the walking policy plus upper-body compensation                                                                                                                                                           | Carrying the box while walking                                       | P4       |
 
 > **Honesty rule:** the active locomotion mode is shown in Foxglove and stored in every KPI record. A planar-base run is reported as "kinematic locomotion", never as walking.
 
@@ -289,7 +289,7 @@ sequenceDiagram
   MM->>SUP: preflight check
   SUP-->>MM: ok, no stop lock, controllers active
   MM->>BT: start tree DeliverBox
-  BT->>NAV: NavigateToPose(pick_station_front)
+  BT->>NAV: NavigateToPose(pick_station_view)
   NAV-->>BT: succeeded
   BT->>PER: wait for box in /hl/objects
   PER-->>BT: Detection3D box pose in map
@@ -298,15 +298,16 @@ sequenceDiagram
   BT->>PER: box pose from the parked robot
   BT->>MAN: Pick(box, both arms)
   MAN-->>BT: succeeded, grasp mode physics or assisted
-  BT->>LSK: Retreat(0.5 m), box held above the deck
+  BT->>LSK: Retreat(station_distance), box held above the deck
   BT->>NAV: NavigateToPose(truck_station_front)
   NAV-->>BT: succeeded
   BT->>LSK: ApproachObject(truck_slot, standoff 0.33 m)
   BT->>MAN: Place(truck_slot)
   MAN-->>BT: succeeded, box released
-  BT->>LSK: Retreat(0.5 m)
+  BT->>LSK: Retreat(checking_distance)
   BT->>PER: IsPlaced: box within 5 cm of its slot
   BT->>MAN: SetPosture(home)
+  BT->>LSK: Retreat(on to station_distance)
   BT->>NAV: NavigateToPose(start)
   BT-->>MM: success
   MM-->>OP: result and KPI record via /hl/events

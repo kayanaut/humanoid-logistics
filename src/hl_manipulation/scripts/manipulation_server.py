@@ -78,6 +78,7 @@ class ManipulationServer(Node):
         self.declare_parameter('physics_free_roll', PHYSICS_GRASP['physics_free_roll'])
         self.declare_parameter('physics_roll_fallback', PHYSICS_GRASP['physics_roll_fallback'])
         self.declare_parameter('lift_m', 0.10)
+        self.declare_parameter('carry_x_m', 0.0)     # 0: keep the box where the lift left it
         self.declare_parameter('mission_frame', 'map')
         self.declare_parameter('gain_overrides', '')
         self.settings = {name: parameter.value for name, parameter in

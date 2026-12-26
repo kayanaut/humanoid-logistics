@@ -22,7 +22,7 @@ from collections import deque
 import math
 
 from hl_locomotion_skills.motion_laws import (
-    Approach, Limits, Retreat, slow_down, wrap)
+    Approach, Gait, in_frame, Limits, Retreat, slow_down, WalkBack, WalkIn, Window, wrap)
 import pytest
 
 DT = 0.01                            # s, the odometry period
@@ -121,3 +121,96 @@ def test_speed_allows_a_stop_at_the_goal():
 
 def test_wrap():
     assert wrap(math.pi + 0.1) == pytest.approx(0.1 - math.pi)
+
+
+class Walker:
+    """
+    The walking robot, roughly as measured: it starts late and coasts after a forward walk.
+
+    Commands of 0.15 m/s or less do nothing from a standstill.
+    """
+
+    def __init__(self, x=0.0, y=0.0, yaw=0.0, coast=0.05):
+        self.pose = (x, y, yaw)
+        self.coast = coast
+        self.held = 0.0          # s for which the present motion has been commanded
+        self.coasting = 0.0      # m left to coast
+        self.commands = []
+
+    def move(self, command):
+        vx, vy, wz = command
+        self.commands.append(command)
+        walking = self.held > 0.0
+        moving = walking or abs(vx) > 0.15 or abs(vy) > 0.15 or abs(wz) > 0.15
+        moving = moving and command != (0.0, 0.0, 0.0)
+        self.held = self.held + DT if moving else 0.0
+        forward = side = turn = 0.0
+        if self.held > 0.25:
+            forward, side, turn = 0.75 * vx, 0.5 * vy, wz
+            self.coasting = self.coast if vx > 0.0 else 0.0
+        elif not moving and self.coasting > 0.0:
+            forward = 0.3
+            self.coasting -= forward * DT
+        x, y, yaw = self.pose
+        self.pose = (x + DT * (forward * math.cos(yaw) - side * math.sin(yaw)),
+                     y + DT * (forward * math.sin(yaw) + side * math.cos(yaw)), yaw + DT * turn)
+
+
+def park(start, coast=0.05):
+    """Run WalkIn to a parking pose at the origin; return the law, the robot and whether done."""
+    law = WalkIn(0.0, 0.3)
+    robot = Walker(*start, coast=coast)
+    for tick in range(int(90.0 / DT)):
+        command, done = law.step(robot.pose, (0.3, 0.0), tick * DT)
+        if done:
+            return law, robot, True
+        robot.move(command)
+    return law, robot, False
+
+
+@pytest.mark.parametrize('start', [
+    (-0.6, 0.0, 0.0), (-0.3, 0.1, 0.0), (-0.4, -0.12, 0.2), (-0.1, 0.05, -0.15),
+    (0.1, 0.0, 0.0), (-0.05, -0.15, 0.0), (0.0, 0.0, 0.2), (-1.0, 0.2, -0.5)])
+def test_a_walking_robot_parks_inside_the_window(start):
+    _, robot, done = park(start)
+    along, side, turn = in_frame((0.0, 0.0, 0.0), robot.pose)
+    window = Window()
+    assert done, (along, side, turn)
+    assert -window.short <= along <= window.past
+    assert abs(side) <= window.side
+    assert abs(turn) <= window.heading
+
+
+def test_a_walking_law_commands_full_speed_or_nothing_along_the_heading():
+    _, robot, _ = park((-0.6, 0.1, 0.1))
+    assert {command[0] for command in robot.commands} <= {-Gait().speed, 0.0, Gait().speed}
+
+
+@pytest.mark.parametrize('coast', [0.0, 0.02, 0.05, 0.08, 0.12])
+def test_three_walks_at_most_park_whatever_the_robot_coasts(coast):
+    law, robot, done = park((-0.6, 0.0, 0.0), coast)
+    assert done and law.walks <= 3, (law.walks, law.coast, robot.pose)
+    assert -Window().short <= robot.pose[0] <= Window().past
+
+
+def test_a_heading_error_at_the_goal_takes_a_new_run_up():
+    law, robot, done = park((-0.01, 0.0, math.radians(8)))
+    assert done and law.walks == 1
+    assert min(command[0] for command in robot.commands) == -Gait().speed
+    assert abs(robot.pose[2]) <= Window().heading
+
+
+def test_a_parked_robot_does_not_move():
+    law, robot, done = park((-0.01, 0.01, 0.02))
+    assert done and set(robot.commands) == {(0.0, 0.0, 0.0)}
+
+
+def test_a_walking_retreat_stops_at_its_distance_and_stays_stopped():
+    law = WalkBack((0.0, 0.0, 0.0), 0.5)
+    robot = Walker()
+    for _ in range(int(20.0 / DT)):
+        command, done = law.step(robot.pose)
+        robot.move(command)
+    assert done
+    assert law.walked(robot.pose) == pytest.approx(0.5, abs=0.04)
+    assert law.step((robot.pose[0] + 0.05, 0.0, 0.0)) == ((0.0, 0.0, 0.0), True)

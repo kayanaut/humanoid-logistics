@@ -73,9 +73,34 @@ The results and their interpretation are in [docs/performance/p0_baseline.md](..
 ## P3 runs walking, alignment, and station navigation campaigns
 
 `run_p3_pilot.py` records the supported-ramp, unsupported-stand, walk, and stop trial. The
-`velocity_step` and `velocity_ramp` profiles measure command tracking. `run_p3_sweep.py` runs the
+`velocity_step` and `velocity_ramp` profiles measure command tracking, and `sideways_step` finds the smallest sideways command that moves the robot. `run_p3_sweep.py` runs the
 one-factor alignment matrix, while `run_p3_navigation.py --mission` sends the no-box station BT.
 Run separate course and station campaigns, then combine their evidence with `summarize_p3_g3.py`.
+
+`run_p3_payload_sweep.py` walks the `envelope` profile with a box of growing mass, for the
+[P4 payload measurement](../../docs/performance/p4_payload.md). Pass launch arguments as
+`NAME=VALUE`: `ros2 launch` silently ignores a name it does not know.
+
+`p4_approach_trials.py` parks the walking robot from 10 start poses against the ground-truth pose, for the
+[approach report](../../docs/performance/p4_approach.md). It needs a running `p3.launch.py` with
+`state_estimator:=ground_truth`, and `locomotion_server.py` with `walking:=true`. The `pulse_step` profile measures how far one short command moves the robot.
+
+`p4_stop_trials.py` measures how far the robot travels after its command goes to zero, for the
+[stopping report](../../docs/performance/p4_stopping.md). It needs only `p3.launch.py` with
+`state_estimator:=ground_truth`; `payload_mass` and `payload_hands` set the load.
+
+`p4_delivery_trial.py` releases the start support, sends one delivery mission and writes a JSON report, for the
+[walking delivery](../../docs/performance/p4_delivery.md). Run it next to this launch:
+
+```bash
+ros2 launch hl_bringup sim.launch.py headless:=true locomotion_mode:=dynamic \
+  state_estimator:=ground_truth scenario:=p4_warehouse seed:=0 mission_stack:=true \
+  mission:=deliver_box navigation:=true navigation_shaping:=true localization:=none \
+  navigation_params:=$(ros2 pkg prefix hl_navigation)/share/hl_navigation/config/nav2_p3.yaml \
+  camera:=false lift_m:=0.14 object_source:=sim_ground_truth
+ros2 run hl_experiments p4_delivery_trial.py --output data/p4/delivery.json \
+  --ros-args -p use_sim_time:=true
+```
 
 ```bash
 ros2 run hl_experiments run_p3_pilot.py --trials 3 --output data/p3/pilot

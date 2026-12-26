@@ -38,7 +38,7 @@ Gates 1 to 3 ran on seeds that no tuning had used. Two campaigns needed a repeat
 | P1    | Pick and place a box while standing                            | 48 of 50 missions (96%), limit 90%                   | [Gate 1 report](docs/gates/G1_report.md) |
 | P2    | Deliver a box around unknown obstacles and recover from faults | 50 of 50 deliveries, 65 of 65 faults as expected     | [Gate 2 report](docs/gates/G2_report.md) |
 | P3    | Walk the hall with a learned policy                            | 20 of 20 courses, 19 of 20 station missions, 0 falls; velocity error 0.044 m/s averaged over 1 s (0.11 m/s unaveraged), limit 0.1 m/s | [Gate 3 report](docs/gates/G3_report.md) |
-| P4    | Walk while carrying a box                                      | Planned; Gate 4 needs 70% mission success            | [Roadmap](docs/roadmap.md)           |
+| P4    | Walk while carrying a box                                      | In progress; Gate 4 needs 70% mission success        | [Roadmap](docs/roadmap.md)           |
 | P5    | Prepare remote monitoring, cloud simulation and a real robot   | Planned; ends in a feasibility report                | [Roadmap](docs/roadmap.md)           |
 
 ## We integrate and verify; we train nothing
@@ -77,7 +77,7 @@ scripts/demo.sh p3     # P3: record one walking mission with the head camera on 
 
 - **The delivering robot does not walk.** In P2 it glides on a virtual base and knows its position exactly.
 - **A simulated wrist attachment holds the box.** Physics-only grasps held 46 of 50 boxes, but half tilted more than 10°.
-- **The walking robot carries no box.** P4 needs a policy that handles the payload.
+- **The walking robot delivers only with its true position.** It carries at most 1 kg, and with AMCL none of [12 deliveries](docs/performance/p4_delivery.md) succeeded yet.
 - **The sensors are perfect, and so is the map.** No camera, LiDAR or IMU has a noise model, and the navigation map is drawn from the world file.
 - **Everything ran in Gazebo on one laptop.** Nothing has run on a real G1.
 

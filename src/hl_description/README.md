@@ -26,7 +26,9 @@ The robot model of the Unitree G1 29-DoF (rev 1.0, passive rubber hands): one xa
 | `sim` | `true` | add the Gazebo sensors, `ros2_control` and `gz_ros2_control` |
 | `camera`, `lidar` | `true` | head RGB-D camera on `d435_link`, MID-360 LiDAR on `mid360_link` |
 | `camera_rate`, `lidar_rate`, `imu_rate` | 15, 10, 500 Hz | sensor rates, fixed by the P0 performance baseline |
-| `posture` | `stand` | spawn posture from `config/postures.yaml` |
+| `posture` | `stand` | spawn posture from `config/postures.yaml`; `carry` and `carry_close` hold a box |
+| `payload_mass` | 0 kg | a box in both hands, half on each wrist; placed for the two carry postures |
+| `payload_hands` | `both` | `right` puts the whole box on the right wrist, as the grasp assist does |
 | `controllers_file`, `controllers_overrides` | empty | `controller_manager` parameter files; the second one overrides the first |
 
 ## Three virtual joints carry the planar robot

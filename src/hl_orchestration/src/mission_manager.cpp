@@ -23,6 +23,7 @@
 #include <cstddef>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <utility>
@@ -58,6 +59,11 @@ public:
   : Node("hl_mission_manager"), detections_(std::make_shared<DetectionCache>(get_clock()))
   {
     declare_parameter("bt_xml", "stationary_mission");
+    // The camera sees the box on the table from viewing_distance, and in the truck from
+    // checking_distance; station_distance leaves room to turn with the box. The walking robot needs
+    // to stand closer to see, and farther away to turn (hl_gazebo config/p4_warehouse.yaml).
+    declare_parameter("viewing_distance", 0.5);
+    declare_parameter("checking_distance", 0.5);
     declare_parameter("station_distance", 0.5);
     declare_parameter("default_grasp_mode", "assisted");
     declare_parameter("groot_port", 1667);
@@ -68,7 +74,12 @@ public:
       tree_file_ = ament_index_cpp::get_package_share_directory("hl_orchestration") + "/trees/" +
         tree_file_ + ".xml";
     }
+    viewing_distance_ = get_parameter("viewing_distance").as_double();
+    checking_distance_ = get_parameter("checking_distance").as_double();
     station_distance_ = get_parameter("station_distance").as_double();
+    if (checking_distance_ > station_distance_) {
+      throw std::invalid_argument("checking_distance must not exceed station_distance");
+    }
     default_mode_ = get_parameter("default_grasp_mode").as_string();
     groot_port_ = static_cast<unsigned>(get_parameter("groot_port").as_int());
     groot_enabled_ = get_parameter("groot_enabled").as_bool();
@@ -338,11 +349,15 @@ private:
     for (const std::string station : {"pick_station", "place_station"}) {
       const auto pose = scenario_station(station);
       blackboard->set(station + "_front", waypoint(pose, station_distance_));
+      blackboard->set(station + "_view", waypoint(pose, viewing_distance_));
       blackboard->set(station + "_heading", pose[2]);
     }
     blackboard->set(
       "second_viewpoint",
-      waypoint(scenario_station("pick_station"), station_distance_, VIEWPOINT_ASIDE));
+      waypoint(scenario_station("pick_station"), viewing_distance_, VIEWPOINT_ASIDE));
+    blackboard->set("checking_distance", checking_distance_);
+    blackboard->set("station_distance", station_distance_);
+    blackboard->set("remaining_distance", station_distance_ - checking_distance_);
     blackboard->set("start", waypoint(scenario_station("start_pose"), 0.0));
     auto look_aside = waypoint({0.0, 0.0, LOOK_ASIDE}, 0.0);
     look_aside.header.frame_id = "base_footprint";     // from wherever the robot stands then
@@ -540,6 +555,8 @@ private:
   static constexpr double LOOK_ASIDE = 1.75;         // rad, more than the box hides on each side
 
   std::string tree_file_;
+  double viewing_distance_{0.5};
+  double checking_distance_{0.5};
   double station_distance_{0.5};
   std::string default_mode_;
   unsigned groot_port_{1667};

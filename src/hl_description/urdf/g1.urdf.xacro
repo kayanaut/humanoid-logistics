@@ -18,6 +18,10 @@
     armature          true | false          add rotor armature to the link inertias
     sim               true | false          Gazebo sensors, ros2_control and gz_ros2_control
     camera, lidar     true | false          enable the head RGB-D camera / the MID-360 LiDAR
+    payload_mass      [kg]                  a box in both hands (config/postures.yaml, carried_box),
+                                            placed for the 'carry' posture; 0: no box
+    payload_hands     both | right          the wrists that carry it: half each, or all of it on the
+                                            right one, as the grasp assist holds a box
     camera_rate, lidar_rate, imu_rate       sensor update rates [Hz]
     posture           initial posture from config/postures.yaml
     controllers_file  controller_manager parameters (required when sim:=true)
@@ -44,6 +48,8 @@
   <xacro:arg name="controllers_file" default=""/>
   <xacro:arg name="controllers_overrides" default=""/>
   <xacro:arg name="gain_overrides" default=""/>
+  <xacro:arg name="payload_mass" default="0.0"/>
+  <xacro:arg name="payload_hands" default="both"/>
 
   <xacro:property name="variant" value="$(arg variant)"/>
   <xacro:property name="postures_cfg"
@@ -136,6 +142,53 @@
       <parent link="pelvis"/>
       <child link="base_rotor_link"/>
     </joint>
+  </xacro:if>
+
+  <!-- P4: a box in both hands, as two rigid halves, one on each wrist, or as one part on the right
+       wrist. It has no collision, like a box held by the grasp assist, but the LiDAR sees it (the
+       right part draws it). -->
+  <xacro:property name="payload_mass" value="${float('$(arg payload_mass)')}"/>
+  <xacro:if value="${payload_mass > 0.0}">
+    <xacro:property name="box" value="${postures_cfg['carried_box']}"/>
+    <xacro:property name="size_x" value="${box['size'][0]}"/>
+    <xacro:property name="size_y" value="${box['size'][1]}"/>
+    <xacro:property name="size_z" value="${box['size'][2]}"/>
+    <xacro:property name="payload_hands" value="$(arg payload_hands)"/>
+    <xacro:if value="${payload_hands not in ('both', 'right')}">
+      <xacro:property name="unsupported_hands"
+        value="${xacro.fatal('payload_hands ' + payload_hands + ' is not both or right')}"/>
+    </xacro:if>
+    <xacro:macro name="carried_part" params="side drawn">
+      <xacro:property name="part"
+        value="${payload_mass / 2 if payload_hands == 'both' else payload_mass}"/>
+      <xacro:property name="pose" value="${box['hands'][side]}"/>
+      <link name="carried_box_${side}">
+        <inertial>
+          <mass value="${part}"/>
+          <inertia ixx="${part * (size_y**2 + size_z**2) / 12}" ixy="0" ixz="0"
+            iyy="${part * (size_x**2 + size_z**2) / 12}" iyz="0"
+            izz="${part * (size_x**2 + size_y**2) / 12}"/>
+        </inertial>
+        <xacro:if value="${drawn}">
+          <visual>
+            <geometry>
+              <box size="${size_x} ${size_y} ${size_z}"/>
+            </geometry>
+            <material name="dark"/>
+          </visual>
+        </xacro:if>
+      </link>
+      <joint name="carried_box_${side}_joint" type="fixed">
+        <parent link="${side}_wrist_yaw_link"/>
+        <child link="carried_box_${side}"/>
+        <origin xyz="${pose['xyz'][0]} ${pose['xyz'][1]} ${pose['xyz'][2]}"
+          rpy="${pose['rpy'][0]} ${pose['rpy'][1]} ${pose['rpy'][2]}"/>
+      </joint>
+    </xacro:macro>
+    <xacro:if value="${payload_hands == 'both'}">
+      <xacro:carried_part side="left" drawn="false"/>
+    </xacro:if>
+    <xacro:carried_part side="right" drawn="true"/>
   </xacro:if>
 
   <xacro:if value="$(arg sim)">

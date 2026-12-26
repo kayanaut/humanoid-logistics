@@ -17,6 +17,10 @@ The floor map of the hall, drawn from the scenario: what a surveyor would have m
 The map holds the table and the truck, and as a light shade the dock leveler. Everything else in
 the hall, for example a pallet, is unknown to it, and the robot has to see it with the LiDAR.
 A fixed world, such as the P3 hall, gives its static boxes instead (world_furniture).
+
+For AMCL, the furniture is hollow: an occupied outline around unknown cells. AMCL scores a scan
+point by its distance to the nearest occupied cell, so a point deep inside solid furniture fits as
+well as one on its edge, and the pose slides towards the furniture.
 """
 
 import math
@@ -29,9 +33,10 @@ import yaml
 RESOLUTION = 0.05        # m per cell
 FREE, OCCUPIED = 254, 0  # grey levels of the map image
 MARK = 230               # of what lies flush in the floor; map_server reads it as free
+UNKNOWN = 128            # between the two thresholds of the map
 
 
-def draw(bounds, furniture, marks=(), resolution=RESOLUTION):
+def draw(bounds, furniture, marks=(), resolution=RESOLUTION, hollow=False):
     """Return the map image; row 0 is the far side (largest y), as map_server expects."""
     x_min, y_min, x_max, y_max = bounds
     x, y = np.meshgrid(np.arange(x_min + resolution / 2.0, x_max, resolution),
@@ -44,6 +49,10 @@ def draw(bounds, furniture, marks=(), resolution=RESOLUTION):
         # Half a cell more, so that no part of an edge cell counts as free.
         margin = resolution / 2.0
         image[(abs(ahead) <= length / 2.0 + margin) & (abs(aside) <= width / 2.0 + margin)] = grey
+    if hollow:
+        solid = np.pad(image == OCCUPIED, 1)
+        image[solid[1:-1, 1:-1] & solid[:-2, 1:-1] & solid[2:, 1:-1] &
+              solid[1:-1, :-2] & solid[1:-1, 2:]] = UNKNOWN
     return image[::-1]
 
 
@@ -62,9 +71,10 @@ def world_furniture(world):
     return furniture
 
 
-def write(directory, bounds, furniture, marks=(), resolution=RESOLUTION, name='map'):
+def write(directory, bounds, furniture, marks=(), resolution=RESOLUTION, name='map',
+          hollow=False):
     """Write <name>.pgm and <name>.yaml for nav2_map_server; return the path of the yaml."""
-    image = draw(bounds, furniture, marks, resolution)
+    image = draw(bounds, furniture, marks, resolution, hollow)
     directory = pathlib.Path(directory)
     height, width = image.shape
     (directory / f'{name}.pgm').write_bytes(

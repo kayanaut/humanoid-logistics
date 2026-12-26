@@ -1,0 +1,6430 @@
+{
+ "measured": "2026-12-25",
+ "source_base_commit": "24d28e0",
+ "posture": "carry_close with a box, p3_walk without",
+ "overrun_limit_m": 0.15,
+ "runs": [
+  {
+   "run": "empty",
+   "box_kg": 0,
+   "wrists": null,
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 10,
+   "lowest_pelvis_m": 0.692,
+   "recording": "build/campaigns/p4_stop/build/stops/empty/bags/20261225T192636Z_empty/20261225T192636Z_empty_0.mcap",
+   "sha256": "3882f4549055cfa78060126f53044a388c3f470599bdb61270892f1a3c71d512",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.062,
+     "max_m": 0.219,
+     "overruns": 3
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.066,
+     "max_m": 0.124,
+     "overruns": 0
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.108,
+     "max_m": 0.219,
+     "overruns": 3
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.063,
+     "max_m": 0.147,
+     "overruns": 0
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.06,
+     "max_m": 0.083,
+     "overruns": 0
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.03,
+     "max_m": 0.037,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "back",
+     "walked_s": 2.54,
+     "travel_m": 0.007,
+     "farthest_m": 0.022,
+     "settled_s": 0.0,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.011,
+      0.008,
+      0.007,
+      0.007,
+      0.007,
+      0.007,
+      0.007
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.5,
+     "travel_m": 0.101,
+     "farthest_m": 0.102,
+     "settled_s": 0.24,
+     "turned_deg": -2.7,
+     "travel_by_second_m": [
+      0.095,
+      0.102,
+      0.102,
+      0.102,
+      0.101,
+      0.101,
+      0.101
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.63,
+     "travel_m": 0.146,
+     "farthest_m": 0.167,
+     "settled_s": 1.26,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.151,
+      0.155,
+      0.149,
+      0.147,
+      0.147,
+      0.146,
+      0.146
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.44,
+     "travel_m": 0.014,
+     "farthest_m": 0.058,
+     "settled_s": 1.14,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.053,
+      0.01,
+      0.008,
+      0.012,
+      0.013,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.8,
+     "travel_m": 0.058,
+     "farthest_m": 0.058,
+     "settled_s": 1.8,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.02,
+      0.042,
+      0.053,
+      0.057,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.87,
+     "travel_m": 0.068,
+     "farthest_m": 0.068,
+     "settled_s": 1.62,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.028,
+      0.054,
+      0.064,
+      0.067,
+      0.068,
+      0.068,
+      0.068
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.4,
+     "travel_m": 0.024,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.022,
+      0.024,
+      0.024,
+      0.024,
+      0.024,
+      0.024,
+      0.024
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.81,
+     "travel_m": 0.033,
+     "farthest_m": 0.042,
+     "settled_s": 2.16,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.042,
+      0.007,
+      0.025,
+      0.03,
+      0.032,
+      0.033,
+      0.033
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.05,
+     "travel_m": 0.009,
+     "farthest_m": 0.028,
+     "settled_s": 0.0,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.013,
+      0.009,
+      0.008,
+      0.008,
+      0.008,
+      0.009,
+      0.009
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.94,
+     "travel_m": 0.136,
+     "farthest_m": 0.147,
+     "settled_s": 0.54,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.147,
+      0.139,
+      0.137,
+      0.136,
+      0.136,
+      0.136,
+      0.136
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.56,
+     "travel_m": 0.035,
+     "farthest_m": 0.064,
+     "settled_s": 0.66,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.047,
+      0.039,
+      0.036,
+      0.036,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.08,
+     "travel_m": 0.067,
+     "farthest_m": 0.088,
+     "settled_s": 0.54,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.076,
+      0.07,
+      0.068,
+      0.067,
+      0.067,
+      0.067,
+      0.067
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.34,
+     "travel_m": 0.036,
+     "farthest_m": 0.062,
+     "settled_s": 0.66,
+     "turned_deg": -1.9,
+     "travel_by_second_m": [
+      0.048,
+      0.039,
+      0.037,
+      0.036,
+      0.036,
+      0.036,
+      0.036
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.66,
+     "travel_m": 0.019,
+     "farthest_m": 0.032,
+     "settled_s": 0.0,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.72,
+     "travel_m": 0.014,
+     "farthest_m": 0.057,
+     "settled_s": 1.2,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.039,
+      0.022,
+      0.016,
+      0.014,
+      0.014,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.91,
+     "travel_m": 0.053,
+     "farthest_m": 0.083,
+     "settled_s": 1.14,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.08,
+      0.06,
+      0.055,
+      0.053,
+      0.053,
+      0.053,
+      0.053
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.54,
+     "travel_m": 0.114,
+     "farthest_m": 0.114,
+     "settled_s": 0.3,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.109,
+      0.113,
+      0.114,
+      0.114,
+      0.114,
+      0.114,
+      0.114
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.03,
+     "farthest_m": 0.056,
+     "settled_s": 0.54,
+     "turned_deg": 2.7,
+     "travel_by_second_m": [
+      0.039,
+      0.034,
+      0.032,
+      0.031,
+      0.03,
+      0.03,
+      0.03
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.32,
+     "travel_m": 0.062,
+     "farthest_m": 0.083,
+     "settled_s": 0.72,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.074,
+      0.066,
+      0.063,
+      0.062,
+      0.062,
+      0.062,
+      0.062
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.16,
+     "travel_m": 0.034,
+     "farthest_m": 0.037,
+     "settled_s": 0.06,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.033,
+      0.033,
+      0.034,
+      0.034,
+      0.034,
+      0.034,
+      0.034
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.03,
+     "travel_m": 0.015,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.023,
+      0.018,
+      0.016,
+      0.015,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.36,
+     "travel_m": 0.207,
+     "farthest_m": 0.208,
+     "settled_s": 0.72,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.208,
+      0.208,
+      0.208,
+      0.208,
+      0.207,
+      0.207,
+      0.207
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.65,
+     "travel_m": 0.016,
+     "farthest_m": 0.063,
+     "settled_s": 1.56,
+     "turned_deg": 0.2,
+     "travel_by_second_m": [
+      0.063,
+      0.028,
+      0.02,
+      0.017,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.07,
+     "travel_m": 0.012,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.019,
+      0.014,
+      0.013,
+      0.012,
+      0.012,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.87,
+     "travel_m": 0.206,
+     "farthest_m": 0.219,
+     "settled_s": 0.72,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.213,
+      0.211,
+      0.208,
+      0.207,
+      0.207,
+      0.206,
+      0.206
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.1,
+     "travel_m": 0.051,
+     "farthest_m": 0.087,
+     "settled_s": 0.96,
+     "turned_deg": -2.1,
+     "travel_by_second_m": [
+      0.071,
+      0.058,
+      0.054,
+      0.052,
+      0.051,
+      0.051,
+      0.051
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.61,
+     "travel_m": 0.045,
+     "farthest_m": 0.062,
+     "settled_s": 0.12,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.057,
+      0.048,
+      0.046,
+      0.045,
+      0.045,
+      0.045,
+      0.045
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.28,
+     "travel_m": 0.12,
+     "farthest_m": 0.124,
+     "settled_s": 0.6,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.124,
+      0.122,
+      0.121,
+      0.121,
+      0.12,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.6,
+     "travel_m": 0.059,
+     "farthest_m": 0.059,
+     "settled_s": 1.32,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.03,
+      0.049,
+      0.056,
+      0.058,
+      0.059,
+      0.059,
+      0.059
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.67,
+     "travel_m": 0.027,
+     "farthest_m": 0.064,
+     "settled_s": 0.9,
+     "turned_deg": 3.2,
+     "travel_by_second_m": [
+      0.046,
+      0.034,
+      0.03,
+      0.028,
+      0.027,
+      0.027,
+      0.027
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.31,
+     "travel_m": 0.074,
+     "farthest_m": 0.079,
+     "settled_s": 0.3,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.076,
+      0.074,
+      0.074,
+      0.074,
+      0.074,
+      0.074,
+      0.074
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.45,
+     "travel_m": 0.057,
+     "farthest_m": 0.057,
+     "settled_s": 1.8,
+     "turned_deg": 1.5,
+     "travel_by_second_m": [
+      0.012,
+      0.041,
+      0.052,
+      0.056,
+      0.057,
+      0.057,
+      0.057
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.93,
+     "travel_m": 0.029,
+     "farthest_m": 0.06,
+     "settled_s": 0.72,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.043,
+      0.032,
+      0.029,
+      0.029,
+      0.029,
+      0.029,
+      0.029
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.91,
+     "travel_m": 0.065,
+     "farthest_m": 0.083,
+     "settled_s": 0.42,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.083,
+      0.071,
+      0.067,
+      0.066,
+      0.065,
+      0.065,
+      0.065
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.75,
+     "travel_m": 0.087,
+     "farthest_m": 0.096,
+     "settled_s": 0.18,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.092,
+      0.09,
+      0.089,
+      0.088,
+      0.087,
+      0.087,
+      0.087
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.77,
+     "travel_m": 0.072,
+     "farthest_m": 0.072,
+     "settled_s": 1.74,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.024,
+      0.056,
+      0.067,
+      0.071,
+      0.072,
+      0.072,
+      0.072
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.12,
+     "travel_m": 0.034,
+     "farthest_m": 0.06,
+     "settled_s": 1.02,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.058,
+      0.039,
+      0.035,
+      0.035,
+      0.034,
+      0.034,
+      0.034
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.68,
+     "travel_m": 0.024,
+     "farthest_m": 0.053,
+     "settled_s": 0.96,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.046,
+      0.011,
+      0.018,
+      0.022,
+      0.024,
+      0.024,
+      0.024
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.62,
+     "travel_m": 0.017,
+     "farthest_m": 0.045,
+     "settled_s": 0.6,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.027,
+      0.019,
+      0.017,
+      0.017,
+      0.017,
+      0.017,
+      0.017
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.96,
+     "travel_m": 0.013,
+     "farthest_m": 0.019,
+     "settled_s": 0.0,
+     "turned_deg": 0.2,
+     "travel_by_second_m": [
+      0.015,
+      0.013,
+      0.012,
+      0.012,
+      0.013,
+      0.013,
+      0.013
+     ]
+    }
+   ]
+  },
+  {
+   "run": "light_right",
+   "box_kg": 1.0,
+   "wrists": "right",
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 11,
+   "lowest_pelvis_m": 0.694,
+   "recording": "build/campaigns/p4_stop/build/stops/light_right/bags/20261225T193505Z_light_right/20261225T193505Z_light_right_0.mcap",
+   "sha256": "b0a9f84e53aabf49e5d98e72fa923edad6cf0792feced3ab4bb9889d7d202ac0",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.067,
+     "max_m": 0.137,
+     "overruns": 0
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.079,
+     "max_m": 0.137,
+     "overruns": 0
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.101,
+     "max_m": 0.13,
+     "overruns": 0
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.069,
+     "max_m": 0.122,
+     "overruns": 0
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.065,
+     "max_m": 0.086,
+     "overruns": 0
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.029,
+     "max_m": 0.039,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "left arc",
+     "walked_s": 3.02,
+     "travel_m": 0.039,
+     "farthest_m": 0.066,
+     "settled_s": 1.14,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.066,
+      0.047,
+      0.042,
+      0.04,
+      0.04,
+      0.039,
+      0.039
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.14,
+     "travel_m": 0.009,
+     "farthest_m": 0.044,
+     "settled_s": 1.38,
+     "turned_deg": -0.0,
+     "travel_by_second_m": [
+      0.036,
+      0.012,
+      0.004,
+      0.007,
+      0.009,
+      0.009,
+      0.009
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.02,
+     "farthest_m": 0.056,
+     "settled_s": 0.84,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.037,
+      0.025,
+      0.022,
+      0.021,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.16,
+     "travel_m": 0.079,
+     "farthest_m": 0.099,
+     "settled_s": 0.3,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.095,
+      0.084,
+      0.081,
+      0.08,
+      0.08,
+      0.08,
+      0.079
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.96,
+     "travel_m": 0.031,
+     "farthest_m": 0.047,
+     "settled_s": 0.0,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.038,
+      0.033,
+      0.032,
+      0.031,
+      0.031,
+      0.031,
+      0.031
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.78,
+     "travel_m": 0.093,
+     "farthest_m": 0.122,
+     "settled_s": 1.44,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.111,
+      0.104,
+      0.096,
+      0.094,
+      0.093,
+      0.093,
+      0.093
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.5,
+     "travel_m": 0.116,
+     "farthest_m": 0.137,
+     "settled_s": 0.96,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.137,
+      0.124,
+      0.12,
+      0.118,
+      0.117,
+      0.117,
+      0.116
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.5,
+     "travel_m": 0.05,
+     "farthest_m": 0.089,
+     "settled_s": 1.14,
+     "turned_deg": 2.7,
+     "travel_by_second_m": [
+      0.075,
+      0.058,
+      0.053,
+      0.051,
+      0.051,
+      0.05,
+      0.05
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.34,
+     "travel_m": 0.046,
+     "farthest_m": 0.067,
+     "settled_s": 0.48,
+     "turned_deg": 2.0,
+     "travel_by_second_m": [
+      0.054,
+      0.052,
+      0.049,
+      0.048,
+      0.047,
+      0.047,
+      0.046
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.21,
+     "travel_m": 0.01,
+     "farthest_m": 0.072,
+     "settled_s": 2.28,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.071,
+      0.038,
+      0.019,
+      0.013,
+      0.011,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.82,
+     "travel_m": 0.037,
+     "farthest_m": 0.039,
+     "settled_s": 0.12,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.037,
+      0.037,
+      0.037,
+      0.037,
+      0.037,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.73,
+     "travel_m": 0.111,
+     "farthest_m": 0.111,
+     "settled_s": 0.3,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.109,
+      0.111,
+      0.111,
+      0.111,
+      0.111,
+      0.111,
+      0.111
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.79,
+     "travel_m": 0.023,
+     "farthest_m": 0.035,
+     "settled_s": 0.0,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.025,
+      0.024,
+      0.023,
+      0.023,
+      0.023,
+      0.023,
+      0.023
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.57,
+     "travel_m": 0.13,
+     "farthest_m": 0.13,
+     "settled_s": 0.48,
+     "turned_deg": 2.4,
+     "travel_by_second_m": [
+      0.122,
+      0.129,
+      0.13,
+      0.13,
+      0.13,
+      0.13,
+      0.13
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.27,
+     "travel_m": 0.067,
+     "farthest_m": 0.106,
+     "settled_s": 1.32,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.099,
+      0.077,
+      0.07,
+      0.068,
+      0.067,
+      0.067,
+      0.067
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.9,
+     "travel_m": 0.002,
+     "farthest_m": 0.048,
+     "settled_s": 2.04,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.03,
+      0.024,
+      0.009,
+      0.004,
+      0.003,
+      0.002,
+      0.002
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.35,
+     "travel_m": 0.011,
+     "farthest_m": 0.043,
+     "settled_s": 1.26,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.04,
+      0.021,
+      0.014,
+      0.012,
+      0.011,
+      0.011,
+      0.011
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.89,
+     "travel_m": 0.013,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.014,
+      0.014,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.46,
+     "travel_m": 0.015,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.019,
+      0.016,
+      0.015,
+      0.015,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.35,
+     "travel_m": 0.07,
+     "farthest_m": 0.107,
+     "settled_s": 1.5,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.104,
+      0.083,
+      0.075,
+      0.072,
+      0.071,
+      0.071,
+      0.07
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.5,
+     "travel_m": 0.046,
+     "farthest_m": 0.051,
+     "settled_s": 3.3,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.038,
+      0.04,
+      0.02,
+      0.036,
+      0.043,
+      0.046,
+      0.046
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.71,
+     "travel_m": 0.02,
+     "farthest_m": 0.037,
+     "settled_s": 0.0,
+     "turned_deg": 1.1,
+     "travel_by_second_m": [
+      0.018,
+      0.013,
+      0.017,
+      0.019,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.41,
+     "travel_m": 0.088,
+     "farthest_m": 0.095,
+     "settled_s": 0.36,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.092,
+      0.089,
+      0.088,
+      0.088,
+      0.088,
+      0.088,
+      0.088
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.97,
+     "travel_m": 0.067,
+     "farthest_m": 0.067,
+     "settled_s": 2.28,
+     "turned_deg": 0.0,
+     "travel_by_second_m": [
+      0.01,
+      0.039,
+      0.058,
+      0.064,
+      0.066,
+      0.067,
+      0.067
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.48,
+     "travel_m": 0.059,
+     "farthest_m": 0.095,
+     "settled_s": 1.02,
+     "turned_deg": 2.1,
+     "travel_by_second_m": [
+      0.082,
+      0.066,
+      0.061,
+      0.06,
+      0.059,
+      0.059,
+      0.059
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.9,
+     "travel_m": 0.056,
+     "farthest_m": 0.086,
+     "settled_s": 0.84,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.072,
+      0.061,
+      0.058,
+      0.057,
+      0.056,
+      0.056,
+      0.056
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.57,
+     "travel_m": 0.058,
+     "farthest_m": 0.058,
+     "settled_s": 1.56,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.023,
+      0.045,
+      0.054,
+      0.057,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.13,
+     "travel_m": 0.058,
+     "farthest_m": 0.09,
+     "settled_s": 1.26,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.088,
+      0.068,
+      0.061,
+      0.059,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.28,
+     "travel_m": 0.042,
+     "farthest_m": 0.086,
+     "settled_s": 1.2,
+     "turned_deg": 2.5,
+     "travel_by_second_m": [
+      0.067,
+      0.052,
+      0.046,
+      0.044,
+      0.043,
+      0.042,
+      0.042
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.77,
+     "travel_m": 0.033,
+     "farthest_m": 0.071,
+     "settled_s": 1.2,
+     "turned_deg": 1.5,
+     "travel_by_second_m": [
+      0.058,
+      0.042,
+      0.036,
+      0.034,
+      0.033,
+      0.033,
+      0.033
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.59,
+     "travel_m": 0.031,
+     "farthest_m": 0.073,
+     "settled_s": 1.68,
+     "turned_deg": 3.4,
+     "travel_by_second_m": [
+      0.059,
+      0.048,
+      0.04,
+      0.036,
+      0.033,
+      0.032,
+      0.031
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.83,
+     "travel_m": 0.035,
+     "farthest_m": 0.075,
+     "settled_s": 1.2,
+     "turned_deg": -2.4,
+     "travel_by_second_m": [
+      0.062,
+      0.044,
+      0.038,
+      0.036,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.46,
+     "travel_m": 0.016,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.017,
+      0.015,
+      0.015,
+      0.016,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.26,
+     "travel_m": 0.084,
+     "farthest_m": 0.114,
+     "settled_s": 0.9,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.104,
+      0.09,
+      0.086,
+      0.085,
+      0.085,
+      0.084,
+      0.084
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.62,
+     "travel_m": 0.059,
+     "farthest_m": 0.082,
+     "settled_s": 0.54,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.067,
+      0.062,
+      0.061,
+      0.06,
+      0.06,
+      0.06,
+      0.059
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.75,
+     "travel_m": 0.037,
+     "farthest_m": 0.039,
+     "settled_s": 0.06,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.031,
+      0.035,
+      0.036,
+      0.037,
+      0.037,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.6,
+     "travel_m": 0.006,
+     "farthest_m": 0.023,
+     "settled_s": 0.0,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.009,
+      0.007,
+      0.006,
+      0.006,
+      0.006,
+      0.006,
+      0.006
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.56,
+     "travel_m": 0.042,
+     "farthest_m": 0.062,
+     "settled_s": 0.06,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.05,
+      0.045,
+      0.043,
+      0.042,
+      0.042,
+      0.042,
+      0.042
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.3,
+     "travel_m": 0.008,
+     "farthest_m": 0.028,
+     "settled_s": 0.36,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.01,
+      0.008,
+      0.007,
+      0.007,
+      0.007,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.68,
+     "travel_m": 0.019,
+     "farthest_m": 0.042,
+     "settled_s": 0.36,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.027,
+      0.021,
+      0.02,
+      0.02,
+      0.019,
+      0.019,
+      0.019
+     ]
+    }
+   ]
+  },
+  {
+   "run": "heavy_right",
+   "box_kg": 1.9,
+   "wrists": "right",
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 12,
+   "lowest_pelvis_m": 0.687,
+   "recording": "build/campaigns/p4_stop/build/stops/heavy_right/bags/20261225T192636Z_heavy_right/20261225T192636Z_heavy_right_0.mcap",
+   "sha256": "b10f0df9b6d5c4cc864874d138fc62b9e6c50c90a595bafab3438073e8c92842",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.104,
+     "max_m": 0.249,
+     "overruns": 8
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.086,
+     "max_m": 0.176,
+     "overruns": 3
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.109,
+     "max_m": 0.122,
+     "overruns": 0
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.117,
+     "max_m": 0.192,
+     "overruns": 3
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.106,
+     "max_m": 0.249,
+     "overruns": 2
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.028,
+     "max_m": 0.032,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "back",
+     "walked_s": 2.59,
+     "travel_m": 0.01,
+     "farthest_m": 0.026,
+     "settled_s": 0.0,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.009,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.49,
+     "travel_m": 0.134,
+     "farthest_m": 0.172,
+     "settled_s": 1.62,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.171,
+      0.148,
+      0.139,
+      0.136,
+      0.135,
+      0.134,
+      0.134
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.45,
+     "travel_m": 0.141,
+     "farthest_m": 0.176,
+     "settled_s": 1.8,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.174,
+      0.158,
+      0.148,
+      0.143,
+      0.141,
+      0.141,
+      0.141
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.61,
+     "travel_m": 0.022,
+     "farthest_m": 0.06,
+     "settled_s": 1.32,
+     "turned_deg": -2.0,
+     "travel_by_second_m": [
+      0.048,
+      0.035,
+      0.028,
+      0.025,
+      0.023,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.92,
+     "travel_m": 0.042,
+     "farthest_m": 0.099,
+     "settled_s": 1.92,
+     "turned_deg": 1.8,
+     "travel_by_second_m": [
+      0.095,
+      0.061,
+      0.049,
+      0.045,
+      0.043,
+      0.042,
+      0.042
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.64,
+     "travel_m": 0.073,
+     "farthest_m": 0.105,
+     "settled_s": 1.08,
+     "turned_deg": 2.0,
+     "travel_by_second_m": [
+      0.097,
+      0.083,
+      0.077,
+      0.075,
+      0.074,
+      0.073,
+      0.073
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.81,
+     "travel_m": 0.015,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.018,
+      0.016,
+      0.015,
+      0.015,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.12,
+     "travel_m": 0.103,
+     "farthest_m": 0.119,
+     "settled_s": 0.48,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.118,
+      0.107,
+      0.105,
+      0.104,
+      0.103,
+      0.103,
+      0.103
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.66,
+     "travel_m": 0.077,
+     "farthest_m": 0.105,
+     "settled_s": 1.02,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.1,
+      0.084,
+      0.079,
+      0.077,
+      0.077,
+      0.077,
+      0.077
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.2,
+     "travel_m": 0.055,
+     "farthest_m": 0.085,
+     "settled_s": 1.2,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.085,
+      0.064,
+      0.058,
+      0.056,
+      0.056,
+      0.055,
+      0.055
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.55,
+     "travel_m": 0.096,
+     "farthest_m": 0.119,
+     "settled_s": 0.72,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.111,
+      0.1,
+      0.097,
+      0.096,
+      0.096,
+      0.096,
+      0.096
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.67,
+     "travel_m": 0.005,
+     "farthest_m": 0.021,
+     "settled_s": 0.0,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.007,
+      0.005,
+      0.005,
+      0.005,
+      0.005,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.32,
+     "travel_m": 0.193,
+     "farthest_m": 0.249,
+     "settled_s": 3.06,
+     "turned_deg": -2.6,
+     "travel_by_second_m": [
+      0.123,
+      0.249,
+      0.215,
+      0.201,
+      0.195,
+      0.194,
+      0.193
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.9,
+     "travel_m": 0.023,
+     "farthest_m": 0.061,
+     "settled_s": 1.2,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.05,
+      0.032,
+      0.026,
+      0.024,
+      0.023,
+      0.023,
+      0.023
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.92,
+     "travel_m": 0.121,
+     "farthest_m": 0.159,
+     "settled_s": 1.98,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.127,
+      0.141,
+      0.128,
+      0.124,
+      0.122,
+      0.121,
+      0.121
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.1,
+     "travel_m": 0.05,
+     "farthest_m": 0.104,
+     "settled_s": 1.74,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.097,
+      0.066,
+      0.055,
+      0.052,
+      0.051,
+      0.05,
+      0.05
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.98,
+     "travel_m": 0.014,
+     "farthest_m": 0.067,
+     "settled_s": 1.92,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.063,
+      0.033,
+      0.021,
+      0.017,
+      0.015,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.88,
+     "travel_m": 0.051,
+     "farthest_m": 0.12,
+     "settled_s": 2.28,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.12,
+      0.08,
+      0.061,
+      0.055,
+      0.052,
+      0.052,
+      0.051
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.53,
+     "travel_m": 0.052,
+     "farthest_m": 0.105,
+     "settled_s": 1.86,
+     "turned_deg": 1.1,
+     "travel_by_second_m": [
+      0.101,
+      0.071,
+      0.059,
+      0.055,
+      0.053,
+      0.052,
+      0.052
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.23,
+     "travel_m": 0.124,
+     "farthest_m": 0.163,
+     "settled_s": 1.98,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.161,
+      0.145,
+      0.133,
+      0.128,
+      0.125,
+      0.124,
+      0.124
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.47,
+     "travel_m": 0.054,
+     "farthest_m": 0.108,
+     "settled_s": 2.16,
+     "turned_deg": -2.8,
+     "travel_by_second_m": [
+      0.108,
+      0.079,
+      0.064,
+      0.058,
+      0.056,
+      0.055,
+      0.054
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.48,
+     "travel_m": 0.114,
+     "farthest_m": 0.17,
+     "settled_s": 2.4,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.161,
+      0.144,
+      0.125,
+      0.117,
+      0.115,
+      0.114,
+      0.114
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.16,
+     "travel_m": 0.005,
+     "farthest_m": 0.032,
+     "settled_s": 0.48,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.006,
+      0.006,
+      0.006,
+      0.005,
+      0.005,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.86,
+     "travel_m": 0.011,
+     "farthest_m": 0.024,
+     "settled_s": 0.0,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.015,
+      0.013,
+      0.012,
+      0.012,
+      0.012,
+      0.011,
+      0.011
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.86,
+     "travel_m": 0.035,
+     "farthest_m": 0.088,
+     "settled_s": 2.64,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.039,
+      0.073,
+      0.049,
+      0.04,
+      0.037,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.19,
+     "travel_m": 0.02,
+     "farthest_m": 0.072,
+     "settled_s": 1.5,
+     "turned_deg": -1.2,
+     "travel_by_second_m": [
+      0.058,
+      0.031,
+      0.022,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.17,
+     "travel_m": 0.013,
+     "farthest_m": 0.027,
+     "settled_s": 0.0,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.017,
+      0.015,
+      0.014,
+      0.014,
+      0.014,
+      0.014,
+      0.013
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.61,
+     "travel_m": 0.121,
+     "farthest_m": 0.122,
+     "settled_s": 0.3,
+     "turned_deg": -2.1,
+     "travel_by_second_m": [
+      0.117,
+      0.121,
+      0.122,
+      0.121,
+      0.121,
+      0.121,
+      0.121
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.73,
+     "travel_m": 0.069,
+     "farthest_m": 0.134,
+     "settled_s": 3.0,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.099,
+      0.121,
+      0.089,
+      0.077,
+      0.071,
+      0.069,
+      0.069
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.86,
+     "travel_m": 0.041,
+     "farthest_m": 0.078,
+     "settled_s": 1.32,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.069,
+      0.051,
+      0.044,
+      0.042,
+      0.041,
+      0.041,
+      0.041
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.01,
+     "travel_m": 0.072,
+     "farthest_m": 0.113,
+     "settled_s": 1.68,
+     "turned_deg": -1.7,
+     "travel_by_second_m": [
+      0.109,
+      0.088,
+      0.078,
+      0.074,
+      0.073,
+      0.072,
+      0.072
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.31,
+     "travel_m": 0.014,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.019,
+      0.016,
+      0.015,
+      0.014,
+      0.014,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.04,
+     "farthest_m": 0.079,
+     "settled_s": 1.38,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.071,
+      0.051,
+      0.044,
+      0.041,
+      0.04,
+      0.04,
+      0.04
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.53,
+     "travel_m": 0.01,
+     "farthest_m": 0.036,
+     "settled_s": 0.6,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.019,
+      0.004,
+      0.006,
+      0.009,
+      0.009,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.32,
+     "travel_m": 0.042,
+     "farthest_m": 0.095,
+     "settled_s": 1.92,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.091,
+      0.061,
+      0.048,
+      0.044,
+      0.042,
+      0.042,
+      0.042
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.93,
+     "travel_m": 0.059,
+     "farthest_m": 0.104,
+     "settled_s": 1.56,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.094,
+      0.072,
+      0.064,
+      0.061,
+      0.06,
+      0.06,
+      0.059
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.02,
+     "travel_m": 0.081,
+     "farthest_m": 0.116,
+     "settled_s": 1.56,
+     "turned_deg": 0.0,
+     "travel_by_second_m": [
+      0.113,
+      0.095,
+      0.085,
+      0.083,
+      0.081,
+      0.081,
+      0.081
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.72,
+     "travel_m": 0.014,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.014,
+      0.014,
+      0.013,
+      0.014,
+      0.014,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.93,
+     "travel_m": 0.152,
+     "farthest_m": 0.192,
+     "settled_s": 3.06,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.092,
+      0.172,
+      0.174,
+      0.16,
+      0.155,
+      0.153,
+      0.152
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.89,
+     "travel_m": 0.146,
+     "farthest_m": 0.153,
+     "settled_s": 0.72,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.15,
+      0.15,
+      0.147,
+      0.146,
+      0.146,
+      0.146,
+      0.146
+     ]
+    }
+   ]
+  },
+  {
+   "run": "heavy_both",
+   "box_kg": 1.9,
+   "wrists": "both",
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 13,
+   "lowest_pelvis_m": 0.693,
+   "recording": "build/campaigns/p4_stop/build/stops/heavy_both/bags/20261225T193508Z_heavy_both/20261225T193508Z_heavy_both_0.mcap",
+   "sha256": "d9fe7281293d529286045316289e078a79cee1837bc20f4ce0a2755e2a8a8586",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.095,
+     "max_m": 0.204,
+     "overruns": 7
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.107,
+     "max_m": 0.19,
+     "overruns": 1
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.101,
+     "max_m": 0.204,
+     "overruns": 1
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.091,
+     "max_m": 0.156,
+     "overruns": 2
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.141,
+     "max_m": 0.173,
+     "overruns": 3
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.03,
+     "max_m": 0.038,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "straight",
+     "walked_s": 2.85,
+     "travel_m": 0.056,
+     "farthest_m": 0.056,
+     "settled_s": 1.62,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.019,
+      0.041,
+      0.051,
+      0.054,
+      0.056,
+      0.056,
+      0.056
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.09,
+     "travel_m": 0.062,
+     "farthest_m": 0.092,
+     "settled_s": 1.02,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.084,
+      0.069,
+      0.064,
+      0.063,
+      0.062,
+      0.062,
+      0.062
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.13,
+     "travel_m": 0.054,
+     "farthest_m": 0.097,
+     "settled_s": 1.32,
+     "turned_deg": -1.6,
+     "travel_by_second_m": [
+      0.084,
+      0.065,
+      0.058,
+      0.056,
+      0.055,
+      0.054,
+      0.054
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.76,
+     "travel_m": 0.032,
+     "farthest_m": 0.038,
+     "settled_s": 0.0,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.031,
+      0.031,
+      0.031,
+      0.031,
+      0.031,
+      0.032,
+      0.032
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.95,
+     "travel_m": 0.017,
+     "farthest_m": 0.09,
+     "settled_s": 2.7,
+     "turned_deg": -1.8,
+     "travel_by_second_m": [
+      0.089,
+      0.055,
+      0.034,
+      0.024,
+      0.019,
+      0.018,
+      0.017
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.11,
+     "travel_m": 0.049,
+     "farthest_m": 0.12,
+     "settled_s": 2.4,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.12,
+      0.08,
+      0.06,
+      0.053,
+      0.05,
+      0.05,
+      0.049
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.49,
+     "travel_m": 0.058,
+     "farthest_m": 0.103,
+     "settled_s": 1.62,
+     "turned_deg": 2.2,
+     "travel_by_second_m": [
+      0.095,
+      0.074,
+      0.065,
+      0.061,
+      0.059,
+      0.059,
+      0.058
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.94,
+     "travel_m": 0.055,
+     "farthest_m": 0.137,
+     "settled_s": 3.36,
+     "turned_deg": -2.3,
+     "travel_by_second_m": [
+      0.132,
+      0.128,
+      0.083,
+      0.066,
+      0.059,
+      0.056,
+      0.055
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.23,
+     "travel_m": 0.164,
+     "farthest_m": 0.19,
+     "settled_s": 1.26,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.185,
+      0.174,
+      0.167,
+      0.165,
+      0.164,
+      0.164,
+      0.164
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.04,
+     "travel_m": 0.084,
+     "farthest_m": 0.119,
+     "settled_s": 1.26,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.117,
+      0.094,
+      0.088,
+      0.085,
+      0.085,
+      0.084,
+      0.084
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.79,
+     "travel_m": 0.057,
+     "farthest_m": 0.057,
+     "settled_s": 1.14,
+     "turned_deg": 1.7,
+     "travel_by_second_m": [
+      0.032,
+      0.049,
+      0.054,
+      0.056,
+      0.057,
+      0.057,
+      0.057
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.68,
+     "travel_m": 0.008,
+     "farthest_m": 0.029,
+     "settled_s": 0.36,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.009,
+      0.008,
+      0.008,
+      0.008,
+      0.008,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.86,
+     "travel_m": 0.101,
+     "farthest_m": 0.166,
+     "settled_s": 2.82,
+     "turned_deg": -1.5,
+     "travel_by_second_m": [
+      0.133,
+      0.147,
+      0.119,
+      0.108,
+      0.104,
+      0.102,
+      0.101
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.87,
+     "travel_m": 0.065,
+     "farthest_m": 0.104,
+     "settled_s": 1.38,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.096,
+      0.077,
+      0.069,
+      0.067,
+      0.066,
+      0.066,
+      0.065
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.76,
+     "travel_m": 0.008,
+     "farthest_m": 0.025,
+     "settled_s": 0.0,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.008,
+      0.009,
+      0.008,
+      0.008,
+      0.008,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.78,
+     "travel_m": 0.013,
+     "farthest_m": 0.032,
+     "settled_s": 0.0,
+     "turned_deg": -0.8,
+     "travel_by_second_m": [
+      0.017,
+      0.014,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.39,
+     "travel_m": 0.045,
+     "farthest_m": 0.091,
+     "settled_s": 1.56,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.082,
+      0.058,
+      0.049,
+      0.046,
+      0.045,
+      0.045,
+      0.045
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.08,
+     "travel_m": 0.062,
+     "farthest_m": 0.11,
+     "settled_s": 1.92,
+     "turned_deg": 1.5,
+     "travel_by_second_m": [
+      0.11,
+      0.081,
+      0.069,
+      0.065,
+      0.063,
+      0.062,
+      0.062
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.05,
+     "travel_m": 0.03,
+     "farthest_m": 0.07,
+     "settled_s": 1.68,
+     "turned_deg": -2.2,
+     "travel_by_second_m": [
+      0.063,
+      0.047,
+      0.038,
+      0.034,
+      0.032,
+      0.031,
+      0.03
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.07,
+     "travel_m": 0.005,
+     "farthest_m": 0.025,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.009,
+      0.006,
+      0.005,
+      0.005,
+      0.005,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.39,
+     "travel_m": 0.135,
+     "farthest_m": 0.172,
+     "settled_s": 1.8,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.153,
+      0.153,
+      0.141,
+      0.137,
+      0.136,
+      0.135,
+      0.135
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.2,
+     "travel_m": 0.016,
+     "farthest_m": 0.045,
+     "settled_s": 0.9,
+     "turned_deg": 1.7,
+     "travel_by_second_m": [
+      0.035,
+      0.021,
+      0.017,
+      0.016,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.63,
+     "travel_m": 0.046,
+     "farthest_m": 0.09,
+     "settled_s": 1.44,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.085,
+      0.056,
+      0.048,
+      0.046,
+      0.046,
+      0.046,
+      0.046
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.93,
+     "travel_m": 0.148,
+     "farthest_m": 0.173,
+     "settled_s": 1.2,
+     "turned_deg": -1.7,
+     "travel_by_second_m": [
+      0.166,
+      0.157,
+      0.151,
+      0.149,
+      0.148,
+      0.148,
+      0.148
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.13,
+     "travel_m": 0.056,
+     "farthest_m": 0.099,
+     "settled_s": 1.5,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.093,
+      0.068,
+      0.06,
+      0.057,
+      0.056,
+      0.056,
+      0.056
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.96,
+     "travel_m": 0.061,
+     "farthest_m": 0.061,
+     "settled_s": 1.74,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.022,
+      0.045,
+      0.055,
+      0.059,
+      0.06,
+      0.061,
+      0.061
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.5,
+     "travel_m": 0.013,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.012,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.92,
+     "travel_m": 0.038,
+     "farthest_m": 0.091,
+     "settled_s": 2.76,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.039,
+      0.08,
+      0.054,
+      0.044,
+      0.039,
+      0.038,
+      0.038
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.37,
+     "travel_m": 0.094,
+     "farthest_m": 0.105,
+     "settled_s": 0.36,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.103,
+      0.098,
+      0.095,
+      0.095,
+      0.095,
+      0.094,
+      0.094
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.72,
+     "travel_m": 0.11,
+     "farthest_m": 0.144,
+     "settled_s": 1.68,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.121,
+      0.125,
+      0.115,
+      0.112,
+      0.11,
+      0.11,
+      0.11
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.045,
+     "farthest_m": 0.081,
+     "settled_s": 1.32,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.073,
+      0.055,
+      0.048,
+      0.046,
+      0.045,
+      0.045,
+      0.045
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.2,
+     "travel_m": 0.09,
+     "farthest_m": 0.123,
+     "settled_s": 1.44,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.118,
+      0.104,
+      0.096,
+      0.092,
+      0.091,
+      0.091,
+      0.09
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.95,
+     "travel_m": 0.043,
+     "farthest_m": 0.085,
+     "settled_s": 1.26,
+     "turned_deg": 2.3,
+     "travel_by_second_m": [
+      0.069,
+      0.053,
+      0.046,
+      0.044,
+      0.043,
+      0.043,
+      0.043
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.75,
+     "travel_m": 0.022,
+     "farthest_m": 0.032,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.021,
+      0.021,
+      0.022,
+      0.022,
+      0.022,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.23,
+     "travel_m": 0.013,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.24,
+     "travel_m": 0.171,
+     "farthest_m": 0.204,
+     "settled_s": 2.46,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.118,
+      0.199,
+      0.183,
+      0.175,
+      0.172,
+      0.171,
+      0.171
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.75,
+     "travel_m": 0.054,
+     "farthest_m": 0.099,
+     "settled_s": 1.74,
+     "turned_deg": 2.0,
+     "travel_by_second_m": [
+      0.092,
+      0.071,
+      0.061,
+      0.057,
+      0.055,
+      0.054,
+      0.054
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.26,
+     "travel_m": 0.047,
+     "farthest_m": 0.109,
+     "settled_s": 2.1,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.107,
+      0.07,
+      0.057,
+      0.051,
+      0.049,
+      0.048,
+      0.047
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.85,
+     "travel_m": 0.111,
+     "farthest_m": 0.156,
+     "settled_s": 2.1,
+     "turned_deg": 1.3,
+     "travel_by_second_m": [
+      0.14,
+      0.134,
+      0.119,
+      0.114,
+      0.112,
+      0.111,
+      0.111
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.21,
+     "travel_m": 0.107,
+     "farthest_m": 0.155,
+     "settled_s": 2.4,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.106,
+      0.137,
+      0.119,
+      0.112,
+      0.109,
+      0.108,
+      0.107
+     ]
+    }
+   ]
+  },
+  {
+   "run": "off_light_arr",
+   "box_kg": 1.0,
+   "wrists": "right",
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 21,
+   "lowest_pelvis_m": 0.695,
+   "recording": "build/campaigns/p4_brake/build/stops/off_light_arr/bags/20261225T195122Z_off_light_arr/20261225T195122Z_off_light_arr_0.mcap",
+   "sha256": "2cddf0536f11033b054b06fe1d7b9cca1fbe8493518e0cfc7a0e0e2c29567f52",
+   "summary": {
+    "all": {
+     "stops": 28,
+     "median_m": 0.021,
+     "max_m": 0.057,
+     "overruns": 0
+    },
+    "left arrival": {
+     "stops": 14,
+     "median_m": 0.025,
+     "max_m": 0.057,
+     "overruns": 0
+    },
+    "right arrival": {
+     "stops": 14,
+     "median_m": 0.019,
+     "max_m": 0.053,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "left arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.013,
+     "farthest_m": 0.022,
+     "settled_s": 0.0,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.015,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.53,
+     "travel_m": 0.02,
+     "farthest_m": 0.021,
+     "settled_s": 0.0,
+     "turned_deg": 4.0,
+     "travel_by_second_m": [
+      0.016,
+      0.019,
+      0.02,
+      0.021,
+      0.021,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.83,
+     "travel_m": 0.009,
+     "farthest_m": 0.012,
+     "settled_s": 0.0,
+     "turned_deg": -3.7,
+     "travel_by_second_m": [
+      0.011,
+      0.011,
+      0.01,
+      0.009,
+      0.009,
+      0.009,
+      0.009
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.0,
+     "travel_m": 0.005,
+     "farthest_m": 0.009,
+     "settled_s": 0.0,
+     "turned_deg": 3.1,
+     "travel_by_second_m": [
+      0.008,
+      0.009,
+      0.008,
+      0.007,
+      0.006,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.015,
+     "farthest_m": 0.015,
+     "settled_s": 0.0,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.008,
+      0.013,
+      0.015,
+      0.015,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.45,
+     "travel_m": 0.016,
+     "farthest_m": 0.018,
+     "settled_s": 0.0,
+     "turned_deg": -3.1,
+     "travel_by_second_m": [
+      0.017,
+      0.018,
+      0.018,
+      0.017,
+      0.017,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.87,
+     "travel_m": 0.052,
+     "farthest_m": 0.052,
+     "settled_s": 1.68,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.016,
+      0.036,
+      0.045,
+      0.049,
+      0.051,
+      0.052,
+      0.052
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.65,
+     "travel_m": 0.011,
+     "farthest_m": 0.013,
+     "settled_s": 0.0,
+     "turned_deg": -2.7,
+     "travel_by_second_m": [
+      0.012,
+      0.013,
+      0.012,
+      0.012,
+      0.011,
+      0.011,
+      0.011
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.32,
+     "travel_m": 0.006,
+     "farthest_m": 0.011,
+     "settled_s": 0.0,
+     "turned_deg": -3.0,
+     "travel_by_second_m": [
+      0.01,
+      0.01,
+      0.008,
+      0.007,
+      0.007,
+      0.006,
+      0.006
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.039,
+     "farthest_m": 0.039,
+     "settled_s": 0.54,
+     "turned_deg": 3.2,
+     "travel_by_second_m": [
+      0.027,
+      0.036,
+      0.038,
+      0.039,
+      0.039,
+      0.039,
+      0.039
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.43,
+     "travel_m": 0.005,
+     "farthest_m": 0.009,
+     "settled_s": 0.0,
+     "turned_deg": 3.5,
+     "travel_by_second_m": [
+      0.008,
+      0.009,
+      0.007,
+      0.006,
+      0.005,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.95,
+     "travel_m": 0.053,
+     "farthest_m": 0.053,
+     "settled_s": 1.14,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.028,
+      0.043,
+      0.049,
+      0.051,
+      0.052,
+      0.052,
+      0.053
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.05,
+     "travel_m": 0.026,
+     "farthest_m": 0.026,
+     "settled_s": 0.12,
+     "turned_deg": 2.5,
+     "travel_by_second_m": [
+      0.02,
+      0.025,
+      0.026,
+      0.026,
+      0.026,
+      0.026,
+      0.026
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.84,
+     "travel_m": 0.012,
+     "farthest_m": 0.014,
+     "settled_s": 0.0,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.012,
+      0.014,
+      0.013,
+      0.013,
+      0.013,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.98,
+     "travel_m": 0.016,
+     "farthest_m": 0.027,
+     "settled_s": 0.0,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.017,
+      0.016,
+      0.016,
+      0.016,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.69,
+     "travel_m": 0.05,
+     "farthest_m": 0.05,
+     "settled_s": 3.6,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.016,
+      0.032,
+      0.015,
+      0.036,
+      0.046,
+      0.049,
+      0.05
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.54,
+     "travel_m": 0.008,
+     "farthest_m": 0.011,
+     "settled_s": 0.0,
+     "turned_deg": 2.9,
+     "travel_by_second_m": [
+      0.01,
+      0.011,
+      0.01,
+      0.009,
+      0.009,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.37,
+     "travel_m": 0.026,
+     "farthest_m": 0.036,
+     "settled_s": 2.52,
+     "turned_deg": -2.0,
+     "travel_by_second_m": [
+      0.027,
+      0.01,
+      0.014,
+      0.022,
+      0.025,
+      0.026,
+      0.026
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.73,
+     "travel_m": 0.006,
+     "farthest_m": 0.037,
+     "settled_s": 0.66,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.017,
+      0.002,
+      0.004,
+      0.005,
+      0.006,
+      0.006,
+      0.006
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.28,
+     "travel_m": 0.031,
+     "farthest_m": 0.031,
+     "settled_s": 0.78,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.013,
+      0.025,
+      0.029,
+      0.03,
+      0.031,
+      0.031,
+      0.031
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.71,
+     "travel_m": 0.052,
+     "farthest_m": 0.052,
+     "settled_s": 0.84,
+     "turned_deg": -4.0,
+     "travel_by_second_m": [
+      0.033,
+      0.045,
+      0.049,
+      0.05,
+      0.051,
+      0.051,
+      0.052
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.47,
+     "travel_m": 0.003,
+     "farthest_m": 0.008,
+     "settled_s": 0.0,
+     "turned_deg": 3.6,
+     "travel_by_second_m": [
+      0.007,
+      0.007,
+      0.006,
+      0.005,
+      0.004,
+      0.004,
+      0.003
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.39,
+     "travel_m": 0.021,
+     "farthest_m": 0.038,
+     "settled_s": 0.0,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.029,
+      0.023,
+      0.021,
+      0.021,
+      0.021,
+      0.021,
+      0.021
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.25,
+     "travel_m": 0.012,
+     "farthest_m": 0.017,
+     "settled_s": 0.0,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.007,
+      0.01,
+      0.011,
+      0.012,
+      0.012,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.26,
+     "travel_m": 0.012,
+     "farthest_m": 0.016,
+     "settled_s": 0.0,
+     "turned_deg": 3.4,
+     "travel_by_second_m": [
+      0.015,
+      0.016,
+      0.014,
+      0.013,
+      0.013,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.08,
+     "travel_m": 0.009,
+     "farthest_m": 0.012,
+     "settled_s": 0.0,
+     "turned_deg": 3.8,
+     "travel_by_second_m": [
+      0.01,
+      0.011,
+      0.011,
+      0.01,
+      0.01,
+      0.01,
+      0.009
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.23,
+     "travel_m": 0.029,
+     "farthest_m": 0.029,
+     "settled_s": 0.24,
+     "turned_deg": -3.5,
+     "travel_by_second_m": [
+      0.022,
+      0.028,
+      0.029,
+      0.029,
+      0.029,
+      0.029,
+      0.029
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.057,
+     "farthest_m": 0.057,
+     "settled_s": 0.84,
+     "turned_deg": -1.7,
+     "travel_by_second_m": [
+      0.038,
+      0.052,
+      0.056,
+      0.057,
+      0.057,
+      0.057,
+      0.057
+     ]
+    }
+   ]
+  },
+  {
+   "run": "off_heavy_arr",
+   "box_kg": 1.9,
+   "wrists": "right",
+   "brake": false,
+   "brake_pushes": 0,
+   "seed": 20,
+   "lowest_pelvis_m": 0.693,
+   "recording": "build/campaigns/p4_brake/build/stops/off_heavy_arr/bags/20261225T195122Z_off_heavy_arr/20261225T195122Z_off_heavy_arr_0.mcap",
+   "sha256": "959e53dc51fe490a0fd110f7f4020a457987146e06c27e4a32616270d978424c",
+   "summary": {
+    "all": {
+     "stops": 28,
+     "median_m": 0.042,
+     "max_m": 0.148,
+     "overruns": 0
+    },
+    "left arrival": {
+     "stops": 14,
+     "median_m": 0.052,
+     "max_m": 0.148,
+     "overruns": 0
+    },
+    "right arrival": {
+     "stops": 14,
+     "median_m": 0.035,
+     "max_m": 0.106,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "right arrival",
+     "walked_s": 2.59,
+     "travel_m": 0.019,
+     "farthest_m": 0.02,
+     "settled_s": 0.0,
+     "turned_deg": 3.1,
+     "travel_by_second_m": [
+      0.018,
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.02,
+     "travel_m": 0.069,
+     "farthest_m": 0.069,
+     "settled_s": 1.68,
+     "turned_deg": -1.1,
+     "travel_by_second_m": [
+      0.028,
+      0.054,
+      0.064,
+      0.068,
+      0.069,
+      0.069,
+      0.069
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.34,
+     "travel_m": 0.026,
+     "farthest_m": 0.034,
+     "settled_s": 0.0,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.014,
+      0.017,
+      0.022,
+      0.024,
+      0.025,
+      0.026,
+      0.026
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.9,
+     "travel_m": 0.029,
+     "farthest_m": 0.029,
+     "settled_s": 0.24,
+     "turned_deg": 2.2,
+     "travel_by_second_m": [
+      0.02,
+      0.027,
+      0.028,
+      0.029,
+      0.029,
+      0.029,
+      0.029
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.71,
+     "travel_m": 0.028,
+     "farthest_m": 0.028,
+     "settled_s": 0.18,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.021,
+      0.026,
+      0.027,
+      0.028,
+      0.028,
+      0.028,
+      0.028
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.74,
+     "travel_m": 0.016,
+     "farthest_m": 0.076,
+     "settled_s": 2.4,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.076,
+      0.045,
+      0.028,
+      0.021,
+      0.018,
+      0.017,
+      0.016
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.7,
+     "travel_m": 0.035,
+     "farthest_m": 0.08,
+     "settled_s": 1.5,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.071,
+      0.048,
+      0.039,
+      0.036,
+      0.036,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.58,
+     "travel_m": 0.035,
+     "farthest_m": 0.035,
+     "settled_s": 0.84,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.017,
+      0.028,
+      0.033,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.75,
+     "travel_m": 0.052,
+     "farthest_m": 0.052,
+     "settled_s": 0.9,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.033,
+      0.045,
+      0.05,
+      0.051,
+      0.052,
+      0.052,
+      0.052
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.26,
+     "travel_m": 0.015,
+     "farthest_m": 0.017,
+     "settled_s": 0.0,
+     "turned_deg": -2.1,
+     "travel_by_second_m": [
+      0.016,
+      0.017,
+      0.016,
+      0.016,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.81,
+     "travel_m": 0.044,
+     "farthest_m": 0.044,
+     "settled_s": 0.36,
+     "turned_deg": 2.9,
+     "travel_by_second_m": [
+      0.032,
+      0.039,
+      0.042,
+      0.043,
+      0.043,
+      0.043,
+      0.044
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.76,
+     "travel_m": 0.035,
+     "farthest_m": 0.047,
+     "settled_s": 0.06,
+     "turned_deg": -0.8,
+     "travel_by_second_m": [
+      0.046,
+      0.016,
+      0.025,
+      0.03,
+      0.033,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.035,
+     "farthest_m": 0.035,
+     "settled_s": 0.96,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.014,
+      0.028,
+      0.033,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.41,
+     "travel_m": 0.105,
+     "farthest_m": 0.148,
+     "settled_s": 2.16,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.115,
+      0.131,
+      0.114,
+      0.108,
+      0.106,
+      0.105,
+      0.105
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.77,
+     "travel_m": 0.055,
+     "farthest_m": 0.055,
+     "settled_s": 1.02,
+     "turned_deg": -1.1,
+     "travel_by_second_m": [
+      0.034,
+      0.048,
+      0.053,
+      0.055,
+      0.055,
+      0.055,
+      0.055
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.73,
+     "travel_m": 0.06,
+     "farthest_m": 0.06,
+     "settled_s": 1.8,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.011,
+      0.043,
+      0.053,
+      0.057,
+      0.059,
+      0.06,
+      0.06
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.34,
+     "travel_m": 0.023,
+     "farthest_m": 0.072,
+     "settled_s": 1.56,
+     "turned_deg": 2.1,
+     "travel_by_second_m": [
+      0.059,
+      0.038,
+      0.028,
+      0.026,
+      0.024,
+      0.024,
+      0.023
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.07,
+     "travel_m": 0.033,
+     "farthest_m": 0.033,
+     "settled_s": 0.24,
+     "turned_deg": -3.0,
+     "travel_by_second_m": [
+      0.026,
+      0.031,
+      0.033,
+      0.033,
+      0.033,
+      0.033,
+      0.033
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.56,
+     "travel_m": 0.041,
+     "farthest_m": 0.041,
+     "settled_s": 0.72,
+     "turned_deg": -2.0,
+     "travel_by_second_m": [
+      0.024,
+      0.032,
+      0.037,
+      0.039,
+      0.04,
+      0.04,
+      0.041
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.3,
+     "travel_m": 0.039,
+     "farthest_m": 0.039,
+     "settled_s": 1.38,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.019,
+      0.026,
+      0.033,
+      0.036,
+      0.038,
+      0.039,
+      0.039
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.02,
+     "farthest_m": 0.02,
+     "settled_s": 0.0,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.004,
+      0.015,
+      0.019,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.78,
+     "travel_m": 0.035,
+     "farthest_m": 0.075,
+     "settled_s": 1.26,
+     "turned_deg": -1.1,
+     "travel_by_second_m": [
+      0.062,
+      0.044,
+      0.038,
+      0.036,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.19,
+     "travel_m": 0.059,
+     "farthest_m": 0.1,
+     "settled_s": 1.8,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.1,
+      0.076,
+      0.064,
+      0.061,
+      0.059,
+      0.059,
+      0.059
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.84,
+     "travel_m": 0.053,
+     "farthest_m": 0.053,
+     "settled_s": 0.54,
+     "turned_deg": -2.8,
+     "travel_by_second_m": [
+      0.039,
+      0.048,
+      0.051,
+      0.052,
+      0.053,
+      0.053,
+      0.053
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.22,
+     "travel_m": 0.025,
+     "farthest_m": 0.025,
+     "settled_s": 0.24,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.016,
+      0.022,
+      0.024,
+      0.025,
+      0.025,
+      0.025,
+      0.025
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.41,
+     "travel_m": 0.012,
+     "farthest_m": 0.015,
+     "settled_s": 0.0,
+     "turned_deg": 2.8,
+     "travel_by_second_m": [
+      0.013,
+      0.014,
+      0.014,
+      0.013,
+      0.012,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.42,
+     "travel_m": 0.024,
+     "farthest_m": 0.024,
+     "settled_s": 0.0,
+     "turned_deg": 3.0,
+     "travel_by_second_m": [
+      0.019,
+      0.023,
+      0.024,
+      0.024,
+      0.024,
+      0.024,
+      0.024
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.77,
+     "travel_m": 0.026,
+     "farthest_m": 0.106,
+     "settled_s": 3.36,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.099,
+      0.096,
+      0.054,
+      0.037,
+      0.03,
+      0.027,
+      0.026
+     ]
+    }
+   ]
+  },
+  {
+   "run": "on_light",
+   "box_kg": 1.0,
+   "wrists": "right",
+   "brake": true,
+   "brake_pushes": 2,
+   "seed": 11,
+   "lowest_pelvis_m": 0.693,
+   "recording": "build/campaigns/p4_brake/build/stops/on_light/bags/20261225T200604Z_on_light/20261225T200604Z_on_light_0.mcap",
+   "sha256": "7597e0713dab89ef24d173a1306c9b9fb1845a3ae0ef579b30546e1a0d44bfbd",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.07,
+     "max_m": 0.213,
+     "overruns": 3
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.085,
+     "max_m": 0.117,
+     "overruns": 0
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.116,
+     "max_m": 0.213,
+     "overruns": 3
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.068,
+     "max_m": 0.093,
+     "overruns": 0
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.072,
+     "max_m": 0.117,
+     "overruns": 0
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.03,
+     "max_m": 0.035,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "left arc",
+     "walked_s": 3.02,
+     "travel_m": 0.037,
+     "farthest_m": 0.051,
+     "settled_s": 0.06,
+     "turned_deg": 2.1,
+     "travel_by_second_m": [
+      0.04,
+      0.039,
+      0.038,
+      0.037,
+      0.037,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.14,
+     "travel_m": 0.088,
+     "farthest_m": 0.117,
+     "settled_s": 1.2,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.117,
+      0.097,
+      0.092,
+      0.09,
+      0.089,
+      0.088,
+      0.088
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.052,
+     "farthest_m": 0.074,
+     "settled_s": 0.54,
+     "turned_deg": 2.8,
+     "travel_by_second_m": [
+      0.061,
+      0.056,
+      0.053,
+      0.052,
+      0.052,
+      0.052,
+      0.052
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.16,
+     "travel_m": 0.07,
+     "farthest_m": 0.093,
+     "settled_s": 0.9,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.088,
+      0.075,
+      0.071,
+      0.07,
+      0.07,
+      0.07,
+      0.07
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.96,
+     "travel_m": 0.056,
+     "farthest_m": 0.087,
+     "settled_s": 0.84,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.074,
+      0.061,
+      0.057,
+      0.056,
+      0.056,
+      0.056,
+      0.056
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.78,
+     "travel_m": 0.021,
+     "farthest_m": 0.042,
+     "settled_s": 0.54,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.028,
+      0.014,
+      0.017,
+      0.019,
+      0.02,
+      0.021,
+      0.021
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.5,
+     "travel_m": 0.102,
+     "farthest_m": 0.107,
+     "settled_s": 0.48,
+     "turned_deg": -0.0,
+     "travel_by_second_m": [
+      0.106,
+      0.103,
+      0.102,
+      0.102,
+      0.102,
+      0.102,
+      0.102
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.5,
+     "travel_m": 0.153,
+     "farthest_m": 0.171,
+     "settled_s": 0.6,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.17,
+      0.159,
+      0.155,
+      0.154,
+      0.154,
+      0.153,
+      0.153
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.34,
+     "travel_m": 0.057,
+     "farthest_m": 0.078,
+     "settled_s": 0.66,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.069,
+      0.061,
+      0.058,
+      0.058,
+      0.057,
+      0.057,
+      0.057
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.21,
+     "travel_m": 0.021,
+     "farthest_m": 0.058,
+     "settled_s": 1.14,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.047,
+      0.027,
+      0.022,
+      0.021,
+      0.021,
+      0.021,
+      0.021
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.82,
+     "travel_m": 0.02,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.73,
+     "travel_m": 0.096,
+     "farthest_m": 0.109,
+     "settled_s": 0.18,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.102,
+      0.098,
+      0.096,
+      0.096,
+      0.096,
+      0.096,
+      0.096
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.79,
+     "travel_m": 0.023,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.019,
+      0.021,
+      0.022,
+      0.022,
+      0.023,
+      0.023,
+      0.023
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.57,
+     "travel_m": 0.102,
+     "farthest_m": 0.124,
+     "settled_s": 0.84,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.116,
+      0.107,
+      0.104,
+      0.103,
+      0.102,
+      0.102,
+      0.102
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.27,
+     "travel_m": 0.183,
+     "farthest_m": 0.213,
+     "settled_s": 1.26,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.209,
+      0.192,
+      0.186,
+      0.184,
+      0.184,
+      0.183,
+      0.183
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.9,
+     "travel_m": 0.066,
+     "farthest_m": 0.066,
+     "settled_s": 1.62,
+     "turned_deg": -1.8,
+     "travel_by_second_m": [
+      0.026,
+      0.051,
+      0.06,
+      0.064,
+      0.065,
+      0.066,
+      0.066
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.35,
+     "travel_m": 0.037,
+     "farthest_m": 0.062,
+     "settled_s": 0.84,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.054,
+      0.042,
+      0.038,
+      0.037,
+      0.037,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.89,
+     "travel_m": 0.02,
+     "farthest_m": 0.032,
+     "settled_s": 0.0,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.46,
+     "travel_m": 0.014,
+     "farthest_m": 0.028,
+     "settled_s": 0.0,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.014,
+      0.014,
+      0.014,
+      0.014,
+      0.014,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.35,
+     "travel_m": 0.033,
+     "farthest_m": 0.064,
+     "settled_s": 0.9,
+     "turned_deg": -1.1,
+     "travel_by_second_m": [
+      0.051,
+      0.038,
+      0.034,
+      0.033,
+      0.033,
+      0.033,
+      0.033
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.5,
+     "travel_m": 0.031,
+     "farthest_m": 0.06,
+     "settled_s": 0.54,
+     "turned_deg": -2.8,
+     "travel_by_second_m": [
+      0.043,
+      0.038,
+      0.035,
+      0.033,
+      0.032,
+      0.032,
+      0.031
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.71,
+     "travel_m": 0.032,
+     "farthest_m": 0.071,
+     "settled_s": 1.02,
+     "turned_deg": -1.8,
+     "travel_by_second_m": [
+      0.055,
+      0.039,
+      0.034,
+      0.033,
+      0.032,
+      0.032,
+      0.032
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.41,
+     "travel_m": 0.101,
+     "farthest_m": 0.112,
+     "settled_s": 0.42,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.108,
+      0.104,
+      0.102,
+      0.102,
+      0.101,
+      0.101,
+      0.101
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.97,
+     "travel_m": 0.068,
+     "farthest_m": 0.068,
+     "settled_s": 1.68,
+     "turned_deg": 2.1,
+     "travel_by_second_m": [
+      0.027,
+      0.053,
+      0.063,
+      0.066,
+      0.068,
+      0.068,
+      0.068
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.48,
+     "travel_m": 0.058,
+     "farthest_m": 0.085,
+     "settled_s": 0.66,
+     "turned_deg": -2.8,
+     "travel_by_second_m": [
+      0.07,
+      0.063,
+      0.06,
+      0.059,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.9,
+     "travel_m": 0.032,
+     "farthest_m": 0.097,
+     "settled_s": 1.98,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.092,
+      0.053,
+      0.039,
+      0.035,
+      0.033,
+      0.032,
+      0.032
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.57,
+     "travel_m": 0.05,
+     "farthest_m": 0.05,
+     "settled_s": 1.68,
+     "turned_deg": 2.8,
+     "travel_by_second_m": [
+      0.01,
+      0.035,
+      0.043,
+      0.047,
+      0.049,
+      0.05,
+      0.05
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.13,
+     "travel_m": 0.078,
+     "farthest_m": 0.103,
+     "settled_s": 1.08,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.102,
+      0.086,
+      0.082,
+      0.08,
+      0.079,
+      0.079,
+      0.078
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.28,
+     "travel_m": 0.101,
+     "farthest_m": 0.117,
+     "settled_s": 0.54,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.117,
+      0.106,
+      0.102,
+      0.101,
+      0.101,
+      0.101,
+      0.101
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.77,
+     "travel_m": 0.031,
+     "farthest_m": 0.036,
+     "settled_s": 1.68,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.013,
+      0.016,
+      0.026,
+      0.029,
+      0.031,
+      0.031,
+      0.031
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.59,
+     "travel_m": 0.023,
+     "farthest_m": 0.064,
+     "settled_s": 1.26,
+     "turned_deg": 2.8,
+     "travel_by_second_m": [
+      0.048,
+      0.036,
+      0.029,
+      0.026,
+      0.024,
+      0.024,
+      0.023
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.83,
+     "travel_m": 0.047,
+     "farthest_m": 0.081,
+     "settled_s": 0.96,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.068,
+      0.053,
+      0.049,
+      0.047,
+      0.047,
+      0.047,
+      0.047
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.46,
+     "travel_m": 0.022,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.021,
+      0.021,
+      0.021,
+      0.022,
+      0.022,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.26,
+     "travel_m": 0.129,
+     "farthest_m": 0.175,
+     "settled_s": 1.32,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.171,
+      0.142,
+      0.135,
+      0.132,
+      0.13,
+      0.129,
+      0.129
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.62,
+     "travel_m": 0.04,
+     "farthest_m": 0.084,
+     "settled_s": 1.32,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.07,
+      0.049,
+      0.043,
+      0.041,
+      0.04,
+      0.04,
+      0.04
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.75,
+     "travel_m": 0.016,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.019,
+      0.016,
+      0.016,
+      0.016,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.6,
+     "travel_m": 0.018,
+     "farthest_m": 0.028,
+     "settled_s": 0.0,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.019,
+      0.018,
+      0.018,
+      0.018,
+      0.018,
+      0.018,
+      0.018
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.56,
+     "travel_m": 0.036,
+     "farthest_m": 0.066,
+     "settled_s": 0.54,
+     "turned_deg": -2.6,
+     "travel_by_second_m": [
+      0.051,
+      0.045,
+      0.041,
+      0.039,
+      0.038,
+      0.037,
+      0.036
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.3,
+     "travel_m": 0.016,
+     "farthest_m": 0.035,
+     "settled_s": 0.0,
+     "turned_deg": 0.6,
+     "travel_by_second_m": [
+      0.017,
+      0.016,
+      0.015,
+      0.015,
+      0.015,
+      0.015,
+      0.016
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.68,
+     "travel_m": 0.057,
+     "farthest_m": 0.077,
+     "settled_s": 0.72,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.072,
+      0.062,
+      0.059,
+      0.058,
+      0.057,
+      0.057,
+      0.057
+     ]
+    }
+   ]
+  },
+  {
+   "run": "on_heavy",
+   "box_kg": 1.9,
+   "wrists": "right",
+   "brake": true,
+   "brake_pushes": 5,
+   "seed": 12,
+   "lowest_pelvis_m": 0.691,
+   "recording": "build/campaigns/p4_brake/build/stops/on_heavy/bags/20261225T200604Z_on_heavy/20261225T200604Z_on_heavy_0.mcap",
+   "sha256": "166fa81b8fc361c860cbfe12457afc633b70d3f2f1db7ae7c3e3e0779975081a",
+   "summary": {
+    "all": {
+     "stops": 40,
+     "median_m": 0.101,
+     "max_m": 0.27,
+     "overruns": 4
+    },
+    "straight": {
+     "stops": 8,
+     "median_m": 0.112,
+     "max_m": 0.167,
+     "overruns": 1
+    },
+    "fast": {
+     "stops": 8,
+     "median_m": 0.113,
+     "max_m": 0.19,
+     "overruns": 1
+    },
+    "left arc": {
+     "stops": 8,
+     "median_m": 0.1,
+     "max_m": 0.141,
+     "overruns": 0
+    },
+    "right arc": {
+     "stops": 8,
+     "median_m": 0.101,
+     "max_m": 0.27,
+     "overruns": 2
+    },
+    "back": {
+     "stops": 8,
+     "median_m": 0.03,
+     "max_m": 0.034,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "back",
+     "walked_s": 2.59,
+     "travel_m": 0.01,
+     "farthest_m": 0.026,
+     "settled_s": 0.0,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.012,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.49,
+     "travel_m": 0.147,
+     "farthest_m": 0.167,
+     "settled_s": 0.54,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.167,
+      0.148,
+      0.149,
+      0.149,
+      0.148,
+      0.147,
+      0.147
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.45,
+     "travel_m": 0.126,
+     "farthest_m": 0.147,
+     "settled_s": 0.84,
+     "turned_deg": -0.9,
+     "travel_by_second_m": [
+      0.143,
+      0.135,
+      0.13,
+      0.128,
+      0.127,
+      0.126,
+      0.126
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.61,
+     "travel_m": 0.026,
+     "farthest_m": 0.073,
+     "settled_s": 1.86,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.068,
+      0.045,
+      0.035,
+      0.03,
+      0.028,
+      0.027,
+      0.026
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.92,
+     "travel_m": 0.06,
+     "farthest_m": 0.096,
+     "settled_s": 1.14,
+     "turned_deg": 2.6,
+     "travel_by_second_m": [
+      0.083,
+      0.07,
+      0.065,
+      0.062,
+      0.061,
+      0.061,
+      0.06
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.64,
+     "travel_m": 0.072,
+     "farthest_m": 0.115,
+     "settled_s": 1.32,
+     "turned_deg": 2.5,
+     "travel_by_second_m": [
+      0.104,
+      0.083,
+      0.076,
+      0.074,
+      0.073,
+      0.072,
+      0.072
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.81,
+     "travel_m": 0.02,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.021,
+      0.019,
+      0.019,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.12,
+     "travel_m": 0.089,
+     "farthest_m": 0.127,
+     "settled_s": 1.38,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.124,
+      0.101,
+      0.094,
+      0.091,
+      0.09,
+      0.09,
+      0.089
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.66,
+     "travel_m": 0.243,
+     "farthest_m": 0.27,
+     "settled_s": 3.78,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.11,
+      0.168,
+      0.198,
+      0.251,
+      0.246,
+      0.243,
+      0.243
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.2,
+     "travel_m": 0.09,
+     "farthest_m": 0.104,
+     "settled_s": 0.6,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.103,
+      0.096,
+      0.092,
+      0.091,
+      0.091,
+      0.091,
+      0.09
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.55,
+     "travel_m": 0.073,
+     "farthest_m": 0.106,
+     "settled_s": 1.14,
+     "turned_deg": -2.1,
+     "travel_by_second_m": [
+      0.098,
+      0.083,
+      0.077,
+      0.075,
+      0.074,
+      0.073,
+      0.073
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.67,
+     "travel_m": 0.022,
+     "farthest_m": 0.034,
+     "settled_s": 0.0,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.027,
+      0.023,
+      0.022,
+      0.022,
+      0.022,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.32,
+     "travel_m": 0.035,
+     "farthest_m": 0.078,
+     "settled_s": 1.56,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.07,
+      0.048,
+      0.04,
+      0.037,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.9,
+     "travel_m": 0.075,
+     "farthest_m": 0.131,
+     "settled_s": 2.16,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.127,
+      0.1,
+      0.085,
+      0.08,
+      0.077,
+      0.076,
+      0.075
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.92,
+     "travel_m": 0.111,
+     "farthest_m": 0.141,
+     "settled_s": 1.2,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.136,
+      0.115,
+      0.112,
+      0.111,
+      0.111,
+      0.111,
+      0.111
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.1,
+     "travel_m": 0.055,
+     "farthest_m": 0.111,
+     "settled_s": 1.92,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.109,
+      0.074,
+      0.062,
+      0.058,
+      0.056,
+      0.055,
+      0.055
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.98,
+     "travel_m": 0.058,
+     "farthest_m": 0.058,
+     "settled_s": 1.68,
+     "turned_deg": -0.3,
+     "travel_by_second_m": [
+      0.019,
+      0.042,
+      0.051,
+      0.055,
+      0.057,
+      0.057,
+      0.058
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.88,
+     "travel_m": 0.052,
+     "farthest_m": 0.117,
+     "settled_s": 2.16,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.116,
+      0.077,
+      0.061,
+      0.056,
+      0.053,
+      0.053,
+      0.052
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.53,
+     "travel_m": 0.053,
+     "farthest_m": 0.104,
+     "settled_s": 1.68,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.1,
+      0.068,
+      0.058,
+      0.055,
+      0.054,
+      0.054,
+      0.053
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 3.23,
+     "travel_m": 0.111,
+     "farthest_m": 0.119,
+     "settled_s": 0.66,
+     "turned_deg": 0.2,
+     "travel_by_second_m": [
+      0.119,
+      0.113,
+      0.112,
+      0.111,
+      0.111,
+      0.111,
+      0.111
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.47,
+     "travel_m": 0.103,
+     "farthest_m": 0.126,
+     "settled_s": 1.08,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.126,
+      0.112,
+      0.106,
+      0.104,
+      0.104,
+      0.103,
+      0.103
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.48,
+     "travel_m": 0.067,
+     "farthest_m": 0.096,
+     "settled_s": 1.2,
+     "turned_deg": 0.4,
+     "travel_by_second_m": [
+      0.096,
+      0.076,
+      0.07,
+      0.069,
+      0.068,
+      0.068,
+      0.067
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.16,
+     "travel_m": 0.009,
+     "farthest_m": 0.03,
+     "settled_s": 0.3,
+     "turned_deg": 1.4,
+     "travel_by_second_m": [
+      0.011,
+      0.01,
+      0.009,
+      0.009,
+      0.009,
+      0.009,
+      0.009
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.86,
+     "travel_m": 0.022,
+     "farthest_m": 0.031,
+     "settled_s": 0.0,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.023,
+      0.023,
+      0.022,
+      0.022,
+      0.022,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.86,
+     "travel_m": 0.062,
+     "farthest_m": 0.062,
+     "settled_s": 1.74,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.018,
+      0.046,
+      0.056,
+      0.06,
+      0.062,
+      0.062,
+      0.062
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.19,
+     "travel_m": 0.028,
+     "farthest_m": 0.068,
+     "settled_s": 1.32,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.061,
+      0.038,
+      0.031,
+      0.029,
+      0.028,
+      0.028,
+      0.028
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.17,
+     "travel_m": 0.007,
+     "farthest_m": 0.032,
+     "settled_s": 0.48,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.013,
+      0.009,
+      0.007,
+      0.007,
+      0.007,
+      0.007,
+      0.007
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.61,
+     "travel_m": 0.142,
+     "farthest_m": 0.143,
+     "settled_s": 0.42,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.14,
+      0.143,
+      0.143,
+      0.143,
+      0.142,
+      0.142,
+      0.142
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.73,
+     "travel_m": 0.035,
+     "farthest_m": 0.067,
+     "settled_s": 0.96,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.056,
+      0.042,
+      0.037,
+      0.036,
+      0.035,
+      0.035,
+      0.035
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.86,
+     "travel_m": 0.046,
+     "farthest_m": 0.046,
+     "settled_s": 2.52,
+     "turned_deg": 1.2,
+     "travel_by_second_m": [
+      0.033,
+      0.013,
+      0.033,
+      0.042,
+      0.045,
+      0.046,
+      0.046
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 3.01,
+     "travel_m": 0.037,
+     "farthest_m": 0.093,
+     "settled_s": 2.04,
+     "turned_deg": -1.6,
+     "travel_by_second_m": [
+      0.089,
+      0.059,
+      0.045,
+      0.04,
+      0.038,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 3.31,
+     "travel_m": 0.025,
+     "farthest_m": 0.034,
+     "settled_s": 0.0,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.024,
+      0.025,
+      0.025,
+      0.025,
+      0.025,
+      0.025,
+      0.025
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.0,
+     "travel_m": 0.045,
+     "farthest_m": 0.104,
+     "settled_s": 2.1,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.1,
+      0.067,
+      0.053,
+      0.048,
+      0.046,
+      0.045,
+      0.045
+     ]
+    },
+    {
+     "motion": "straight",
+     "walked_s": 2.53,
+     "travel_m": 0.066,
+     "farthest_m": 0.105,
+     "settled_s": 1.74,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.104,
+      0.082,
+      0.071,
+      0.068,
+      0.067,
+      0.066,
+      0.066
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 3.32,
+     "travel_m": 0.084,
+     "farthest_m": 0.097,
+     "settled_s": 0.24,
+     "turned_deg": 0.0,
+     "travel_by_second_m": [
+      0.094,
+      0.087,
+      0.085,
+      0.084,
+      0.084,
+      0.084,
+      0.084
+     ]
+    },
+    {
+     "motion": "fast",
+     "walked_s": 2.93,
+     "travel_m": 0.133,
+     "farthest_m": 0.19,
+     "settled_s": 3.48,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.12,
+      0.174,
+      0.166,
+      0.146,
+      0.137,
+      0.134,
+      0.133
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 3.02,
+     "travel_m": 0.057,
+     "farthest_m": 0.085,
+     "settled_s": 0.9,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.076,
+      0.064,
+      0.059,
+      0.058,
+      0.057,
+      0.057,
+      0.057
+     ]
+    },
+    {
+     "motion": "back",
+     "walked_s": 2.72,
+     "travel_m": 0.018,
+     "farthest_m": 0.03,
+     "settled_s": 0.0,
+     "turned_deg": 0.3,
+     "travel_by_second_m": [
+      0.017,
+      0.018,
+      0.018,
+      0.018,
+      0.018,
+      0.018,
+      0.018
+     ]
+    },
+    {
+     "motion": "left arc",
+     "walked_s": 2.93,
+     "travel_m": 0.121,
+     "farthest_m": 0.132,
+     "settled_s": 0.54,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.132,
+      0.125,
+      0.122,
+      0.121,
+      0.121,
+      0.121,
+      0.121
+     ]
+    },
+    {
+     "motion": "right arc",
+     "walked_s": 2.89,
+     "travel_m": 0.123,
+     "farthest_m": 0.174,
+     "settled_s": 2.46,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.116,
+      0.153,
+      0.134,
+      0.127,
+      0.124,
+      0.123,
+      0.123
+     ]
+    }
+   ]
+  },
+  {
+   "run": "on_light_arr",
+   "box_kg": 1.0,
+   "wrists": "right",
+   "brake": true,
+   "brake_pushes": 0,
+   "seed": 21,
+   "lowest_pelvis_m": 0.695,
+   "recording": "build/campaigns/p4_brake/build/stops/on_light_arr/bags/20261225T195850Z_on_light_arr/20261225T195850Z_on_light_arr_0.mcap",
+   "sha256": "e143810ef3020b1a547ad3f8d794a7a12edfbbf05b911f7d981959063b6f9ff1",
+   "summary": {
+    "all": {
+     "stops": 28,
+     "median_m": 0.028,
+     "max_m": 0.07,
+     "overruns": 0
+    },
+    "left arrival": {
+     "stops": 14,
+     "median_m": 0.024,
+     "max_m": 0.07,
+     "overruns": 0
+    },
+    "right arrival": {
+     "stops": 14,
+     "median_m": 0.028,
+     "max_m": 0.066,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "left arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.011,
+     "farthest_m": 0.015,
+     "settled_s": 0.0,
+     "turned_deg": -2.9,
+     "travel_by_second_m": [
+      0.014,
+      0.015,
+      0.014,
+      0.013,
+      0.012,
+      0.012,
+      0.011
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.53,
+     "travel_m": 0.021,
+     "farthest_m": 0.021,
+     "settled_s": 0.0,
+     "turned_deg": 3.3,
+     "travel_by_second_m": [
+      0.017,
+      0.021,
+      0.021,
+      0.021,
+      0.021,
+      0.021,
+      0.021
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.83,
+     "travel_m": 0.014,
+     "farthest_m": 0.016,
+     "settled_s": 0.0,
+     "turned_deg": -2.2,
+     "travel_by_second_m": [
+      0.015,
+      0.016,
+      0.016,
+      0.015,
+      0.015,
+      0.015,
+      0.014
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.0,
+     "travel_m": 0.015,
+     "farthest_m": 0.016,
+     "settled_s": 0.0,
+     "turned_deg": 1.5,
+     "travel_by_second_m": [
+      0.013,
+      0.016,
+      0.016,
+      0.016,
+      0.015,
+      0.015,
+      0.015
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.017,
+     "farthest_m": 0.017,
+     "settled_s": 0.0,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.012,
+      0.017,
+      0.017,
+      0.017,
+      0.017,
+      0.017,
+      0.017
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.45,
+     "travel_m": 0.011,
+     "farthest_m": 0.015,
+     "settled_s": 0.0,
+     "turned_deg": -3.2,
+     "travel_by_second_m": [
+      0.014,
+      0.015,
+      0.014,
+      0.013,
+      0.012,
+      0.012,
+      0.011
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.87,
+     "travel_m": 0.07,
+     "farthest_m": 0.07,
+     "settled_s": 1.08,
+     "turned_deg": -1.7,
+     "travel_by_second_m": [
+      0.046,
+      0.062,
+      0.067,
+      0.069,
+      0.069,
+      0.07,
+      0.07
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.65,
+     "travel_m": 0.036,
+     "farthest_m": 0.036,
+     "settled_s": 0.48,
+     "turned_deg": -3.9,
+     "travel_by_second_m": [
+      0.024,
+      0.032,
+      0.035,
+      0.036,
+      0.036,
+      0.036,
+      0.036
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.32,
+     "travel_m": 0.006,
+     "farthest_m": 0.01,
+     "settled_s": 0.0,
+     "turned_deg": -2.9,
+     "travel_by_second_m": [
+      0.009,
+      0.009,
+      0.008,
+      0.007,
+      0.006,
+      0.006,
+      0.006
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.058,
+     "farthest_m": 0.058,
+     "settled_s": 1.02,
+     "turned_deg": 2.7,
+     "travel_by_second_m": [
+      0.037,
+      0.051,
+      0.056,
+      0.058,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.43,
+     "travel_m": 0.066,
+     "farthest_m": 0.066,
+     "settled_s": 1.32,
+     "turned_deg": -0.5,
+     "travel_by_second_m": [
+      0.035,
+      0.056,
+      0.063,
+      0.065,
+      0.066,
+      0.066,
+      0.066
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.95,
+     "travel_m": 0.03,
+     "farthest_m": 0.03,
+     "settled_s": 0.12,
+     "turned_deg": 5.1,
+     "travel_by_second_m": [
+      0.024,
+      0.026,
+      0.027,
+      0.028,
+      0.029,
+      0.03,
+      0.03
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.05,
+     "travel_m": 0.01,
+     "farthest_m": 0.013,
+     "settled_s": 0.0,
+     "turned_deg": 3.7,
+     "travel_by_second_m": [
+      0.011,
+      0.012,
+      0.012,
+      0.011,
+      0.011,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.84,
+     "travel_m": 0.01,
+     "farthest_m": 0.013,
+     "settled_s": 0.0,
+     "turned_deg": -2.9,
+     "travel_by_second_m": [
+      0.013,
+      0.013,
+      0.012,
+      0.011,
+      0.011,
+      0.011,
+      0.01
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.98,
+     "travel_m": 0.033,
+     "farthest_m": 0.033,
+     "settled_s": 0.3,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.021,
+      0.027,
+      0.03,
+      0.031,
+      0.032,
+      0.033,
+      0.033
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.69,
+     "travel_m": 0.019,
+     "farthest_m": 0.019,
+     "settled_s": 0.0,
+     "turned_deg": -2.4,
+     "travel_by_second_m": [
+      0.014,
+      0.018,
+      0.019,
+      0.019,
+      0.019,
+      0.019,
+      0.019
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.54,
+     "travel_m": 0.023,
+     "farthest_m": 0.023,
+     "settled_s": 0.0,
+     "turned_deg": 3.4,
+     "travel_by_second_m": [
+      0.017,
+      0.022,
+      0.023,
+      0.023,
+      0.023,
+      0.023,
+      0.023
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.37,
+     "travel_m": 0.022,
+     "farthest_m": 0.023,
+     "settled_s": 0.0,
+     "turned_deg": 2.2,
+     "travel_by_second_m": [
+      0.021,
+      0.023,
+      0.023,
+      0.023,
+      0.023,
+      0.022,
+      0.022
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.73,
+     "travel_m": 0.013,
+     "farthest_m": 0.013,
+     "settled_s": 0.0,
+     "turned_deg": 4.4,
+     "travel_by_second_m": [
+      0.008,
+      0.008,
+      0.009,
+      0.011,
+      0.012,
+      0.013,
+      0.013
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.28,
+     "travel_m": 0.001,
+     "farthest_m": 0.036,
+     "settled_s": 0.84,
+     "turned_deg": -0.7,
+     "travel_by_second_m": [
+      0.019,
+      0.006,
+      0.002,
+      0.001,
+      0.001,
+      0.001,
+      0.001
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.71,
+     "travel_m": 0.02,
+     "farthest_m": 0.029,
+     "settled_s": 0.0,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.013,
+      0.011,
+      0.017,
+      0.019,
+      0.019,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.47,
+     "travel_m": 0.029,
+     "farthest_m": 0.03,
+     "settled_s": 0.06,
+     "turned_deg": 1.8,
+     "travel_by_second_m": [
+      0.024,
+      0.029,
+      0.03,
+      0.029,
+      0.029,
+      0.029,
+      0.029
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.39,
+     "travel_m": 0.016,
+     "farthest_m": 0.033,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.025,
+      0.019,
+      0.017,
+      0.017,
+      0.016,
+      0.016,
+      0.016
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.25,
+     "travel_m": 0.046,
+     "farthest_m": 0.046,
+     "settled_s": 0.78,
+     "turned_deg": 4.1,
+     "travel_by_second_m": [
+      0.029,
+      0.039,
+      0.043,
+      0.045,
+      0.045,
+      0.046,
+      0.046
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.26,
+     "travel_m": 0.058,
+     "farthest_m": 0.058,
+     "settled_s": 1.02,
+     "turned_deg": 3.3,
+     "travel_by_second_m": [
+      0.036,
+      0.05,
+      0.055,
+      0.057,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.08,
+     "travel_m": 0.026,
+     "farthest_m": 0.026,
+     "settled_s": 0.0,
+     "turned_deg": 1.5,
+     "travel_by_second_m": [
+      0.013,
+      0.02,
+      0.023,
+      0.025,
+      0.025,
+      0.025,
+      0.026
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.23,
+     "travel_m": 0.032,
+     "farthest_m": 0.032,
+     "settled_s": 0.36,
+     "turned_deg": -1.4,
+     "travel_by_second_m": [
+      0.021,
+      0.028,
+      0.031,
+      0.031,
+      0.032,
+      0.032,
+      0.032
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.62,
+     "travel_m": 0.038,
+     "farthest_m": 0.038,
+     "settled_s": 0.3,
+     "turned_deg": -4.1,
+     "travel_by_second_m": [
+      0.026,
+      0.03,
+      0.032,
+      0.034,
+      0.036,
+      0.037,
+      0.038
+     ]
+    }
+   ]
+  },
+  {
+   "run": "on_heavy_arr",
+   "box_kg": 1.9,
+   "wrists": "right",
+   "brake": true,
+   "brake_pushes": 1,
+   "seed": 20,
+   "lowest_pelvis_m": 0.696,
+   "recording": "build/campaigns/p4_brake/build/stops/on_heavy_arr/bags/20261225T195850Z_on_heavy_arr/20261225T195850Z_on_heavy_arr_0.mcap",
+   "sha256": "985077d0ed0151cf9249c2ef697fb4bb5e57169f1f7a1aa203b6b15ea76ba2e7",
+   "summary": {
+    "all": {
+     "stops": 28,
+     "median_m": 0.047,
+     "max_m": 0.188,
+     "overruns": 1
+    },
+    "left arrival": {
+     "stops": 14,
+     "median_m": 0.059,
+     "max_m": 0.188,
+     "overruns": 1
+    },
+    "right arrival": {
+     "stops": 14,
+     "median_m": 0.04,
+     "max_m": 0.122,
+     "overruns": 0
+    }
+   },
+   "stops": [
+    {
+     "motion": "right arrival",
+     "walked_s": 2.59,
+     "travel_m": 0.012,
+     "farthest_m": 0.012,
+     "settled_s": 0.0,
+     "turned_deg": 1.8,
+     "travel_by_second_m": [
+      0.008,
+      0.011,
+      0.012,
+      0.012,
+      0.012,
+      0.012,
+      0.012
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.02,
+     "travel_m": 0.054,
+     "farthest_m": 0.054,
+     "settled_s": 1.8,
+     "turned_deg": 0.5,
+     "travel_by_second_m": [
+      0.015,
+      0.037,
+      0.046,
+      0.05,
+      0.052,
+      0.053,
+      0.054
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.34,
+     "travel_m": 0.037,
+     "farthest_m": 0.043,
+     "settled_s": 0.06,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.039,
+      0.038,
+      0.037,
+      0.037,
+      0.037,
+      0.037,
+      0.037
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.9,
+     "travel_m": 0.053,
+     "farthest_m": 0.053,
+     "settled_s": 1.86,
+     "turned_deg": 0.7,
+     "travel_by_second_m": [
+      0.011,
+      0.035,
+      0.045,
+      0.05,
+      0.052,
+      0.052,
+      0.053
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.71,
+     "travel_m": 0.167,
+     "farthest_m": 0.188,
+     "settled_s": 2.34,
+     "turned_deg": 2.2,
+     "travel_by_second_m": [
+      0.089,
+      0.163,
+      0.166,
+      0.168,
+      0.168,
+      0.167,
+      0.167
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.74,
+     "travel_m": 0.032,
+     "farthest_m": 0.032,
+     "settled_s": 0.18,
+     "turned_deg": 3.0,
+     "travel_by_second_m": [
+      0.026,
+      0.03,
+      0.031,
+      0.032,
+      0.032,
+      0.032,
+      0.032
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.7,
+     "travel_m": 0.038,
+     "farthest_m": 0.078,
+     "settled_s": 1.32,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.069,
+      0.049,
+      0.042,
+      0.04,
+      0.039,
+      0.038,
+      0.038
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.58,
+     "travel_m": 0.045,
+     "farthest_m": 0.045,
+     "settled_s": 1.02,
+     "turned_deg": 1.8,
+     "travel_by_second_m": [
+      0.023,
+      0.036,
+      0.041,
+      0.043,
+      0.045,
+      0.045,
+      0.045
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.75,
+     "travel_m": 0.041,
+     "farthest_m": 0.082,
+     "settled_s": 1.38,
+     "turned_deg": 1.6,
+     "travel_by_second_m": [
+      0.072,
+      0.052,
+      0.045,
+      0.042,
+      0.042,
+      0.041,
+      0.041
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.26,
+     "travel_m": 0.017,
+     "farthest_m": 0.019,
+     "settled_s": 0.0,
+     "turned_deg": -2.4,
+     "travel_by_second_m": [
+      0.018,
+      0.018,
+      0.018,
+      0.017,
+      0.017,
+      0.017,
+      0.017
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.81,
+     "travel_m": 0.038,
+     "farthest_m": 0.038,
+     "settled_s": 0.24,
+     "turned_deg": 2.8,
+     "travel_by_second_m": [
+      0.03,
+      0.035,
+      0.037,
+      0.038,
+      0.038,
+      0.038,
+      0.038
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.76,
+     "travel_m": 0.041,
+     "farthest_m": 0.041,
+     "settled_s": 0.24,
+     "turned_deg": -2.3,
+     "travel_by_second_m": [
+      0.033,
+      0.038,
+      0.039,
+      0.04,
+      0.04,
+      0.041,
+      0.041
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.064,
+     "farthest_m": 0.064,
+     "settled_s": 1.68,
+     "turned_deg": 1.8,
+     "travel_by_second_m": [
+      0.025,
+      0.047,
+      0.056,
+      0.06,
+      0.062,
+      0.063,
+      0.064
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.41,
+     "travel_m": 0.024,
+     "farthest_m": 0.024,
+     "settled_s": 0.0,
+     "turned_deg": -1.0,
+     "travel_by_second_m": [
+      0.019,
+      0.022,
+      0.024,
+      0.024,
+      0.024,
+      0.024,
+      0.024
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.77,
+     "travel_m": 0.068,
+     "farthest_m": 0.068,
+     "settled_s": 2.16,
+     "turned_deg": 1.0,
+     "travel_by_second_m": [
+      0.019,
+      0.044,
+      0.059,
+      0.065,
+      0.067,
+      0.068,
+      0.068
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.73,
+     "travel_m": 0.028,
+     "farthest_m": 0.062,
+     "settled_s": 0.96,
+     "turned_deg": 0.8,
+     "travel_by_second_m": [
+      0.049,
+      0.035,
+      0.03,
+      0.029,
+      0.028,
+      0.028,
+      0.028
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.34,
+     "travel_m": 0.021,
+     "farthest_m": 0.038,
+     "settled_s": 0.0,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.016,
+      0.017,
+      0.02,
+      0.021,
+      0.021,
+      0.021,
+      0.021
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.07,
+     "travel_m": 0.049,
+     "farthest_m": 0.049,
+     "settled_s": 0.9,
+     "turned_deg": -2.1,
+     "travel_by_second_m": [
+      0.03,
+      0.043,
+      0.047,
+      0.049,
+      0.049,
+      0.049,
+      0.049
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.56,
+     "travel_m": 0.06,
+     "farthest_m": 0.06,
+     "settled_s": 1.08,
+     "turned_deg": -1.3,
+     "travel_by_second_m": [
+      0.036,
+      0.051,
+      0.057,
+      0.059,
+      0.059,
+      0.059,
+      0.06
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.3,
+     "travel_m": 0.026,
+     "farthest_m": 0.026,
+     "settled_s": 0.06,
+     "turned_deg": -3.1,
+     "travel_by_second_m": [
+      0.025,
+      0.026,
+      0.026,
+      0.026,
+      0.026,
+      0.026,
+      0.026
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.12,
+     "travel_m": 0.009,
+     "farthest_m": 0.023,
+     "settled_s": 0.0,
+     "turned_deg": 0.9,
+     "travel_by_second_m": [
+      0.012,
+      0.009,
+      0.009,
+      0.009,
+      0.009,
+      0.009,
+      0.009
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.78,
+     "travel_m": 0.014,
+     "farthest_m": 0.049,
+     "settled_s": 0.9,
+     "turned_deg": -0.2,
+     "travel_by_second_m": [
+      0.034,
+      0.021,
+      0.016,
+      0.014,
+      0.014,
+      0.014,
+      0.014
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 3.19,
+     "travel_m": 0.058,
+     "farthest_m": 0.086,
+     "settled_s": 1.14,
+     "turned_deg": 0.1,
+     "travel_by_second_m": [
+      0.084,
+      0.065,
+      0.06,
+      0.059,
+      0.058,
+      0.058,
+      0.058
+     ]
+    },
+    {
+     "motion": "left arrival",
+     "walked_s": 2.84,
+     "travel_m": 0.059,
+     "farthest_m": 0.059,
+     "settled_s": 1.2,
+     "turned_deg": -0.4,
+     "travel_by_second_m": [
+      0.033,
+      0.049,
+      0.056,
+      0.058,
+      0.059,
+      0.059,
+      0.059
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.22,
+     "travel_m": 0.017,
+     "farthest_m": 0.017,
+     "settled_s": 0.0,
+     "turned_deg": 2.9,
+     "travel_by_second_m": [
+      0.014,
+      0.016,
+      0.017,
+      0.017,
+      0.017,
+      0.017,
+      0.017
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.41,
+     "travel_m": 0.057,
+     "farthest_m": 0.122,
+     "settled_s": 2.88,
+     "turned_deg": -0.1,
+     "travel_by_second_m": [
+      0.087,
+      0.104,
+      0.075,
+      0.063,
+      0.059,
+      0.057,
+      0.057
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 3.42,
+     "travel_m": 0.019,
+     "farthest_m": 0.034,
+     "settled_s": 0.0,
+     "turned_deg": -0.6,
+     "travel_by_second_m": [
+      0.015,
+      0.005,
+      0.014,
+      0.017,
+      0.018,
+      0.019,
+      0.019
+     ]
+    },
+    {
+     "motion": "right arrival",
+     "walked_s": 2.77,
+     "travel_m": 0.02,
+     "farthest_m": 0.021,
+     "settled_s": 0.0,
+     "turned_deg": 3.9,
+     "travel_by_second_m": [
+      0.02,
+      0.021,
+      0.021,
+      0.02,
+      0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  }
+ ]
+}

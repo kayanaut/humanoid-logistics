@@ -18,7 +18,7 @@ Each limit is 1.5 s of wall time.
 | Lost | Reaction | Reason |
 |---|---|---|
 | `/joint_states` | stop | the hardware loop stalled |
-| a safe controller set: frozen legs, one owner of the arms, the base controller | stop | a joint has no owner |
+| a safe controller set: an owner of the legs (frozen, or the walking policy), one owner of the arms, the base controller | stop | a joint has no owner |
 | `/odom` | stop | the robot does not know where it is |
 | `/hl/mission/status` during a mission | stop | nobody supervises the running skills |
 | `/hl/perception/alive`, the camera detector | event `PERCEPTION_LOST` | the mission step fails by itself |

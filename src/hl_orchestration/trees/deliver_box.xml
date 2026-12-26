@@ -4,6 +4,10 @@
   blackboard from the scenario: the waypoint in front of each station, its heading, the box, its
   slot and the start. Nav2 walks to the waypoints, with the arms at home or around the box.
 
+  The robot stops at viewing_distance from the table and at checking_distance from the truck, where
+  the camera sees the box. With the box it keeps station_distance, which leaves room to turn. The
+  planar base uses 0.5 m for all three, so its clear_truck does nothing.
+
   The names of the leaves are the mission steps in /hl/mission/status and in the KPI table.
   Recover runs its first child again after a failure; its second child prepares each new attempt.
   Every limit stands in this file (docs/architecture.md, section 9.4).
@@ -20,7 +24,7 @@
   <BehaviorTree ID="AcquireBox">
     <Sequence>
       <Recover name="go_to_table" retries="2">
-        <NavigateToPose name="walk_to_table" goal="{pick_station_front}"/>
+        <NavigateToPose name="walk_to_table" goal="{pick_station_view}"/>
         <SubTree ID="LookAgain" _autoremap="true"/>
       </Recover>
       <Recover name="find_box" retries="2">
@@ -37,7 +41,7 @@
             <DetectObject name="detect_parked" pose="{object_pose}" size="{object_size}"
                           source="{object_source}" min_height="0.6"/>
             <Pick name="pick" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
-            <Retreat name="leave_table" distance="0.5"/>
+            <Retreat name="leave_table" distance="{station_distance}"/>
             <IsHolding name="check_hold"/>
           </Sequence>
           <Sequence>
@@ -47,7 +51,7 @@
           </Sequence>
         </Recover>
         <ForceFailure>
-          <Retreat name="give_up_at_table" distance="0.5"/>
+          <Retreat name="give_up_at_table" distance="{station_distance}"/>
         </ForceFailure>
       </Fallback>
     </Sequence>
@@ -76,10 +80,10 @@
           </Sequence>
         </Recover>
         <ForceFailure>
-          <Retreat name="give_up_at_truck" distance="0.5"/>
+          <Retreat name="give_up_at_truck" distance="{station_distance}"/>
         </ForceFailure>
       </Fallback>
-      <Retreat name="leave_truck" distance="0.5"/>
+      <Retreat name="leave_truck" distance="{checking_distance}"/>
       <IsPlaced name="check_delivery" pose="{target_pose}"/>
     </Sequence>
   </BehaviorTree>
@@ -87,6 +91,7 @@
   <BehaviorTree ID="ReturnToStart">
     <Sequence>
       <SetPosture name="lower_arms" posture="home"/>
+      <Retreat name="clear_truck" distance="{remaining_distance}"/>
       <Recover name="go_to_start" retries="2">
         <NavigateToPose name="walk_to_start" goal="{start}"/>
         <SubTree ID="LookAgain" _autoremap="true"/>
@@ -121,7 +126,7 @@
         <Recover name="put_back" retries="1">
           <Place name="set_down" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
         </Recover>
-        <Retreat name="leave_set_down" distance="0.5"/>
+        <Retreat name="leave_set_down" distance="{station_distance}"/>
         <SetPosture name="lower_arms_after_set_down" posture="home"/>
       </Sequence>
       <SetPosture name="lower_arms_after_failure" posture="home"/>

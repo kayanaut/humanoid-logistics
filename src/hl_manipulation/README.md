@@ -16,7 +16,7 @@ The [Gate 1 report](../../docs/gates/G1_report.md) links the matched trials and 
 
 Physics mode places each target 60 mm above the box centre. Assisted mode targets 35 mm above centre and 25 mm forward. The inward pad angle keeps the wrist clear.
 
-The assisted approach uses a deterministic elbow-out IK seed. MoveIt still starts from the measured joint state. During lift and carry, the solver preserves both palm orientations relative to the measured box.
+The assisted approach uses a deterministic elbow-out IK seed. MoveIt still starts from the measured joint state. During lift and carry, the solver preserves both palm orientations relative to the measured box. With `carry_x_m` above 0, an assisted pick then pulls the box back to that distance ahead of the pelvis; walking mode uses 0.24 m.
 
 Assisted motion scales velocity and acceleration to 55% of the configured limits. Both the PD controller and gravity compensation read [the same gains](../hl_description/config/p1_gains.yaml). The HAL enforces the actuator limits.
 
@@ -36,6 +36,8 @@ Assisted motion scales velocity and acceleration to 55% of the configured limits
 | `geometry.py`, `waiting.py`, `deadline.py` | transforms, waits and deadlines |
 
 The skills plan in the pelvis frame. They read the pose of the pelvis from TF at the start of each goal, so the robot may stand anywhere on the map.
+
+**Known defect with AMCL.** After the grasp, Pick takes the box pose from the simulator and the pelvis pose from TF. An error of the localization then looks like a shifted box, and the last pick move can fail ([evidence](../../docs/performance/p4_delivery.md)).
 
 Deadlines use simulated time (`deadline.py`), with a wall-clock limit ten times as long for a simulation that stands still. The trajectory controller alone decides whether a move has settled. Pick checks a 20 mm lift for 2 s of simulated time. Place checks fresh poses for 250 ms after retreat. The limits are 30 mm of position error, 5° of yaw error and 10° of tilt.
 

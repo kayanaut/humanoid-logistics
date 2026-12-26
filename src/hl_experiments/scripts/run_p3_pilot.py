@@ -25,6 +25,7 @@ import signal
 import subprocess
 import time
 
+from p3_profiles import PROFILES, RELEASING
 import psutil
 
 
@@ -145,7 +146,7 @@ def run_trial(index, args):
         'ros2', 'run', 'hl_experiments', 'p3_command_sequence.py', '--profile', args.profile,
         '--output', str(folder / 'commands.csv'), '--ready-timeout', str(args.ready_timeout),
     ]
-    if args.profile in ('pilot', 'velocity_step', 'velocity_ramp', 'turn_step'):
+    if args.profile in RELEASING:
         sequence_command.append('--require-support')
     sequence_command.extend(['--ros-args', '-p', 'use_sim_time:=true'])
     with command_log.open('w') as command_stream:
@@ -228,8 +229,7 @@ def run_trial(index, args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trials', type=int, default=3)
-    parser.add_argument('--profile', choices=('pilot', 'reference', 'velocity_step',
-                                              'velocity_ramp', 'turn_step'), default='pilot')
+    parser.add_argument('--profile', choices=tuple(PROFILES), default='pilot')
     parser.add_argument('--output', type=pathlib.Path,
                         default=pathlib.Path('data/p3/pilot'))
     parser.add_argument('--domain-base', type=int, default=100)
@@ -248,7 +248,9 @@ def main(argv=None):
     args.launch_args = {}
     for item in args.launch_arg:
         name, separator, value = item.partition('=')
-        if not separator or not name or not value or name in args.launch_args:
+        # ros2 launch ignores a name it does not know, such as 'posture:' from 'posture:=x'.
+        if (not separator or not name or name.endswith(':') or not value
+                or name in args.launch_args):
             parser.error(f'invalid or duplicate --launch-arg: {item!r}')
         args.launch_args[name] = value
     args.output.mkdir(parents=True, exist_ok=True)

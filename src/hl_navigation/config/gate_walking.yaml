@@ -1,0 +1,11 @@
+# The velocity gate of the walking robot. These values replace the node's defaults, which the planar
+# base keeps.
+hl_cmd_vel_gate:
+  ros__parameters:
+    # While the robot holds a box: m/s forward, m/s sideways, rad/s. The walking policy did not step
+    # sideways from a standstill at 0.15 m/s or less (docs/performance/p4_payload.md).
+    max_velocity_holding: [0.3, 0.2, 0.4]
+    # The policy sometimes walks on under a zero command. If the robot still moves faster than
+    # brake_speed [m/s] once its command has been zero for brake_delay [s], the gate pushes back.
+    brake_speed: 0.12
+    brake_delay: 1.0

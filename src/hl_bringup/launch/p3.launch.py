@@ -30,6 +30,8 @@ DEFAULTS = {
     'camera': 'false',
     'lidar': 'false',
     'posture': 'p3_walk',
+    'payload_mass': '0.0',
+    'payload_hands': 'both',
     'record': 'true',
     'record_profile': 'p3',
     'record_label': 'p3_pilot',

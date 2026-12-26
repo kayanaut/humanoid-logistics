@@ -25,7 +25,7 @@ import sys
 import time
 
 from geometry_msgs.msg import Twist, TwistStamped
-from p3_profiles import PROFILES, stage_at
+from p3_profiles import LATERAL_M_S, PROFILES, RELEASING, stage_at
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -50,8 +50,7 @@ class CommandSequence(Node):
         super().__init__('p3_command_sequence')
         self.profile = profile
         self.schedule = PROFILES[profile]
-        self.requires_support_release = profile in (
-            'pilot', 'velocity_step', 'velocity_ramp', 'turn_step')
+        self.requires_support_release = profile in RELEASING
         self.output = pathlib.Path(output)
         self.require_support = require_support
         self.ready_timeout = ready_timeout
@@ -67,9 +66,7 @@ class CommandSequence(Node):
         self.profile_start_sim_ns = None
         self.imu_ready = False
         self.joints_ready = False
-        self.policy_ready = profile not in (
-            'pilot', 'velocity_step', 'velocity_ramp', 'turn_step') and \
-            not enable_nvidia_policy
+        self.policy_ready = profile not in RELEASING and not enable_nvidia_policy
         # Gazebo Sim 8 attaches DetachableJoint by default and publishes state on transitions.
         self.support_attached = require_support
         self.support_released = False
@@ -261,19 +258,18 @@ class CommandSequence(Node):
             self.destroy_node()
             rclpy.shutdown()
             return
-        self.publish(vx, 0.0, wz, now)
+        vy = LATERAL_M_S.get(stage, 0.0)
+        self.publish(vx, vy, wz, now)
         self.last_command = (vx, wz)
         self.writer.writerow([
-            f'{elapsed_since_ready:.3f}', f'{elapsed_wall:.3f}', stage, vx, 0.0, wz,
+            f'{elapsed_since_ready:.3f}', f'{elapsed_wall:.3f}', stage, vx, vy, wz,
             self.support_attached])
         self.stream.flush()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=('reference', 'pilot', 'velocity_step',
-                                              'velocity_ramp', 'turn_step'),
-                        default='reference')
+    parser.add_argument('--profile', choices=tuple(PROFILES), default='reference')
     parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('p3_commands.csv'))
     parser.add_argument('--require-support', action='store_true')
     parser.add_argument('--direct-cmd-vel', action='store_true',

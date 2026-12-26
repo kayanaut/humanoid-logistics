@@ -21,8 +21,12 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from p3_course import (  # noqa: E402, I100, I101
     DEFAULT_COURSE, course_summary, first_message_time, LIDAR_TIMEOUT_S, spread)
+from p3_profiles import ENVELOPE, LATERAL_M_S  # noqa: E402, I100
+import run_p3_pilot  # noqa: E402, I100
 from run_p3_navigation import (  # noqa: E402, I100, I101
     arrival_errors, evaluate_course_gate, evaluate_station_gate, p3_launch_command)
+from run_p3_payload_sweep import (  # noqa: E402, I100
+    COMMANDS, condition_row, conditions, pilot_arguments, response)
 
 
 def test_course_gate_requires_all_frozen_course_criteria():
@@ -101,7 +105,8 @@ def test_spread_skips_trials_that_never_reported_a_time():
 def trial_arguments(**changes):
     values = {'camera': False, 'camera_rate': 10.0, 'record_profile': 'p3',
               'state_estimator': 'ekf', 'localization': 'amcl', 'mission': True,
-              'domain_id': 140, 'foot_contact_radius_m': None}
+              'domain_id': 140, 'foot_contact_radius_m': None, 'posture': 'p3_walk',
+              'payload_mass': 0.0}
     return SimpleNamespace(**{**values, **changes})
 
 
@@ -120,3 +125,88 @@ def test_a_demo_turns_the_camera_on_and_records_the_demo_profile():
     assert 'camera_rate:=10.0' in command
     assert any(item.startswith('world:=') and item.endswith('/worlds/p3_demo.sdf')
                for item in command)
+
+
+def test_a_payload_trial_passes_the_posture_and_the_mass_to_the_launch():
+    args = trial_arguments(posture='carry', payload_mass=1.5)
+
+    command = p3_launch_command(args, 500, pathlib.Path('out'))
+
+    assert 'posture:=carry' in command
+    assert 'payload_mass:=1.5' in command
+
+
+def test_the_sweep_walks_the_gate_posture_first_and_then_each_mass():
+    assert conditions([0.0, 2.0]) == [
+        ('walk', 'p3_walk', 0.0), ('carry_0kg', 'carry', 0.0), ('carry_2kg', 'carry', 2.0)]
+    assert conditions([2.0], 'carry_close')[1] == ('carry_close_2kg', 'carry_close', 2.0)
+
+
+def monitor_row(time_s, command, actual, supported='False'):
+    keys = ('cmd_vx_m_s', 'cmd_vy_m_s', 'cmd_wz_rad_s', 'actual_vx_m_s', 'actual_vy_m_s',
+            'actual_wz_rad_s')
+    return {'sim_time_s': str(time_s), 'supported': supported,
+            **{key: str(value) for key, value in zip(keys, (*command, *actual))}}
+
+
+def test_the_response_skips_the_support_and_the_first_seconds_of_each_command():
+    back = (-0.2, 0.0, 0.0)
+    rows = [
+        monitor_row(1.0, (0.0, 0.0, 0.0), (0.9, 0.0, 0.0), supported='True'),
+        monitor_row(10.0, back, (0.9, 0.0, 0.0)),
+        monitor_row(12.0, back, (0.2, 0.0, 0.0)),
+        monitor_row(13.0, back, (0.3, 0.0, 0.0)),
+        monitor_row(20.0, (0.0, 0.2, 0.0), (0.0, 0.9, 0.0)),
+        monitor_row(22.0, (0.0, 0.2, 0.0), (0.0, 0.1, 0.0)),
+    ]
+
+    got = response(rows)
+
+    assert got['backward'] == 0.25
+    assert got['left'] == 0.1
+    assert got['stop'] is None
+
+
+def test_a_sweep_row_takes_the_worst_tilt_and_counts_saturation():
+    results = [
+        {'result': 'complete',
+         'metrics': {'max_abs_roll_rad': 0.1, 'hal_saturated_joint_samples': 2}},
+        {'result': 'fall', 'metrics': {'max_abs_roll_rad': 0.9, 'fall_count': 1,
+                                       'hal_saturated_joint_samples': 3}}]
+
+    row = condition_row('carry_2kg', 2.0, results, [])
+
+    assert (row['completed'], row['falls']) == (1, 1)
+    assert row['max_abs_roll_rad'] == 0.9
+    assert row['max_abs_pitch_rad'] is None
+    assert row['hal_saturated_joint_samples'] == 5
+
+
+def test_the_sweep_judges_every_command_of_the_envelope_profile():
+    judged = [command for command, _ in COMMANDS.values()]
+
+    for _, stage, vx, wz in ENVELOPE:
+        sent = (vx, LATERAL_M_S.get(stage, 0.0), wz)
+        assert sent in judged, stage
+        assert abs(sent[1]) <= 0.2, 'the velocity gate caps sideways speed at 0.2 m/s'
+
+
+def test_the_sweep_passes_launch_names_that_the_p3_launch_declares():
+    argv = pilot_arguments('carry', 2.0, pathlib.Path('out'), 3, 150)
+    passed = dict(argv[i + 1].split('=', 1) for i, item in enumerate(argv)
+                  if item == '--launch-arg')
+    launch = (pathlib.Path(__file__).resolve().parents[2] / 'hl_bringup' / 'launch' /
+              'p3.launch.py').read_text()
+
+    assert passed == {'posture': 'carry', 'payload_mass': '2.0'}
+    for name in passed:
+        assert f"    '{name}': " in launch, name
+
+
+def test_the_pilot_rejects_the_launch_syntax_that_ros2_launch_would_ignore(
+        tmp_path, monkeypatch):
+    monkeypatch.setattr(run_p3_pilot, 'run_trial', lambda *_: pytest.fail('launched'))
+
+    with pytest.raises(SystemExit):
+        run_p3_pilot.main(['--trials', '1', '--output', str(tmp_path),
+                           '--launch-arg', 'posture:=carry'])

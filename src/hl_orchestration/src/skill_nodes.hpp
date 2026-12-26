@@ -550,10 +550,17 @@ public:
   Retreat(const std::string & name, const BT::NodeConfig & config)
   : RosActionNode<Action>(name, config, "/hl/retreat", "APPROACH") {}
 
-  static BT::PortsList providedPorts() {return {BT::InputPort<double>("distance", "m")};}
+  static BT::PortsList providedPorts()
+  {
+    return {BT::InputPort<double>("distance", "m; with 0 the robot stays where it is")};
+  }
 
   BT::NodeStatus onStart() override
   {
+    const auto distance = getInput<double>("distance");
+    if (distance && distance.value() == 0.0) {
+      return BT::NodeStatus::SUCCESS;
+    }
     left_ = -1.0f;
     return RosActionNode<Action>::onStart();
   }

@@ -12,22 +12,23 @@ Behaviour-tree nodes and trees (BehaviorTree.CPP v4) and the mission manager.
 2. `Pick` calls `/hl/manipulation/pick`, with up to 2 attempts.
 3. `Place` calls `/hl/manipulation/place` at the scenario slot, with up to 2 attempts.
 
-`deliver_box` carries the box to the truck and returns. Nav2 serves the three walks:
+`deliver_box` carries the box to the truck and returns. Nav2 serves the three walks. The robot looks for the box from `viewing_distance`, checks it in the truck from `checking_distance`, and turns with it at `station_distance`. The launch reads all three from the scene: 0.5 m each for the planar base; 0.4 m, 0.25 m and 0.7 m for the walking robot:
 
 | Step | Node | Goal |
 |---|---|---|
-| `walk_to_table` | `NavigateToPose` | 0.5 m in front of the pick station |
+| `walk_to_table` | `NavigateToPose` | `viewing_distance` in front of the pick station |
 | `detect_object` | `DetectObject` | box pose from a distance |
 | `approach_box` | `ApproachObject` | pelvis 0.30 m from the measured box |
 | `detect_parked` | `DetectObject` | box pose for the pick |
 | `pick` | `Pick` | box in both hands |
-| `leave_table` | `Retreat` | 0.5 m back, with room to turn |
-| `walk_to_truck` | `NavigateToPose` | 0.5 m in front of the place station |
+| `leave_table` | `Retreat` | `station_distance` back, with room to turn |
+| `walk_to_truck` | `NavigateToPose` | `station_distance` in front of the place station |
 | `approach_slot` | `ApproachObject` | pelvis 0.33 m from the slot |
 | `place` | `Place` | box in its slot |
-| `leave_truck` | `Retreat` | 0.5 m back, where Nav2 can plan again |
+| `leave_truck` | `Retreat` | `checking_distance` back, where the camera sees the slot |
 | `check_delivery` | `IsPlaced` | a new detection within 5 cm of the slot |
 | `lower_arms` | `SetPosture` | arms at home, the shape that Nav2 expects |
+| `clear_truck` | `Retreat` | on to `station_distance`, where Nav2 can plan again; nothing if both are equal |
 | `walk_to_start` | `NavigateToPose` | back at the start |
 
 The stations, the slot and the box come from the scenario record. The node names are the steps in `/hl/mission/status`, and the progress counts them.

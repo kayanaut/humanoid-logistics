@@ -24,8 +24,9 @@ controller_server:
       plugin: nav2_controller::SimpleGoalChecker
       stateful: true
       # 0.10 m stalled the robot 0.124 m from a goal: the last lateral corrections of
-      # 0.04-0.05 m/s fall in the dead zone of the walking policy. 0.15 m plus up to 0.10 m of
-      # localization error stays inside the 0.25 m ground-truth arrival check of the trials.
+      # 0.04-0.05 m/s fall in the dead zone of the walking policy, which cmd_vel_shaper raises.
+      # 0.15 m plus up to 0.10 m of localization error stays inside the 0.25 m ground-truth
+      # arrival check of the trials.
       xy_goal_tolerance: 0.15      # m: the approach skill corrects the rest
       yaw_goal_tolerance: 0.10     # rad
     FollowPath:

@@ -15,6 +15,11 @@ stations:
   start: [0.0, 0.0, 0.0]
   pick: [2.0, 0.0, 0.0]
   place: [0.4, 2.4, 90.0]
+# From a station to where the robot looks for the box on the table, to where it checks the box in the
+# truck, and to where it has room to turn with the box.
+viewing_distance: 0.5
+checking_distance: 0.5
+station_distance: 0.5
 
 table:
   front_x: 0.15
@@ -87,7 +92,6 @@ floor: [-2.0, -2.0, 4.0, 4.5]
 # Obstacles that are not on the map (sim.launch.py obstacles:=N): the first stands between the
 # table and the truck, the second on the way back to the start.
 obstacles:
-  station_distance: 0.5      # m, of the waypoint in front of each station
   along: [0.45, 0.55]        # part of the way
   aside: [-0.15, 0.15]       # m
   size: [[0.25, 0.40], [0.25, 0.40], [0.40, 1.20]]

@@ -1,18 +1,20 @@
 # Most faults came from lost messages and unclean stops, not from the robot's skills
 
-We met 41 problems on the way to the first deliveries and the gate. Seventeen of them concern messages that came late and programs that did not stop cleanly. Wrong models caused eleven more, wrong planning limits six, and our own tools seven.
+We met 47 problems on the way to the first deliveries and the gate. Seventeen of them concern messages that came late and programs that did not stop cleanly. Wrong models caused sixteen more, wrong planning limits seven, and our own tools seven.
 
 | Cause | Problems | What we do now |
 |---|---:|---|
 | [A message came late or never](#ten-faults-a-message-came-late-or-never) | 10 | wait for the data, ask again, or need no answer |
 | [The robot or a program did not stop cleanly](#seven-faults-the-robot-or-a-program-did-not-stop-cleanly) | 7 | finish open work, remember the progress, end after a fixed time |
-| [A model did not match the robot or the physics](#eleven-faults-a-model-did-not-match-the-robot-or-the-physics) | 11 | compare the model with its counterpart in a test |
-| [A planner worked with the wrong limits](#six-faults-a-planner-worked-with-the-wrong-limits) | 6 | take each limit from a measurement |
+| [A model did not match the robot or the physics](#sixteen-faults-a-model-did-not-match-the-robot-or-the-physics) | 16 | compare the model with its counterpart in a test |
+| [A planner worked with the wrong limits](#seven-faults-a-planner-worked-with-the-wrong-limits) | 7 | take each limit from a measurement |
 | [The tools misled us](#seven-surprises-came-from-the-tools-not-from-the-robot) | 7 | check the tool before the robot |
 
 Each entry gives the symptom, the cause and the fix. Within a group, the entries follow the order in which we found them.
 
-**Three causes are still open.** Gazebo sometimes ignores the stop signal, and Fast DDS sometimes blocks while a node deletes itself. Both happen after the mission has ended. Launch or a timer then ends the program by force. The third is the [costmap that keeps an obstacle behind the robot](#p2-a-pallet-that-had-left-stayed-in-the-costmap-behind-the-robot).
+**Five causes are still open.** Two of them stop the walking robot from delivering with AMCL: the [pose error in an almost empty hall](#p4-a-solid-table-on-the-map-pulled-the-robots-pose-towards-it) and a [pick that mixes two poses](#p4-the-pick-mixed-the-true-box-pose-with-the-estimated-robot-pose).
+
+The other three are older. Gazebo sometimes ignores the stop signal, and Fast DDS sometimes blocks while a node deletes itself. Both happen after the mission has ended. Launch or a timer then ends the program by force. The last is the [costmap that keeps an obstacle behind the robot](#p2-a-pallet-that-had-left-stayed-in-the-costmap-behind-the-robot).
 
 ## Ten faults: a message came late or never
 
@@ -124,7 +126,7 @@ A stop can arrive at any moment, also between a request and its answer. The fixe
 - **Cause.** In the last case, the log showed where the node hung: Fast DDS, the middleware below ROS 2, never returned from deleting a service. The blocked call also holds the interpreter lock, so Python could no longer react to a signal.
 - **Fix.** All ten long-running nodes now start and stop through `hl_common`. A timer of the C library ends the process 3 s after the stop signal, even if Python is blocked. `test_node_main.py` blocks a node on purpose. Why Fast DDS blocks is still open.
 
-## Eleven faults: a model did not match the robot or the physics
+## Sixteen faults: a model did not match the robot or the physics
 
 Geometry, joints and gains looked right on their own, but not together. Most of these entries now have a test that compares the two before a simulator starts.
 
@@ -196,7 +198,37 @@ The palms contact 0.06 m above each box centre. The slot centre sits 0.04 m insi
 - **Cause.** The wheels of the truck are visual cylinders of 0.5 m radius. They reach about 0.2 m beyond the deck, and the LiDAR sees them. The map of the hall did not contain them, so the check took them for an obstacle.
 - **Fix.** `furniture()` now lists both wheels, and the check ignores every point that lies on a mapped cell. Two deliveries with two obstacles each passed without a false stop, and a pallet 0.58 m behind the robot still stopped a retreat. `test_navigation.py` skips the outside checks for the wheels, because they overlap the truck.
 
-## Six faults: a planner worked with the wrong limits
+### P4: one walk held both ankles at full torque
+
+- **Symptom.** In a payload sweep, one of 15 runs drifted sideways, and both ankle roll motors stayed at 35 Nm. Its velocity error was 0.268 m/s, while the other 14 runs stayed at or below 0.062 m/s.
+- **Cause.** At start-up, the walking controller records a posture to hold. It read that posture with an index from a longer list, so 13 of 14 joints took another value. Both ankle rolls read past the end of the list, where this run found -3.7×10¹⁹ rad.
+- **Fix.** The controller now looks up each joint by name, and `test_policy_controller.cpp` checks every held value. An E-stop while walking would have held the same wrong posture.
+
+### P4: the odometry counted half of every sidestep
+
+- **Symptom.** A walking run reported arrival 0.28 m from its goal. During its sidestep, the robot moved 0.37 m and the odometry counted 0.15 m.
+- **Cause.** The leg odometry averaged both feet when they were within 3.5 cm in height. A low swinging foot moves forward, so it cancelled the standing foot. Backward distances shrank the same way.
+- **Fix.** Only one foot counts, the lower one in the world. A replay of 18 recordings then gave 100–103% of the true distance in every direction.
+
+### P4: the walking robot could not see the box that it had delivered
+
+- **Symptom.** With the camera, 1 of the first 11 deliveries that started counted as a success. Eight boxes stood within 17 mm of their slots, but the final check did not see them.
+- **Cause.** The waypoints came from the planar robot. The walking robot stands 6 cm lower, so its camera loses a box on the highest truck deck beyond 0.67 m instead of 0.82 m. A first change to 0.7 m, made for more room to turn, moved the robot even farther away.
+- **Fix.** The mission has separate distances to look, to check and to turn. `test_navigation.py` computes the camera's view and compares it with these distances.
+
+### P4: a solid table on the map pulled the robot's pose towards it
+
+- **Symptom.** With AMCL, none of the first six deliveries succeeded. The odometry stayed within 6 cm of the truth, but the localized pose was off by 8 to 12 cm at the pick and by up to 24 cm later.
+- **Cause.** AMCL scores a scan point by its distance to the nearest occupied cell. The map showed the table and the truck as solid blocks, so a point deep inside them scored as well as one on the edge.
+- **Fix.** AMCL gets a map with furniture outlines around unknown cells. An offline check of an ideal scan found the equally good poses within 4 cm, instead of up to 16 cm. In Gazebo, this was not enough: the pose was still off by 5 to 14 cm at the pick, so the fault stays open.
+
+### P4: the pick mixed the true box pose with the estimated robot pose
+
+- **Symptom.** With AMCL, the robot grasped and lifted the box in five of six runs, but could not draw it towards the torso. It then backed away from the box in its own hands, twice for 9 to 10 m.
+- **Cause.** After the grasp, the pick takes the box pose from the simulator and the robot pose from AMCL, so AMCL's error looks like a shifted box. The mission then repeats the approach without asking whether the robot already holds the box.
+- **Fix.** Still open. An offline replay confirms the cause: all five moves fail with the mixed pose and succeed with the true one.
+
+## Seven faults: a planner worked with the wrong limits
 
 The planners did what their settings allowed. The limits now come from measurements: the width of the robot, the settling time of the wrist and the effort of a successful search.
 
@@ -236,6 +268,12 @@ The planners did what their settings allowed. The limits now come from measureme
 - **Symptom.** In the fault `retreat_blocked_briefly`, a pallet stood behind the robot for a short time and then left. In seeds 2 to 4, the robot then planned no way home and ended with "no free path (208)". In seed 1, the mission ran until its limit of 244 s without a result from the action.
 - **Cause.** The LiDAR looks forward, so no ray shows that the space behind the robot is free again. The costmap keeps the pallet. We have not found why the mission in seed 1 produced no result.
 - **Fix.** None yet. We dropped the variant and kept `retreat_blocked`, where the pallet stays and the robot ends standing still. The limit stands in the [recovery report](performance/p2_recovery.md#limits).
+
+### P4: the loaded robot stood beside its goal and waited
+
+- **Symptom.** With a 2 kg box, the robot stood beside a waypoint for 45–51 s in two of three course runs. One run gave up.
+- **Cause.** Nav2 asked for 0.02–0.08 m/s sideways. The walking policy does not step from a standstill at 0.15 m/s or less, and Nav2's own limit is 0.15 m/s.
+- **Fix.** `cmd_vel_shaper.py` raises a lone sideways command to 0.2 m/s, as it already did for forward and turn commands.
 
 ## Seven surprises came from the tools, not from the robot
 
@@ -282,3 +320,15 @@ The viewer, a test and the laptop gave a wrong picture of a working robot. Check
 - **Symptom.** `scripts/demo.sh` ended with "invalid MCAP: recording identity mismatch", although the mission had succeeded and the recording was complete.
 - **Cause.** The campaign runner audits each recording against the profile of the mission, and the demo records more topics under its own profile.
 - **Fix.** The script ignores the audit result and prints the mission state from the report. The campaigns keep their strict audit.
+
+### P4: the walking approach repeated steps that never happened
+
+- **Symptom.** The approach stood 2 cm past its goal, or 6° off its heading, and timed out after 90 s.
+- **Cause.** A backward or turn command under 1 s often only moved the pelvis, which then sprang back. The planar skills rely on such small corrections.
+- **Fix.** The law corrects a miss only with a new run-up of at least 0.3 m.
+
+### P4: the box footprint trapped the walking robot
+
+- **Symptom.** With a box, the first walking delivery never left the table, and the second stalled at the truck. Nav2 reported that the controller's patience was exceeded.
+- **Cause.** The holding footprint reached 54 cm ahead, for a box that the planar robot holds far out. The walking robot tucks the box in and needs the room.
+- **Fix.** A walking robot's holding footprint reaches 45 cm ahead.

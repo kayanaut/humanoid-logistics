@@ -33,6 +33,17 @@ FOOTPRINT = {
               (0.30, 0.46)),
 }
 
+# A walking robot tucks the lifted box in: box and hands reach 0.38 m ahead, not 0.48 m. With the
+# longer shape, Nav2 found no way off the table that the robot had just stepped back from.
+TUCKED = ((0.45, 0.24), (0.45, -0.24), (0.30, -0.46), (-0.20, -0.46), (-0.20, 0.46),
+          (0.30, 0.46))
+
+
+def footprint(arms, walking=False):
+    """Return the corners for Nav2, or None while the robot must not drive."""
+    return TUCKED if walking and arms == HOLDING else FOOTPRINT.get(arms)
+
+
 # Volumes whose returns belong to the robot: (x_min, x_max, y_min, y_max, z_min, z_max)
 LEGS_AND_TORSO = (-0.25, 0.25, -0.30, 0.30, 0.02, 1.60)
 # The head LiDAR sees a narrow pelvis-front lip outside the main torso box. Walking lowers its

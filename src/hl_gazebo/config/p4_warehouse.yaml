@@ -1,0 +1,16 @@
+# The P2 warehouse for the walking robot (P4). A seed draws the same table, truck, slot and box as in
+# p2_warehouse; only the values below differ.
+
+extends: p2_warehouse
+
+# The walking robot parks less exactly than the planar base, so it turns farther from the furniture.
+# It also walks 6 cm lower, so its camera loses the box earlier: 0.93 m ahead of the pelvis on the
+# table and 0.67 m on the highest truck deck (hl_navigation test_navigation.py).
+viewing_distance: 0.40   # m
+checking_distance: 0.25  # m
+station_distance: 0.7    # m
+
+box:
+  # The grasp assist hangs the whole box on the right wrist, and 2 kg keeps the wrist pitch motor at
+  # its 5 Nm limit (docs/performance/p4_delivery.md). The 2 kg target needs a grip with both hands.
+  mass: [0.5, 1.0]       # kg

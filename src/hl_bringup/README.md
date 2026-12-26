@@ -29,6 +29,8 @@ The launch starts `gz sim` directly, not through `ros_gz_sim`'s shell wrapper. T
 | `armature` | `true` | rotor armature in the link inertias |
 | `pelvis_height` | empty | weld height [m]; empty uses `hl_description/config/postures.yaml` |
 | `cm_rate` | 500 Hz | `controller_manager` update rate |
+| `payload_mass` | 0 kg | box fixed in the hands; needs `posture:=carry` or `carry_close`, which also loads the stiff arm gains |
+| `payload_hands` | `both` | `right` puts this box on the right wrist only |
 | `foxglove` | `true` | start `foxglove_bridge` (`hl_monitoring`) |
 | `record`, `record_label` | `false`, `sim` | record an MCAP trial with `hl_monitoring/scripts/record_trial.py` |
 

@@ -22,6 +22,7 @@ clock; the tests pass a fake one.
 TRAJECTORY = 'upper_body_trajectory_controller'
 FREEZE = ('arms_freeze_controller', 'waist_yaw_freeze_controller')
 LEGS = 'legs_freeze_controller'
+POLICY = 'policy_controller'
 BASE = 'planar_base_controller'
 BASE_STANDING = 0.01  # m/s or rad/s: a faster base still moves
 
@@ -36,19 +37,22 @@ CAMERA, LIDAR = 'camera', 'LiDAR'
 REPORTED = (CAMERA, LIDAR)
 
 
-def controller_fault(states, planar=False):
+def controller_fault(states, planar=False, walking=False):
     """
     Return why the controller set is unsafe, or None.
 
-    `states` maps controller names to their lifecycle state. The legs must stay frozen, and
-    at least one upper-body owner (trajectory or freeze controllers) must be active. On the
-    planar base, the base controller must be active: it holds the robot in place.
+    `states` maps controller names to their lifecycle state. The legs need an owner: the freeze
+    controller, or the walking policy on a walking robot. At least one upper-body owner
+    (trajectory or freeze controllers) must be active. On the planar base, the base controller
+    must be active: it holds the robot in place.
     """
     if states is None:
         return 'controller_manager list_controllers returned no response'
-    for name in (LEGS, BASE) if planar else (LEGS,):
-        if states.get(name) != 'active':
-            return f'{name} is not active'
+    legs = (POLICY, LEGS) if walking else (LEGS,)
+    if not any(states.get(name) == 'active' for name in legs):
+        return f'{legs[0]} is not active'
+    if planar and states.get(BASE) != 'active':
+        return f'{BASE} is not active'
     if not any(states.get(name) == 'active' for name in (TRAJECTORY, *FREEZE)):
         return 'no active upper-body controller'
     return None

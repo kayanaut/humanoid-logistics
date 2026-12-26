@@ -147,6 +147,8 @@ def p3_launch_command(args, seed, folder):
         f'localization:={args.localization}',
         'record:=true', f'record_profile:={args.record_profile}',
         'station_mission:=' + str(args.mission).lower(),
+        f'posture:={args.posture}',
+        f'payload_mass:={args.payload_mass}',
         f'seed:={seed}',
         f'record_label:=p3_nav_{args.domain_id}',
         f'record_output:={folder / "bags"}',
@@ -249,6 +251,8 @@ def run_trial(args, trial_index=0):
         'state_estimator': args.state_estimator,
         'localization': args.localization,
         'foot_contact_radius_m': args.foot_contact_radius_m,
+        'posture': args.posture,
+        'payload_mass_kg': args.payload_mass,
         'wall_start_utc': start_utc,
         'startup_wall_s': ready.get('startup_wall_s'),
         'lidar_first_wall_s': navigation_result.get(
@@ -293,6 +297,12 @@ def main(argv=None):
                         help='Seed for the first fresh trial; later trials increment it')
     parser.add_argument('--foot-contact-radius-m', type=float,
                         help='Override the P3 foot contact radius for a matched dynamics trial')
+    parser.add_argument('--posture', choices=('p3_walk', 'carry', 'carry_close'),
+                        default='p3_walk',
+                        help='arm posture: as in Gate 3, carrying as the delivery does, or with '
+                             'the box close to the torso')
+    parser.add_argument('--payload-mass', type=float, default=0.0, metavar='KG',
+                        help='mass of a box fixed in the hands; needs a carry posture')
     parser.add_argument('--camera', action='store_true',
                         help='Record the head camera for a demo; gate campaigns run without it')
     parser.add_argument('--camera-rate', type=float, default=10.0,
@@ -315,6 +325,8 @@ def main(argv=None):
         parser.error('--domain-id plus --trials exceeds the supported ROS domain range')
     if args.mission and args.waypoint:
         parser.error('--mission uses the P3 station route and cannot take --waypoint')
+    if args.payload_mass < 0.0 or (args.payload_mass > 0.0 and args.posture == 'p3_walk'):
+        parser.error('--payload-mass must be zero, or positive with a carry posture')
     if args.foot_contact_radius_m is not None and args.foot_contact_radius_m <= 0.0:
         parser.error('--foot-contact-radius-m must be positive')
     course = tuple(parse_waypoint(item) for item in args.waypoint) if args.waypoint else (

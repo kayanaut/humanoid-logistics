@@ -30,7 +30,6 @@ from hl_gazebo import scenario  # noqa: E402, I100
 CONFIG = scenario.load_config('p2_warehouse', PACKAGE)
 CELL, BOXES = CONFIG
 SEEDS = range(1000)
-STATION_DISTANCE = 0.5   # m, station_distance of the mission manager
 TURNING_RADIUS = 0.50    # m, robot with a box held 0.30 m ahead: hypot(0.45, 0.20)
 
 
@@ -70,10 +69,24 @@ def test_start_pose_comes_from_the_scenario(samples):
     assert samples[0].name == 'p2_warehouse'
 
 
-def waypoints():
+def test_the_walking_robot_gets_the_same_scenes_with_lighter_boxes(samples):
+    walking = scenario.load_config('p4_warehouse', PACKAGE)
+    assert walking[0]['station_distance'] > CELL['station_distance']
+    changed = dict.fromkeys(
+        ('name', 'viewing_distance', 'checking_distance', 'station_distance', 'box'))
+    assert {**walking[0], **changed} == {**CELL, **changed}
+    for record in samples[:100]:
+        lighter = scenario.sample(record.seed, walking)
+        assert lighter.name == 'p4_warehouse'
+        assert 0.5 <= lighter.box.mass <= 1.0
+        lighter.name, lighter.box.mass = record.name, record.box.mass
+        assert lighter == record
+
+
+def waypoints(distance=CELL['station_distance']):
     """Return the corner points of the mission: start, in front of the table and of the truck."""
     start, pick, place = scenario.station_poses(CELL)
-    fronts = [(s[0] - STATION_DISTANCE * math.cos(s[2]), s[1] - STATION_DISTANCE * math.sin(s[2]))
+    fronts = [(s[0] - distance * math.cos(s[2]), s[1] - distance * math.sin(s[2]))
               for s in (pick, place)]
     return [(start[0], start[1]), *fronts], (pick, place)
 
@@ -85,9 +98,11 @@ def distance_to_furniture(point, station, y_bounds, depth):
                       max(y_bounds[0] - y, y - y_bounds[1], 0.0))
 
 
-def test_there_is_room_to_turn_with_a_box_on_every_direct_way():
+@pytest.mark.parametrize('scene', ['p2_warehouse', 'p4_warehouse'])
+def test_there_is_room_to_turn_with_a_box_on_every_direct_way(scene):
     """Without obstacles Nav2 has an easy task: the straight line between two stations is free."""
-    corners, (pick, place) = waypoints()
+    corners, (pick, place) = waypoints(
+        scenario.load_config(scene, PACKAGE)[0]['station_distance'])
     table, truck = CELL['table'], CELL['shelf']
     assert truck['front_x'] == table['front_x']
     for (ax, ay), (bx, by) in zip(corners, corners[1:]):

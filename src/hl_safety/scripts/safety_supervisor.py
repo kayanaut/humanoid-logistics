@@ -57,6 +57,7 @@ class SafetySupervisor(Node):
         self.declare_parameter('startup_grace', 10.0)
         self.declare_parameter('locomotion_mode', 'pinned')
         self.planar = self.get_parameter('locomotion_mode').value == 'planar'
+        self.walking = self.get_parameter('locomotion_mode').value == 'dynamic'
         self.period = float(self.get_parameter('watchdog_period').value)
         self.watchdog = Watchdog(time.monotonic(),
                                  float(self.get_parameter('joint_state_timeout').value),
@@ -163,7 +164,7 @@ class SafetySupervisor(Node):
             response = future.result()
             states = None if response is None else {
                 controller.name: controller.state for controller in response.controller}
-            fault = controller_fault(states, self.planar)
+            fault = controller_fault(states, self.planar, self.walking)
             if fault:
                 self._engage(fault)
 

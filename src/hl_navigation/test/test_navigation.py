@@ -21,6 +21,7 @@ from ament_index_python.packages import get_package_share_directory
 from hl_gazebo import scenario
 from hl_manipulation import robot_model
 import numpy as np
+import pinocchio
 import pytest
 import yaml
 
@@ -31,6 +32,8 @@ from hl_navigation import floor_map, robot_body  # noqa: E402, I100
 
 NAV2 = yaml.safe_load((PACKAGE / 'config' / 'nav2.yaml').read_text())
 WAREHOUSE = scenario.load_config('p2_warehouse')
+P3_GOAL_TOLERANCE = yaml.safe_load((PACKAGE / 'config' / 'nav2_p3.yaml').read_text())[
+    'controller_server']['ros__parameters']['goal']['xy_goal_tolerance']
 
 
 def parameters(node):
@@ -86,6 +89,53 @@ def test_the_map_shows_the_furniture_where_it_stands(tmp_path):
     assert (255 - floor_map.MARK) / 255 < info['free_thresh']
 
 
+def test_a_hollow_map_keeps_the_outline_and_hides_the_inside():
+    record = scenario.sample(0, WAREHOUSE)
+    furniture, bounds = scenario.furniture(WAREHOUSE, record), WAREHOUSE[0]['floor']
+    solid = floor_map.draw(bounds, furniture)
+    hollow = floor_map.draw(bounds, furniture, hollow=True)
+    changed = solid != hollow
+    assert (solid[changed] == floor_map.OCCUPIED).all()
+    assert (hollow[changed] == floor_map.UNKNOWN).all()
+    # No free cell touches an unknown one, so the outline is closed.
+    free = np.pad(hollow == floor_map.FREE, 1)
+    beside_free = free[:-2, 1:-1] | free[2:, 1:-1] | free[1:-1, :-2] | free[1:-1, 2:]
+    assert not (beside_free & (hollow == floor_map.UNKNOWN)).any()
+    assert 0.25 < (255 - floor_map.UNKNOWN) / 255 < 0.65   # thresholds of floor_map.write
+
+
+# -- the robot at its waypoints ----------------------------------------------------------------
+def farthest_view(box_z, pelvis_z):
+    """Return how far ahead of the pelvis the camera still sees the whole marker on a box front."""
+    body = robot_model.robot_collision()
+    pinocchio.framesForwardKinematics(
+        body.model, body.data, body.configuration(robot_model.posture('home')))
+    pelvis, camera = (body.data.oMf[body.model.getFrameId(name)]
+                      for name in ('pelvis', 'd435_link'))
+    camera = pelvis.inverse() * camera
+    vertical = math.tan(1.2043 / 2) * 480 / 640           # g1_sensors.gazebo.xacro
+    top = np.array([0.0, 0.0, box_z + 0.05 - pelvis_z])   # of a marker 0.10 m high
+    seen = 0.0
+    for ahead in np.arange(0.4, 1.2, 0.01):
+        top[0] = ahead - 0.10                             # the front of a box 0.20 m deep
+        x, _, z = camera.rotation.T @ (top - camera.translation)
+        if x > 0.0 and z < vertical * x:
+            seen = ahead
+    return seen
+
+
+def test_the_walking_robot_sees_the_box_from_its_waypoints():
+    """Camera runs on seeds 12 to 23 lost the box, because the robot stood too far away."""
+    cell, boxes = scenario.load_config('p4_warehouse')
+    pelvis_z = 0.72                                       # m, 1 cm below the standing robot
+    height = max(kind['size'][2] for kind in boxes['types'].values())
+    farthest = max(cell['box']['x']) + cell['viewing_distance'] + P3_GOAL_TOLERANCE
+    assert farthest < farthest_view(max(cell['table']['top_height']) + height / 2, pelvis_z)
+    slot = max(slot['x'] for slot in cell['shelf']['slots']) + 0.04     # parked 4 cm short
+    assert slot + cell['checking_distance'] < farthest_view(
+        max(cell['shelf']['top_height']) + height / 2, pelvis_z)
+
+
 # -- the robot in the LiDAR cloud ------------------------------------------------------------
 @pytest.mark.parametrize('point, home, holding, reaching', [
     ((0.22, 0.35, 1.06), False, False, False),    # a hand at home
@@ -125,6 +175,26 @@ def test_the_footprint_covers_every_box_in_the_hands():
                     corner = (x + math.cos(yaw) * dx - math.sin(yaw) * dy,
                               math.sin(yaw) * dx + math.cos(yaw) * dy)
                     assert inside(corner, robot_body.FOOTPRINT['holding']), (name, corner)
+
+
+def test_the_walking_footprint_covers_every_box_that_the_robot_has_tucked_in():
+    """The walking pick pulls the box back to 0.24 m ahead of the pelvis."""
+    cell, boxes = WAREHOUSE
+    corners = robot_body.footprint('holding', walking=True)
+    for name in cell['box']['types']:
+        length, width, _ = boxes['types'][name]['size']
+        for yaw in map(math.radians, cell['box']['yaw']):
+            for ahead, aside in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                dx, dy = ahead * length / 2.0, aside * width / 2.0
+                corner = (0.24 + math.cos(yaw) * dx - math.sin(yaw) * dy,
+                          math.sin(yaw) * dx + math.cos(yaw) * dy)
+                assert inside(corner, corners), (name, corner)
+
+
+def test_only_a_held_box_changes_the_footprint_of_a_walking_robot():
+    for arms in ('home', 'holding', 'reaching'):
+        assert robot_body.footprint(arms) == robot_body.FOOTPRINT.get(arms)
+    assert robot_body.footprint('home', walking=True) == robot_body.FOOTPRINT['home']
 
 
 # -- configuration ---------------------------------------------------------------------------

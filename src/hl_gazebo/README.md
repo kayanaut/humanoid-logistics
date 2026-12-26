@@ -38,6 +38,8 @@ The robot spawns in the posture `robot_posture: home` (hl_description `config/po
 
     ros2 launch hl_bringup p2.launch.py seed:=7
 
+`config/p4_warehouse.yaml` gives the walking robot the same scenes with three changes. Its boxes weigh 0.5 to 1.0 kg instead of 0.5 to 2.0 kg, because one wrist holds the whole box. With the box, it keeps 0.7 m to the stations instead of 0.5 m. It looks for the box from 0.4 m and checks it in the truck from 0.25 m, because its camera walks 6 cm lower.
+
 Three launch arguments make the hall harder. None of them changes the box, the slot or the deck height of a seed:
 
 | Argument | Effect |

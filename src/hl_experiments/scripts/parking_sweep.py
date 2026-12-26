@@ -91,6 +91,7 @@ class Trial:
         self.planner = _context['planner']
         self.size = np.array(size)
         self.lift = options['lift']
+        self.carry_x = options['carry_x']
         pose = pin.SE3(np.eye(3), np.array([
             DECK_FRONT + deck[0] / 2.0, 0.0, surface - DECK_THICKNESS / 2.0]))
         self.furniture = [Obstacle('deck', np.array([*deck, DECK_THICKNESS]),
@@ -134,6 +135,10 @@ class Trial:
         lifted = box_local.copy()
         lifted.translation[2] += self.lift
         q = self.move_box('lift', lifted, q, palms, attached, max_reseeds=MAX_RESEEDS)
+        if self.carry_x:
+            tucked = lifted.copy()
+            tucked.translation[0] = min(tucked.translation[0], self.carry_x)
+            q = self.move_box('tuck', tucked, q, palms, attached, max_reseeds=MAX_RESEEDS)
         return q, palms, attached
 
     def move_box(self, stage, box_local, q, palms, attached, center=None, **options):
@@ -156,13 +161,21 @@ class Trial:
         self.check('retreat', q)
 
 
+def standing_at(x, y, yaw, pelvis_height):
+    """Return the pelvis pose at (x, y, yaw); a walking robot stands lower than a welded one."""
+    base = robot_model.base_at(x, y, yaw)
+    if pelvis_height is not None:
+        base.translation[2] = pelvis_height
+    return base
+
+
 def run_sample(sample):
     started = time.monotonic()
     skill, kind, box_yaw, x, y, yaw, surface, options = sample
     size = [float(v) for v in _context['config'][1]['types'][kind]['size']]
     row = dict(zip(FIELDS, (skill, kind, box_yaw, x, y, yaw, surface)))
-    base = robot_model.base_at(x, y, math.radians(yaw))
-    nominal = robot_model.base_at(0.0, 0.0, 0.0)
+    base = standing_at(x, y, math.radians(yaw), options['pelvis_height'])
+    nominal = standing_at(0.0, 0.0, 0.0, options['pelvis_height'])
     table_top = surface if skill == 'pick' else 0.75
     height = table_top + size[2] / 2.0
     box = pin.SE3(pin.rpy.rpyToMatrix(0.0, 0.0, math.radians(box_yaw)),
@@ -192,7 +205,8 @@ def grid(args):
     axes = [cell['box']['types'] if not args.boxes else args.boxes,
             args.box_yaw, args.x, args.y, args.yaw, args.surface]
     options = {'box_x': args.box_x, 'slot_x': args.slot_x, 'deck': args.deck,
-               'lift': args.lift}
+               'lift': args.lift, 'pelvis_height': args.pelvis_height,
+               'carry_x': args.carry_x}
     return [(args.skill, kind, box_yaw, x, y, yaw, surface, options)
             for kind, box_yaw, x, y, yaw, surface in itertools.product(*axes)]
 
@@ -221,6 +235,10 @@ def main():
                         help='lift_m of manipulation_server.py [m]')
     parser.add_argument('--deck', type=values, default=[0.6, 1.0],
                         help='depth,width of the table or shelf [m]')
+    parser.add_argument('--pelvis-height', type=float,
+                        help='m; default: the pinned robot. Walking robot at rest: 0.73')
+    parser.add_argument('--carry-x', type=float, default=0.0,
+                        help='m; also pull the lifted box back to this distance ahead')
     parser.add_argument('--boxes', nargs='*')
     parser.add_argument('--workers', type=int, default=os.cpu_count())
     parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('build/parking'))

@@ -40,7 +40,7 @@ from geometry_msgs.msg import TwistStamped
 from hl_common.node_main import run
 from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap
 from hl_locomotion_skills.motion_laws import (
-    Approach, in_frame, Retreat as RetreatLaw, STOPPED)
+    Approach, in_frame, Retreat as RetreatLaw, STOPPED, WalkBack, WalkIn)
 from hl_msgs.action import ApproachObject, Retreat
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
@@ -98,6 +98,8 @@ class LocomotionServer(Node):
         self.approach_timeout = self.declare_parameter('approach_timeout', 30.0).value
         self.object_timeout = self.declare_parameter('object_timeout', 2.0).value
         self.clearance_check = self.declare_parameter('clearance_check', True).value
+        # A walking robot ignores small commands, so its skills stop early instead of creeping.
+        self.walking = self.declare_parameter('walking', False).value
         self.callbacks = ReentrantCallbackGroup()
         self.odometry = None
         self.odometry_arrived = threading.Condition()
@@ -152,7 +154,9 @@ class LocomotionServer(Node):
     def _on_map(self, msg):
         grid = np.array(msg.data, dtype=np.int8).reshape(msg.info.height, msg.info.width)
         origin = msg.info.origin.position
-        self.static_map = StaticMap(grid >= 65, msg.info.resolution, (origin.x, origin.y))
+        # Unknown cells lie only inside furniture (hl_navigation floor_map.py).
+        self.static_map = StaticMap(
+            (grid >= 65) | (grid < 0), msg.info.resolution, (origin.x, origin.y))
 
     def _on_cloud(self, cloud):
         """Keep the latest cloud in the base frame, without the points on the map's furniture."""
@@ -305,7 +309,7 @@ class LocomotionServer(Node):
             self._check_frame(request.target_pose)
             if not 0.2 <= request.standoff <= 1.5:
                 raise SkillError('standoff must be between 0.2 and 1.5 m')
-            law = Approach(request.heading, request.standoff)
+            law = (WalkIn if self.walking else Approach)(request.heading, request.standoff)
             point = request.target_pose.pose.position
             state = {'target': (point.x, point.y), 'started': None}
 
@@ -317,15 +321,20 @@ class LocomotionServer(Node):
                         state['target'] = target
                     elif now - max(seen or 0.0, state['started']) > self.object_timeout:
                         raise SkillError(f'{request.object_id} is out of sight')
+                if self.walking:
+                    return law.step(pose, state['target'], now)
                 return law.step(pose, state['target'])
 
             def report(pose):
                 error = law.parking_error(pose, state['target'])
                 handle.publish_feedback(ApproachObject.Feedback(
                     stage='approach', distance=math.hypot(error[0], error[1])))
-            pose = self._walk(
-                handle, step, lambda pose: law.parking_error(pose, state['target'])[:2],
-                self.approach_timeout, every(10, report))
+
+            def remaining(pose):
+                if self.walking:
+                    return law.remaining(pose, state['target'])
+                return law.parking_error(pose, state['target'])[:2]
+            pose = self._walk(handle, step, remaining, self.approach_timeout, every(10, report))
             error = law.parking_error(pose, state['target'])
             # The result tells where the robot stands, not what is left to walk.
             result.distance_error, result.lateral_error, result.heading_error = (
@@ -346,7 +355,8 @@ class LocomotionServer(Node):
             distance = handle.request.distance
             if not 0.0 < distance <= 1.5:
                 raise SkillError('the retreat distance must be between 0 and 1.5 m')
-            law = RetreatLaw(self._pose(self._next_odometry()), distance)
+            law = (WalkBack if self.walking else RetreatLaw)(
+                self._pose(self._next_odometry()), distance)
 
             def report(pose):
                 handle.publish_feedback(Retreat.Feedback(distance=distance - law.walked(pose)))

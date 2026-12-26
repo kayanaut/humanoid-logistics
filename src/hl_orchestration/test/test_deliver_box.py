@@ -41,6 +41,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mission_mocks import MissionTestCase, Mocks  # noqa: E402, I100
 
 SLOT = (0.4, 2.73, 0.9)
+# m, not the default, so that the tests see where each one goes.
+VIEWING_DISTANCE, CHECKING_DISTANCE, STATION_DISTANCE = 0.45, 0.4, 0.7
 SCENARIO = (
     'seed: 0\nstart_pose: [-0.2, 0.1, 0.0]\n'
     'pick_station: [2.0, 0.0, 0.0]\nplace_station: [0.4, 2.4, 1.570796]\n'
@@ -50,14 +52,17 @@ BOX_ON_TABLE = (2.31, 0.1, 0.85)
 ALWAYS = range(100)
 STEPS = ['walk_to_table', 'detect_object', 'approach_box', 'detect_parked', 'pick', 'leave_table',
          'walk_to_truck', 'approach_slot', 'place', 'leave_truck', 'check_delivery', 'lower_arms',
-         'walk_to_start']
+         'clear_truck', 'walk_to_start']
 
 
 @pytest.mark.launch_test
 def generate_test_description():
     return LaunchDescription([
         LaunchNode(package='hl_orchestration', executable='mission_manager', output='screen',
-                   parameters=[{'bt_xml': 'deliver_box', 'groot_enabled': False}]),
+                   parameters=[{'bt_xml': 'deliver_box', 'groot_enabled': False,
+                                'viewing_distance': VIEWING_DISTANCE,
+                                'checking_distance': CHECKING_DISTANCE,
+                                'station_distance': STATION_DISTANCE}]),
         launch_testing.actions.ReadyToTest(),
     ])
 
@@ -196,13 +201,15 @@ class TestDeliverBox(MissionTestCase):
 
         self.assertEqual([name for name, _ in self.mocks.calls],
                          ['walk', 'approach', 'retreat', 'walk', 'approach', 'retreat',
-                          'posture', 'walk'])
-        walk_1, box, _, walk_2, slot, _, posture, walk_3 = (
+                          'posture', 'retreat', 'walk'])
+        self.assertEqual([round(goal.distance, 2) for goal in self.mocks.goals('retreat')],
+                         [STATION_DISTANCE, CHECKING_DISTANCE, 0.3])
+        walk_1, box, _, walk_2, slot, _, posture, _, walk_3 = (
             request for _, request in self.mocks.calls)
         self.assertEqual(posture.posture, 'home')
-        # A walk ends 0.5 m in front of its station and faces the furniture, the last one at the
-        # start.
-        for walk, x, y, heading in ((walk_1, 1.5, 0.0, 0.0), (walk_2, 0.4, 1.9, math.pi / 2),
+        # A walk ends in front of its station, closer with empty hands, and faces the furniture.
+        # The last one ends at the start.
+        for walk, x, y, heading in ((walk_1, 1.55, 0.0, 0.0), (walk_2, 0.4, 1.7, math.pi / 2),
                                     (walk_3, -0.2, 0.1, 0.0)):
             self.assert_goal(walk, x, y, heading)
         # The first approach follows the measured box, the second one the known slot.
@@ -259,7 +266,7 @@ class TestDeliverBox(MissionTestCase):
             self.mocks.detect |= (name, index) == ('walk', 1)
         result = self.run_mission('hidden', detect=False, on_call=uncover, timeout=60.0)
         self.assertTrue(result.success, result.failure_reason)
-        self.assert_goal(self.mocks.goals('walk')[1], 1.5, 0.25, 0.0)
+        self.assert_goal(self.mocks.goals('walk')[1], 1.55, 0.25, 0.0)
 
     def test_06_a_missing_box_ends_the_mission(self):
         result = self.run_mission('missing', detect=False, timeout=90.0)
@@ -279,7 +286,7 @@ class TestDeliverBox(MissionTestCase):
         self.assert_failed(result, 'APPROACH', 'approach_box failed: mock lost the box')
         self.assertEqual(self.mocks.pick_calls, 0)
         self.assertEqual([round(goal.distance, 2) for goal in self.mocks.goals('retreat')],
-                         [0.2, 0.2, 0.5])
+                         [0.2, 0.2, STATION_DISTANCE])
 
     def test_09_a_pick_without_a_plan_parks_elsewhere(self):
         result = self.run_mission('plan', pick=('PLAN', 'PLAN', 'ok'))
@@ -338,7 +345,7 @@ class TestDeliverBox(MissionTestCase):
         result = self.run_mission('set_down', place=('slip', 'slip', 'slip', 'ok'))
         self.assert_failed(result, 'PLACE', 'mock slip')
         self.assertEqual(self.event_details('SAFE_ABORT'), ['PLACE: mock slip'])
-        self.assert_goal(self.mocks.goals('walk')[-1], 1.5, 0.0, 0.0)
+        self.assert_goal(self.mocks.goals('walk')[-1], 1.3, 0.0, 0.0)
         for value, expected in zip(self.mocks.box, BOX_ON_TABLE):
             self.assertAlmostEqual(value, expected, places=3)
         self.assertEqual(self.mocks.calls[-1][0], 'posture')
@@ -457,7 +464,7 @@ class TestDeliverBox(MissionTestCase):
         result = self.finish(handle)
         self.assertTrue(result.success, result.failure_reason)
         self.assertEqual([round(goal.distance, 2) for goal in self.mocks.goals('retreat')],
-                         [0.5, 0.5, 0.2])
+                         [STATION_DISTANCE, CHECKING_DISTANCE, 0.1, 0.3])
 
     def test_21_a_paused_mission_can_be_canceled(self):
         self.mocks.script(hang=[('walk', 0)])

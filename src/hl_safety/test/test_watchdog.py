@@ -21,7 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from hl_safety.watchdog import (  # noqa: E402, I100
     BASE, CAMERA, controller_fault, FREEZE, freeze_switch, is_frozen, LEGS, LIDAR, MISSION,
-    ODOMETRY, TRAJECTORY, Watchdog)
+    ODOMETRY, POLICY, TRAJECTORY, Watchdog)
 
 RUNNING = {LEGS: 'active', TRAJECTORY: 'active', FREEZE[0]: 'inactive',
            FREEZE[1]: 'inactive'}
@@ -112,6 +112,14 @@ def test_controller_faults():
     assert 'no response' in controller_fault(None)
     assert LEGS in controller_fault({**RUNNING, LEGS: 'inactive'})
     assert 'no active upper-body' in controller_fault({**RUNNING, TRAJECTORY: 'inactive'})
+
+
+def test_the_walking_policy_owns_the_legs_of_a_walking_robot():
+    walking = {**RUNNING, LEGS: 'inactive', POLICY: 'active'}
+    assert controller_fault(walking, walking=True) is None
+    assert LEGS in controller_fault(walking)                        # pinned and planar robots
+    assert POLICY in controller_fault({**walking, POLICY: 'inactive'}, walking=True)
+    assert controller_fault({**walking, POLICY: 'inactive', LEGS: 'active'}, walking=True) is None
 
 
 def test_the_planar_base_needs_its_controller():

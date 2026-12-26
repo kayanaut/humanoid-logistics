@@ -1,6 +1,6 @@
 # Roadmap: Humanoid Logistics Simulation (Unitree G1)
 
-**Status:** v0.2, updated 2026-12-23. Gates 0–3 passed; P4 is next.
+**Status:** v0.2, updated 2026-12-25. Gates 0–3 passed; P4 is in progress.
 **Companion documents:** [architecture.md](architecture.md) · [literature_review.md](literature_review.md) · [glossary](glossary.md) · [original brief](archive/project_context.md)
 
 ---
@@ -222,6 +222,12 @@ Three issues carry P2, and each ends in one commit. Every step reruns the regres
 | WP4.4 | Arm–leg coordination: arms move only while the base is stationary (the MVP rule). Relax this to manipulation on a moving base once that proves stable. | Coordination rules in the BT and skills |
 | WP4.5 | Physics-only grasp while walking: contact tuning, effort-limited squeeze, drop detection and re-grasp (see Pro-HOI) | Grasp robustness |
 | WP4.6 | Full mission while walking with a box, and an experiment campaign | KPI report |
+
+**Progress on 2026-12-25.** The [payload sweep](performance/p4_payload.md) answers WP4.1 and gives WP4.2 a carry posture. The pre-trained policy carried 2 kg held close, so WP4.3 is not needed so far. The stall on small sideways corrections is fixed, and a [repeat of Gate 3](gates/G3_report.md#the-fixed-code-passed-a-repeat-of-the-gate-on-new-seeds) passed with it. While the walking robot holds a box, the gate now allows 0.2 m/s sideways; only a mission applies that limit. A [walk-and-stop approach](performance/p4_approach.md) now parks the walking robot in 9 of 10 trials, and 8 of 10 with 2 kg. The [walking delivery](performance/p4_delivery.md) succeeded in 6 of 6 scenes with boxes of up to 1 kg, and in 6 of 6 more with the camera. Both sets used the true robot pose.
+
+**Open before the Gate 4 campaign: localization.** With AMCL, none of 12 scenes ended in a delivery. The pick skill mixes the true box pose with AMCL's robot pose, which stopped five of the last six runs. After that fix, new runs must show whether AMCL is accurate enough.
+
+**Limitation: a walking robot carries at most 1 kg for now.** With 1 kg, it [stops](performance/p4_stopping.md) as it does with empty hands; with 1.9 kg, it travels 1.5 times as far. The grasp assist also hangs the whole box on one wrist, whose pitch motor then reaches its 5 Nm limit. The 2 kg target stays open until both hands grip the box by friction (WP4.5).
 
 **Gate 4**
 - [ ] ≥ 70% end-to-end mission success over 50 trials while walking with a box. Assisted and physics-only grasps are reported separately.

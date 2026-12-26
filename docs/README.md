@@ -40,6 +40,7 @@ The performance reports record the measurements between gates, in phase order:
 | P1 | [Cell](performance/p1_cell.md) · [Campaign speed-up](performance/p1_campaign_speedup.md) · [Contact tuning](performance/p1_contact_tuning.md) · [Squeeze spike](performance/p1_squeeze_spike.md) |
 | P2 | [First delivery](performance/p2_first_delivery.md) · [Baseline](performance/p2_baseline.md) · [Navigation](performance/p2_navigation.md) · [Parking tolerance](performance/p2_parking_tolerance.md) · [Recovery](performance/p2_recovery.md) |
 | P3 | [Pilot](performance/p3_pilot.md) · [Velocity envelope](performance/p3_velocity_envelope.md) · [Contact alignment](performance/p3_alignment.md) · [Transfer decision](performance/p3_transfer_decision.md) · [Navigation](performance/p3_navigation.md) |
+| P4 | [Payload](performance/p4_payload.md) · [Approach](performance/p4_approach.md) · [Stopping](performance/p4_stopping.md) · [Delivery](performance/p4_delivery.md) |
 
 ## Contribute: four documents set the rules
 

@@ -72,7 +72,9 @@ class LidarFilter(Node):
         self.publisher = self.create_publisher(
             PointCloud2, '/hl/navigation/points', qos_profile_sensor_data)
         self.footprint_pub = self.create_publisher(Polygon, '/local_costmap/footprint', 1)
-        self.arms = robot_body.HOME
+        self.walking = self.declare_parameter('walking', False).value    # tucks a held box in
+        # The arms at the start; hl_manipulation reports every later change.
+        self.arms = self.declare_parameter('arms', robot_body.HOME).value
         self.clouds = 0
         self.create_subscription(PointCloud2, '/lidar/points', self._cloud,
                                  qos_profile_sensor_data)
@@ -89,7 +91,7 @@ class LidarFilter(Node):
         self._publish_footprint()
 
     def _publish_footprint(self):
-        corners = robot_body.FOOTPRINT.get(self.arms)
+        corners = robot_body.footprint(self.arms, self.walking)
         if corners:
             self.footprint_pub.publish(Polygon(points=[Point32(x=x, y=y) for x, y in corners]))
 

@@ -1,0 +1,1961 @@
+{
+ "profile": "envelope",
+ "trials_per_condition": 3,
+ "note": "The sweeps and the step test are open loop on flat ground; course checks use Nav2. Recording paths are relative to the copied campaign tree. before_fix: the walking controller held a wrong posture at start-up.",
+ "fixed_controller": {
+  "carry": {
+   "campaign_tree": "build/campaigns/p4_fixed",
+   "conditions": [
+    {
+     "condition": "walk",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06782183832794686,
+     "response": {
+      "stop": -0.0006102347417840362,
+      "forward": 0.35863277731442894,
+      "backward": -0.13511959966638862,
+      "left": 0.08508081734778983,
+      "right": -0.08243152627189322,
+      "turn_left": 0.26739282735613024,
+      "turn_right": -0.282153127606339
+     },
+     "max_abs_roll_rad": 0.04023840968738069,
+     "max_abs_pitch_rad": 0.06420381670577573,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_0kg",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06411962192137083,
+     "response": {
+      "stop": -0.00014329573934837215,
+      "forward": 0.36792885738115133,
+      "backward": -0.11958224999999975,
+      "left": 0.1035276666666666,
+      "right": -0.10547114261884905,
+      "turn_left": 0.26057631359466227,
+      "turn_right": -0.27589466666666657
+     },
+     "max_abs_roll_rad": 0.04196365888922494,
+     "max_abs_pitch_rad": 0.06072953550936774,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_0.5kg",
+     "payload_mass_kg": 0.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06648928881732623,
+     "response": {
+      "stop": -0.00023235202004384542,
+      "forward": 0.3729564999999997,
+      "backward": -0.11417908333333336,
+      "left": 0.10056130108423693,
+      "right": -0.10496842105263149,
+      "turn_left": 0.26700008340283554,
+      "turn_right": -0.25923258333333354
+     },
+     "max_abs_roll_rad": 0.043402885575261486,
+     "max_abs_pitch_rad": 0.09504061376295855,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_1kg",
+     "payload_mass_kg": 1.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.07334236075929024,
+     "response": {
+      "stop": 0.001742063989962359,
+      "forward": 0.38327671118530904,
+      "backward": -0.10292176814011668,
+      "left": 0.10687956630525432,
+      "right": -0.1036191826522101,
+      "turn_left": 0.2674385833333336,
+      "turn_right": -0.264334916666667
+     },
+     "max_abs_roll_rad": 0.04890007097444225,
+     "max_abs_pitch_rad": 0.09413905490270776,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_1.5kg",
+     "payload_mass_kg": 1.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.07755695893401851,
+     "response": {
+      "stop": -0.0010453546767106251,
+      "forward": 0.40094862385321073,
+      "backward": -0.09916153205661947,
+      "left": 0.10593261050875732,
+      "right": -0.10447375,
+      "turn_left": 0.27459574645537904,
+      "turn_right": -0.2708499165275455
+     },
+     "max_abs_roll_rad": 0.04820077569021485,
+     "max_abs_pitch_rad": 0.07611306723226186,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_2kg",
+     "payload_mass_kg": 2.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.15721981784305178,
+     "response": {
+      "stop": 0.06223769567939885,
+      "forward": 0.421194995829858,
+      "backward": 0.11543614357262093,
+      "left": 0.1175573811509591,
+      "right": -0.11076741666666673,
+      "turn_left": 0.2663238333333337,
+      "turn_right": -0.26058890742285234
+     },
+     "max_abs_roll_rad": 0.05172452148454707,
+     "max_abs_pitch_rad": 0.07442751185652258,
+     "hal_saturated_joint_samples": 2
+    }
+   ],
+   "trials": [
+    {
+     "condition": "carry_0.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0675,
+     "backward_m_s": -0.113,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0.5kg/trial_00/bags/20261225T103522Z_p3_trial_00",
+     "recording_sha256": "915ec0184b1f1205a301f3395527bc793628abf7225a62ed02cef0014f36f3fc"
+    },
+    {
+     "condition": "carry_0.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0661,
+     "backward_m_s": -0.115,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0.5kg/trial_01/bags/20261225T103732Z_p3_trial_01",
+     "recording_sha256": "cfd14e5fa9afec3f8e537c49da590526aaa63b329f570dc0a753016fd512dd31"
+    },
+    {
+     "condition": "carry_0.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0658,
+     "backward_m_s": -0.115,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0.5kg/trial_02/bags/20261225T103923Z_p3_trial_02",
+     "recording_sha256": "f0feb9ef39be9e9ce4cc06b26844b0c4e7ec96e94543cf3d4449e06272f72d7e"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0645,
+     "backward_m_s": -0.126,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0kg/trial_00/bags/20261225T102954Z_p3_trial_00",
+     "recording_sha256": "a81059421b44a026d7cdc21cc69319811ade10f795e411d6b05cf9e2a80ec49a"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.065,
+     "backward_m_s": -0.113,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0kg/trial_01/bags/20261225T103142Z_p3_trial_01",
+     "recording_sha256": "659ba595f6dc3be537191db0cfeb4306a91910a1e243c3c6679021614c9445e7"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0628,
+     "backward_m_s": -0.12,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_0kg/trial_02/bags/20261225T103331Z_p3_trial_02",
+     "recording_sha256": "83372f5d225a4cd3b094fdac19a654302c33ca14bff76e482b976a3612860b2a"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0785,
+     "backward_m_s": -0.093,
+     "drift_m_s": -0.003,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1.5kg/trial_00/bags/20261225T104656Z_p3_trial_00",
+     "recording_sha256": "6e5de1f5f559c8512d68a5d0fc00ef00e14dfa8933e4d51ecc92ac412bf91ccb"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0768,
+     "backward_m_s": -0.102,
+     "drift_m_s": 0.016,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1.5kg/trial_01/bags/20261225T104851Z_p3_trial_01",
+     "recording_sha256": "fd9c1c880f20d4d007834e7b226a43025fbee2d21bb9075c67ee4291b02e3307"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0773,
+     "backward_m_s": -0.103,
+     "drift_m_s": 0.024,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1.5kg/trial_02/bags/20261225T105054Z_p3_trial_02",
+     "recording_sha256": "ecf6678c544879c7ac5b9b6760b044da0c7b2df3444f2e4002189b1b91936ebf"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.076,
+     "backward_m_s": -0.107,
+     "drift_m_s": 0.005,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1kg/trial_00/bags/20261225T104114Z_p3_trial_00",
+     "recording_sha256": "2e953f4c4a687235b67a6cdd4b55549d2d40afec0a700647dd61899f698e03a5"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0747,
+     "backward_m_s": -0.092,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1kg/trial_01/bags/20261225T104304Z_p3_trial_01",
+     "recording_sha256": "38676933b917c8e4e0d655b97d9304317efad671d7de85ec0885a84ae697db60"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0691,
+     "backward_m_s": -0.11,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_1kg/trial_02/bags/20261225T104457Z_p3_trial_02",
+     "recording_sha256": "6790219812805f0b0adc9d1dd53893c77e3f64bf1250031d11e8905357d36d39"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.172,
+     "backward_m_s": 0.18,
+     "drift_m_s": 0.092,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_2kg/trial_00/bags/20261225T105245Z_p3_trial_00",
+     "recording_sha256": "c6a783ae18405f2a2cbf5cafd3ccea4788f1a55970e00b6d8386423a8c5eaaca"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0943,
+     "backward_m_s": -0.096,
+     "drift_m_s": 0.046,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/carry_2kg/trial_01/bags/20261225T105437Z_p3_trial_01",
+     "recording_sha256": "6fb88917f7ed51545ba83988cef799c3c436538358b024dcf2722f9c296b0cca"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.1888,
+     "backward_m_s": 0.262,
+     "drift_m_s": 0.098,
+     "hal_saturated_joint_samples": 2,
+     "recording": "build/payload_carry/carry_2kg/trial_02/bags/20261225T105627Z_p3_trial_02",
+     "recording_sha256": "4fbb3ee99158436ec56794eb9e7e18a3bfd4add422cc16ddeecf0d71ac6a2343"
+    },
+    {
+     "condition": "walk",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0688,
+     "backward_m_s": -0.135,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/walk/trial_00/bags/20261225T102424Z_p3_trial_00",
+     "recording_sha256": "3df946ea7ce6f6b99ef026eca2993a00a70808e922322c0bec8af2b80355b44c"
+    },
+    {
+     "condition": "walk",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0656,
+     "backward_m_s": -0.133,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/walk/trial_01/bags/20261225T102612Z_p3_trial_01",
+     "recording_sha256": "427383b40c559d4dfc731c0b9b48dde62d10c10587fb90d8eaf8591259ac6cd6"
+    },
+    {
+     "condition": "walk",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.069,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_carry/walk/trial_02/bags/20261225T102803Z_p3_trial_02",
+     "recording_sha256": "8b7c7e42fd5e5cd04767046436270f206ade5e92841cca0df82bd4c645e56719"
+    }
+   ]
+  },
+  "carry_close": {
+   "campaign_tree": "build/campaigns/p4_fixed",
+   "conditions": [
+    {
+     "condition": "walk",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06782650027453503,
+     "response": {
+      "stop": -0.00033200376884421744,
+      "forward": 0.3587867500000003,
+      "backward": -0.13612860717264383,
+      "left": 0.08479007506255204,
+      "right": -0.08002896494156932,
+      "turn_left": 0.26648949999999993,
+      "turn_right": -0.26213100000000006
+     },
+     "max_abs_roll_rad": 0.03917765213198524,
+     "max_abs_pitch_rad": 0.0685922073795861,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "payload_mass_kg": 0.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0604473028437361,
+     "response": {
+      "stop": -0.00068859842519686,
+      "forward": 0.34572710592160144,
+      "backward": -0.13855325,
+      "left": 0.11037591666666671,
+      "right": -0.11053933333333342,
+      "turn_left": 0.26720458715596357,
+      "turn_right": -0.2674136666666667
+     },
+     "max_abs_roll_rad": 0.03999493981990465,
+     "max_abs_pitch_rad": 0.08377332553099508,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_close_1kg",
+     "payload_mass_kg": 1.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.05965095774470702,
+     "response": {
+      "stop": -0.00029438871473354527,
+      "forward": 0.3516291666666665,
+      "backward": -0.13699599332220375,
+      "left": 0.11052808333333339,
+      "right": -0.10850841666666677,
+      "turn_left": 0.2657703919933276,
+      "turn_right": -0.26597849999999945
+     },
+     "max_abs_roll_rad": 0.041462087812477344,
+     "max_abs_pitch_rad": 0.07809585213038157,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "payload_mass_kg": 1.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0577687535649391,
+     "response": {
+      "stop": -0.0005137920201068163,
+      "forward": 0.35128682235196024,
+      "backward": -0.13576352253756233,
+      "left": 0.11003836530442024,
+      "right": -0.10923141666666661,
+      "turn_left": 0.26355621351125935,
+      "turn_right": -0.2688629691409505
+     },
+     "max_abs_roll_rad": 0.041079760571055224,
+     "max_abs_pitch_rad": 0.06791355158316507,
+     "hal_saturated_joint_samples": 0
+    },
+    {
+     "condition": "carry_close_2kg",
+     "payload_mass_kg": 2.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.059345447928825894,
+     "response": {
+      "stop": -0.0007672710221944463,
+      "forward": 0.3593279399499584,
+      "backward": -0.13219050000000007,
+      "left": 0.10891050000000005,
+      "right": -0.11322262103505848,
+      "turn_left": 0.26009933333333324,
+      "turn_right": -0.25863577981651387
+     },
+     "max_abs_roll_rad": 0.041825947694456835,
+     "max_abs_pitch_rad": 0.059643065549436755,
+     "hal_saturated_joint_samples": 32
+    }
+   ],
+   "trials": [
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0608,
+     "backward_m_s": -0.136,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_00/bags/20261225T110347Z_p3_trial_00",
+     "recording_sha256": "c9a90e89f134f81dc0dcbb38edc2b2c7c252a72986330c3e6c374d8709e0f1fe"
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06,
+     "backward_m_s": -0.139,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_01/bags/20261225T110535Z_p3_trial_01",
+     "recording_sha256": "23d59b5d926ed83a3ba739c2bbe01ede6842b320c0c33deba37735c06b551ff6"
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0605,
+     "backward_m_s": -0.141,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_02/bags/20261225T110726Z_p3_trial_02",
+     "recording_sha256": "b0498c71d9d1b5d1d92664aead90a1b85638e60126501da632801f78cab23a9d"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0575,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_00/bags/20261225T111447Z_p3_trial_00",
+     "recording_sha256": "5c710ef52a72e9e6fe5f870f8f01aedfd8920b21f368fdf219da8bc0764d854d"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0586,
+     "backward_m_s": -0.133,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_01/bags/20261225T111640Z_p3_trial_01",
+     "recording_sha256": "ae85a6841f4f34e0f4ca19fbb75279ff4e0efce9c4154f851dc938aa1ac10186"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0572,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_02/bags/20261225T111827Z_p3_trial_02",
+     "recording_sha256": "fbdc1ab218caed2db5f504d075ca887f395af48e67b013ea72a807be2bda53c3"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0591,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1kg/trial_00/bags/20261225T110915Z_p3_trial_00",
+     "recording_sha256": "485cc6bb255ddf81b743d2043758fc8bfdae2c2b2ed4d9459efd3927b649e522"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.059,
+     "backward_m_s": -0.139,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1kg/trial_01/bags/20261225T111106Z_p3_trial_01",
+     "recording_sha256": "7953d2cddbf83fef68fc0f52ca0d0f5fef3306f0003cd304e87e38c8e6ac589d"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0609,
+     "backward_m_s": -0.135,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/carry_close_1kg/trial_02/bags/20261225T111258Z_p3_trial_02",
+     "recording_sha256": "649e62e7a39cddaae29a95599b90b38bdb81a49112cf09b26385d7bcd68f0b3c"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0591,
+     "backward_m_s": -0.129,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 9,
+     "recording": "build/payload_close/carry_close_2kg/trial_00/bags/20261225T112018Z_p3_trial_00",
+     "recording_sha256": "688481ca8866963874d5b81f73c2eb6879ff9917e253e36febea9ed56a906839"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0592,
+     "backward_m_s": -0.132,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 13,
+     "recording": "build/payload_close/carry_close_2kg/trial_01/bags/20261225T112206Z_p3_trial_01",
+     "recording_sha256": "4cd3957b155688afe52057e81b4691f916e7f6ecc5ea1930f3f090f5ac013783"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0597,
+     "backward_m_s": -0.136,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 10,
+     "recording": "build/payload_close/carry_close_2kg/trial_02/bags/20261225T112358Z_p3_trial_02",
+     "recording_sha256": "a37856b480de278237f696b662dbedb6ca82ad791a0ef2d0feb935497f57f593"
+    },
+    {
+     "condition": "walk",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0659,
+     "backward_m_s": -0.134,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/walk/trial_00/bags/20261225T105818Z_p3_trial_00",
+     "recording_sha256": "9f26afe40fb1655a2b25935475446cdef0cdcde77ccbca3d99e2f4b85b79a2b1"
+    },
+    {
+     "condition": "walk",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0685,
+     "backward_m_s": -0.139,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/walk/trial_01/bags/20261225T110006Z_p3_trial_01",
+     "recording_sha256": "8fbf2c333a4be1c8aee0f64e50b89f853d80ece5e4f08c8598110b7ed1431f2f"
+    },
+    {
+     "condition": "walk",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.069,
+     "backward_m_s": -0.135,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 0,
+     "recording": "build/payload_close/walk/trial_02/bags/20261225T110157Z_p3_trial_02",
+     "recording_sha256": "eb23ee56bd7528bc82a4e28c05d8753787f0b96bd19326fb49b0866e7d237f9e"
+    }
+   ]
+  }
+ },
+ "before_fix": {
+  "carry": {
+   "campaign_tree": "build/campaigns/p4_sweep",
+   "conditions": [
+    {
+     "condition": "walk",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0684661825343228,
+     "response": {
+      "stop": -0.00048488262910797953,
+      "forward": 0.35957954924874747,
+      "backward": -0.13425016666666661,
+      "left": 0.07895929941618011,
+      "right": -0.08174787322768981,
+      "turn_left": 0.26999841666666674,
+      "turn_right": -0.2683851542952463
+     },
+     "max_abs_roll_rad": 0.04381968800550012,
+     "max_abs_pitch_rad": 0.0788022965001738,
+     "hal_saturated_joint_samples": 14
+    },
+    {
+     "condition": "carry_0kg",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0643940382413729,
+     "response": {
+      "stop": -0.0003146809179503309,
+      "forward": 0.36654716193656106,
+      "backward": -0.11699850124895912,
+      "left": 0.10576694490818042,
+      "right": -0.10308333333333329,
+      "turn_left": 0.2642479166666667,
+      "turn_right": -0.2720794829024185
+     },
+     "max_abs_roll_rad": 0.042811050139488833,
+     "max_abs_pitch_rad": 0.06203578904811453,
+     "hal_saturated_joint_samples": 19
+    },
+    {
+     "condition": "carry_0.5kg",
+     "payload_mass_kg": 0.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0661805291421282,
+     "response": {
+      "stop": -0.0001793914680050216,
+      "forward": 0.3744623019182651,
+      "backward": -0.11243247078464111,
+      "left": 0.10557989991659714,
+      "right": -0.10748491666666667,
+      "turn_left": 0.2662265833333332,
+      "turn_right": -0.26696213511259365
+     },
+     "max_abs_roll_rad": 0.04615344731337271,
+     "max_abs_pitch_rad": 0.0673949859635754,
+     "hal_saturated_joint_samples": 18
+    },
+    {
+     "condition": "carry_1kg",
+     "payload_mass_kg": 1.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0710345348297999,
+     "response": {
+      "stop": -1.533895657606987e-05,
+      "forward": 0.3834775459098501,
+      "backward": -0.1090628023352793,
+      "left": 0.10250258548790664,
+      "right": -0.10392433333333345,
+      "turn_left": 0.26687856547122635,
+      "turn_right": -0.27135616666666695
+     },
+     "max_abs_roll_rad": 0.05941005798806014,
+     "max_abs_pitch_rad": 0.10740298795479851,
+     "hal_saturated_joint_samples": 20
+    },
+    {
+     "condition": "carry_1.5kg",
+     "payload_mass_kg": 1.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.07238058091047585,
+     "response": {
+      "stop": 0.005399717159019418,
+      "forward": 0.40335045871559594,
+      "backward": -0.10063139050791016,
+      "left": 0.10860558798999156,
+      "right": -0.10976899999999991,
+      "turn_left": 0.2648104912572856,
+      "turn_right": -0.26970784641068424
+     },
+     "max_abs_roll_rad": 0.04661163284219385,
+     "max_abs_pitch_rad": 0.07463586733499171,
+     "hal_saturated_joint_samples": 21
+    },
+    {
+     "condition": "carry_2kg",
+     "payload_mass_kg": 2.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.170317757438648,
+     "response": {
+      "stop": 0.08224021329987571,
+      "forward": 0.4210958263772961,
+      "backward": 0.09855162635529567,
+      "left": 0.11662233333333342,
+      "right": -0.11985600000000005,
+      "turn_left": 0.2798908333333332,
+      "turn_right": -0.2842160967472892
+     },
+     "max_abs_roll_rad": 0.05662497075348326,
+     "max_abs_pitch_rad": 0.0727465019044994,
+     "hal_saturated_joint_samples": 29
+    }
+   ],
+   "trials": [
+    {
+     "condition": "carry_0.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0665,
+     "backward_m_s": -0.107,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload/carry_0.5kg/trial_00/bags/20261225T091553Z_p3_trial_00",
+     "recording_sha256": "617802a476ded4e9fc3d7efbb2b804531a008073c320ddd04eda6b40c805e168"
+    },
+    {
+     "condition": "carry_0.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0664,
+     "backward_m_s": -0.116,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload/carry_0.5kg/trial_01/bags/20261225T091745Z_p3_trial_01",
+     "recording_sha256": "1014d56641b5a689840addccc8b531989f982526a19889048846ea74b9f3f2fb"
+    },
+    {
+     "condition": "carry_0.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0656,
+     "backward_m_s": -0.114,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload/carry_0.5kg/trial_02/bags/20261225T091943Z_p3_trial_02",
+     "recording_sha256": "037836a56b71a0a83ebc1e27c421b8d1a5386de6f538af9700a3cee216af4268"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0629,
+     "backward_m_s": -0.119,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload/carry_0kg/trial_00/bags/20261225T091012Z_p3_trial_00",
+     "recording_sha256": "27899e2a5183a829f0f76944be2216c6c13f610bf04062b152fcbf1c94e0c1d3"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0654,
+     "backward_m_s": -0.116,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 8,
+     "recording": "build/payload/carry_0kg/trial_01/bags/20261225T091205Z_p3_trial_01",
+     "recording_sha256": "463e7dfe220403c150ab9a2fae35d2a935aed730ff090ac7c905de4eee2018f6"
+    },
+    {
+     "condition": "carry_0kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0649,
+     "backward_m_s": -0.116,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload/carry_0kg/trial_02/bags/20261225T091403Z_p3_trial_02",
+     "recording_sha256": "6ce2f24e2712a675f9e96f5d8f7549f34cf685caa592417b4dfb5c02c3ddb087"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0749,
+     "backward_m_s": -0.097,
+     "drift_m_s": 0.018,
+     "hal_saturated_joint_samples": 5,
+     "recording": "build/payload/carry_1.5kg/trial_00/bags/20261225T092731Z_p3_trial_00",
+     "recording_sha256": "e75b57d1ee81d47eee869a5188eb1a5a253c5ca4033558bd612a2c064d8bd892"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0718,
+     "backward_m_s": -0.1,
+     "drift_m_s": -0.004,
+     "hal_saturated_joint_samples": 8,
+     "recording": "build/payload/carry_1.5kg/trial_01/bags/20261225T092929Z_p3_trial_01",
+     "recording_sha256": "8c118781efb5eb70ca15c006a8ce2255a8c0f8605283e021e4078e4f9602d833"
+    },
+    {
+     "condition": "carry_1.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0704,
+     "backward_m_s": -0.105,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 8,
+     "recording": "build/payload/carry_1.5kg/trial_02/bags/20261225T093128Z_p3_trial_02",
+     "recording_sha256": "2024dcd7414635a073873ae1cb2f67627a1194724c265af0d6800250ccb48f38"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0734,
+     "backward_m_s": -0.11,
+     "drift_m_s": 0.002,
+     "hal_saturated_joint_samples": 6,
+     "recording": "build/payload/carry_1kg/trial_00/bags/20261225T092138Z_p3_trial_00",
+     "recording_sha256": "47865b3eb3ae055031074a321b1b4040c36d7aafe03f6d9bab826f2ada563f2a"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0699,
+     "backward_m_s": -0.106,
+     "drift_m_s": -0.003,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload/carry_1kg/trial_01/bags/20261225T092336Z_p3_trial_01",
+     "recording_sha256": "bf63b3f6e6627822f5ebe5ef08a02fd13ac187fbf13631adf29c5f0e88e06d87"
+    },
+    {
+     "condition": "carry_1kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0697,
+     "backward_m_s": -0.112,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload/carry_1kg/trial_02/bags/20261225T092532Z_p3_trial_02",
+     "recording_sha256": "4c4aeee74dd1bbb2afc4678f28ed311cce0d2411bc2b92660245df5f798741a7"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.1998,
+     "backward_m_s": 0.199,
+     "drift_m_s": 0.153,
+     "hal_saturated_joint_samples": 9,
+     "recording": "build/payload/carry_2kg/trial_00/bags/20261225T093321Z_p3_trial_00",
+     "recording_sha256": "c185a2e67dc4178273683eea1ea0cfc94aefd2b1c504c3c3cfac92d21e733d2c"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.194,
+     "backward_m_s": 0.185,
+     "drift_m_s": 0.087,
+     "hal_saturated_joint_samples": 11,
+     "recording": "build/payload/carry_2kg/trial_01/bags/20261225T093514Z_p3_trial_01",
+     "recording_sha256": "a832b531fea911d16be93133564402d6ea78c5ff08df5a91f52f8ef9e3fcfd65"
+    },
+    {
+     "condition": "carry_2kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0973,
+     "backward_m_s": -0.089,
+     "drift_m_s": 0.049,
+     "hal_saturated_joint_samples": 9,
+     "recording": "build/payload/carry_2kg/trial_02/bags/20261225T093711Z_p3_trial_02",
+     "recording_sha256": "7adc8fb5eec1844048f6eb8c77b036eb7931ddc4a05059efed455886f3457288"
+    },
+    {
+     "condition": "walk",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0678,
+     "backward_m_s": -0.128,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload/walk/trial_00/bags/20261225T090426Z_p3_trial_00",
+     "recording_sha256": "dacf4f2d72b9137203762a24743ccf6ce2570d5433a4573e6cecbf15d6d7c8c7"
+    },
+    {
+     "condition": "walk",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0688,
+     "backward_m_s": -0.136,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 5,
+     "recording": "build/payload/walk/trial_01/bags/20261225T090618Z_p3_trial_01",
+     "recording_sha256": "c00bfddeef62fa580d3e2597f142f2d97f4b38cea18f6906610a83867646777c"
+    },
+    {
+     "condition": "walk",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0688,
+     "backward_m_s": -0.138,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 5,
+     "recording": "build/payload/walk/trial_02/bags/20261225T090812Z_p3_trial_02",
+     "recording_sha256": "1eab3822c0a5f42454d01412f9b87deaa2c60f35f271bde55ade87963a1a40eb"
+    }
+   ]
+  },
+  "carry_close": {
+   "campaign_tree": "build/campaigns/p4_sweep",
+   "conditions": [
+    {
+     "condition": "walk",
+     "payload_mass_kg": 0.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06730075701757311,
+     "response": {
+      "stop": -0.0005448902821316569,
+      "forward": 0.3590648333333335,
+      "backward": -0.13345875000000001,
+      "left": 0.09011774999999993,
+      "right": -0.07709275000000014,
+      "turn_left": 0.2795731218697834,
+      "turn_right": -0.2782849040867394
+     },
+     "max_abs_roll_rad": 0.043842224471042,
+     "max_abs_pitch_rad": 0.06452801936419758,
+     "hal_saturated_joint_samples": 15
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "payload_mass_kg": 0.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06093054366284757,
+     "response": {
+      "stop": -0.0005576537013801722,
+      "forward": 0.34720409015024994,
+      "backward": -0.13873125000000003,
+      "left": 0.10452149999999996,
+      "right": -0.10770125104253546,
+      "turn_left": 0.2685873333333335,
+      "turn_right": -0.2657426188490407
+     },
+     "max_abs_roll_rad": 0.038975684556817505,
+     "max_abs_pitch_rad": 0.09533428594312428,
+     "hal_saturated_joint_samples": 12
+    },
+    {
+     "condition": "carry_close_1kg",
+     "payload_mass_kg": 1.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.059231234663759166,
+     "response": {
+      "stop": -0.000521547134356403,
+      "forward": 0.3507912499999995,
+      "backward": -0.13483603002502087,
+      "left": 0.11210758333333323,
+      "right": -0.10852541666666653,
+      "turn_left": 0.26157041666666675,
+      "turn_right": -0.26593060884070086
+     },
+     "max_abs_roll_rad": 0.04422250968479964,
+     "max_abs_pitch_rad": 0.08440621660855926,
+     "hal_saturated_joint_samples": 18
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "payload_mass_kg": 1.5,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.16198165969712475,
+     "response": {
+      "stop": 0.00416964676461395,
+      "forward": 0.381299082568807,
+      "backward": -0.11984883333333331,
+      "left": 0.08505408333333336,
+      "right": -0.2571808173477898,
+      "turn_left": 0.2732060050041701,
+      "turn_right": -0.2739021684737283
+     },
+     "max_abs_roll_rad": 0.09832250442963887,
+     "max_abs_pitch_rad": 0.08628373863896002,
+     "hal_saturated_joint_samples": 115
+    },
+    {
+     "condition": "carry_close_2kg",
+     "payload_mass_kg": 2.0,
+     "trials": 3,
+     "completed": 3,
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.05981698380248942,
+     "response": {
+      "stop": -0.0011482120451693928,
+      "forward": 0.3599225187656386,
+      "backward": -0.13267846410684467,
+      "left": 0.11025591666666666,
+      "right": -0.11187974999999999,
+      "turn_left": 0.2598499582985823,
+      "turn_right": -0.2597653878231857
+     },
+     "max_abs_roll_rad": 0.04100241175621153,
+     "max_abs_pitch_rad": 0.0668363362493027,
+     "hal_saturated_joint_samples": 33
+    }
+   ],
+   "trials": [
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.062,
+     "backward_m_s": -0.141,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 5,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_00/bags/20261225T095049Z_p3_trial_00",
+     "recording_sha256": "d8768623f5e51bd3a7147a0625f6b50fe2bff08fcc83091bdcfe120add2c5aa0"
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0607,
+     "backward_m_s": -0.138,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_01/bags/20261225T095238Z_p3_trial_01",
+     "recording_sha256": "5737a658a5f3b3c2363868a7de893127ae05d9268de7f2cc82d7ec2065dd9cb8"
+    },
+    {
+     "condition": "carry_close_0.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0601,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 3,
+     "recording": "build/payload_close/carry_close_0.5kg/trial_02/bags/20261225T095426Z_p3_trial_02",
+     "recording_sha256": "8eb3b4ed4a25d96719d9334df28378a0789200f85c82ef8faf134cb6dcaece76"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0595,
+     "backward_m_s": -0.134,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 5,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_00/bags/20261225T100143Z_p3_trial_00",
+     "recording_sha256": "c3d3d8d6bb4193d1fb3d7a94bce989c0e36031b856fe4da927f710f800e10e2b"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0578,
+     "backward_m_s": -0.133,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 6,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_01/bags/20261225T100332Z_p3_trial_01",
+     "recording_sha256": "6b32fb66d2d6ca4126e1f337664d0697fb49dd21262448c341413dd3a7078726"
+    },
+    {
+     "condition": "carry_close_1.5kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.268,
+     "backward_m_s": -0.093,
+     "drift_m_s": 0.012,
+     "hal_saturated_joint_samples": 104,
+     "recording": "build/payload_close/carry_close_1.5kg/trial_02/bags/20261225T100522Z_p3_trial_02",
+     "recording_sha256": "b898344ae73f70b2f008a07bedc86ca479bcce2b50e4eb554307f92a0d55c46e"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0585,
+     "backward_m_s": -0.134,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload_close/carry_close_1kg/trial_00/bags/20261225T095613Z_p3_trial_00",
+     "recording_sha256": "2eab9356851c88b45569784a6fc61c90a0aab7a3544af62ea33215c36c95cda7"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0585,
+     "backward_m_s": -0.135,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload_close/carry_close_1kg/trial_01/bags/20261225T095801Z_p3_trial_01",
+     "recording_sha256": "d5a1a7d3b70a39a7c847ba960999c43a46a7ae2c7dc5aa66f8b184641c64470e"
+    },
+    {
+     "condition": "carry_close_1kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0607,
+     "backward_m_s": -0.135,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload_close/carry_close_1kg/trial_02/bags/20261225T095952Z_p3_trial_02",
+     "recording_sha256": "0be152cbac0a2030ddde34784091cc8e0dc94e2f29aafb2dc8683095716cb023"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0608,
+     "backward_m_s": -0.134,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 15,
+     "recording": "build/payload_close/carry_close_2kg/trial_00/bags/20261225T100712Z_p3_trial_00",
+     "recording_sha256": "96d31502c1a61f8af40478495c1e2164f1091c791273e41e5e6db3eee1026335"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.06,
+     "backward_m_s": -0.132,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 9,
+     "recording": "build/payload_close/carry_close_2kg/trial_01/bags/20261225T100900Z_p3_trial_01",
+     "recording_sha256": "f31a25eb798e1cc08d60587352096fa60d0fac45ebd86a5177d6c6be4fdffb00"
+    },
+    {
+     "condition": "carry_close_2kg",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0587,
+     "backward_m_s": -0.131,
+     "drift_m_s": -0.002,
+     "hal_saturated_joint_samples": 9,
+     "recording": "build/payload_close/carry_close_2kg/trial_02/bags/20261225T101048Z_p3_trial_02",
+     "recording_sha256": "501f8ee4da3a6f77775ffc93a3da7675acfc3fb8d7d0c338f8a0887438d72fc5"
+    },
+    {
+     "condition": "walk",
+     "trial": 0,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0682,
+     "backward_m_s": -0.131,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 7,
+     "recording": "build/payload_close/walk/trial_00/bags/20261225T094513Z_p3_trial_00",
+     "recording_sha256": "f09cabd24f6d5681ae023bb09703ee74c5c98e4c79cf14e98cef36f716f85442"
+    },
+    {
+     "condition": "walk",
+     "trial": 1,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0665,
+     "backward_m_s": -0.137,
+     "drift_m_s": -0.0,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload_close/walk/trial_01/bags/20261225T094704Z_p3_trial_01",
+     "recording_sha256": "7e3a5aaca2ff9257227ae705dddee6b979f8271ee96ba01ca0e0080833eda66f"
+    },
+    {
+     "condition": "walk",
+     "trial": 2,
+     "result": "complete",
+     "falls": 0,
+     "averaged_velocity_rmse_xy_m_s": 0.0672,
+     "backward_m_s": -0.133,
+     "drift_m_s": -0.001,
+     "hal_saturated_joint_samples": 4,
+     "recording": "build/payload_close/walk/trial_02/bags/20261225T094901Z_p3_trial_02",
+     "recording_sha256": "4fb1574f22ec048e9a8e15f881378585d42fe46689c0be1a0369e2e6b2bf30ff"
+    }
+   ]
+  }
+ },
+ "sideways_step": {
+  "campaign_tree": "build/campaigns/p4_stall",
+  "runs": {
+   "walk": [
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.078,
+      "-0.15": 0.002,
+      "-0.10": 0.001,
+      "-0.05": 0.0,
+      "+0.05": -0.0,
+      "+0.10": -0.0,
+      "+0.15": -0.001,
+      "+0.20": 0.083
+     },
+     "recording": "build/sideways/walk/trial_00/bags/20261225T120014Z_p3_trial_00",
+     "recording_sha256": "1b98a3447f6254dd6f71c3a664099991b38f3bf1af64763792282bb18172e930"
+    },
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.076,
+      "-0.15": 0.0,
+      "-0.10": 0.001,
+      "-0.05": 0.0,
+      "+0.05": -0.0,
+      "+0.10": -0.001,
+      "+0.15": -0.001,
+      "+0.20": 0.075
+     },
+     "recording": "build/sideways/walk/trial_01/bags/20261225T120228Z_p3_trial_01",
+     "recording_sha256": "9f148d8dbbdbcd9350b3404fa46881cc829940e16b5fedbc97fbe6dc83230a70"
+    },
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.081,
+      "-0.15": 0.001,
+      "-0.10": 0.0,
+      "-0.05": 0.0,
+      "+0.05": -0.0,
+      "+0.10": -0.0,
+      "+0.15": -0.0,
+      "+0.20": 0.08
+     },
+     "recording": "build/sideways/walk/trial_02/bags/20261225T120441Z_p3_trial_02",
+     "recording_sha256": "d4c8285c29756d863ecc74091a8dab9bb13887106f942ea8424b133aaff3573b"
+    }
+   ],
+   "carry_2kg": [
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.112,
+      "-0.15": -0.009,
+      "-0.10": 0.0,
+      "-0.05": 0.0,
+      "+0.05": 0.0,
+      "+0.10": -0.0,
+      "+0.15": 0.016,
+      "+0.20": 0.105
+     },
+     "recording": "build/sideways/carry_2kg/trial_00/bags/20261225T120651Z_p3_trial_00",
+     "recording_sha256": "58dbc8d19935466e4d44098cd13ea34c95e3d9284333d7dd4426382f11127029"
+    },
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.107,
+      "-0.15": 0.001,
+      "-0.10": 0.0,
+      "-0.05": 0.0,
+      "+0.05": -0.001,
+      "+0.10": -0.0,
+      "+0.15": -0.0,
+      "+0.20": 0.113
+     },
+     "recording": "build/sideways/carry_2kg/trial_01/bags/20261225T120911Z_p3_trial_01",
+     "recording_sha256": "6ab67ff9d77ff7f8891f226d5d4064fbd4a3d327cd24032e99cc3f83d97ee34b"
+    },
+    {
+     "result": "complete",
+     "reached_m_s_by_command": {
+      "-0.20": -0.112,
+      "-0.15": -0.006,
+      "-0.10": 0.0,
+      "-0.05": 0.0,
+      "+0.05": 0.0,
+      "+0.10": 0.0,
+      "+0.15": 0.015,
+      "+0.20": 0.11
+     },
+     "recording": "build/sideways/carry_2kg/trial_02/bags/20261225T121124Z_p3_trial_02",
+     "recording_sha256": "c8f018c9a370e5df99e0a6b49aca47419aab786610bf4da0058f1d58a88e41e5"
+    }
+   ]
+  }
+ },
+ "gate_3_course_check": {
+  "before_the_stall_fixes": {
+   "p3_walk": {
+    "campaign_tree": "build/campaigns/p4_fixed",
+    "completed": 3,
+    "averaged_velocity_rmse_xy_m_s": 0.0431,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0439,
+      "waypoint_sim_time_s": [
+       21.3,
+       20.0,
+       20.2,
+       19.6
+      ],
+      "arrival_position_error_m": [
+       0.149,
+       0.109,
+       0.16,
+       0.118
+      ],
+      "recording": "build/course_walk/trial_00/bags/20261225T112714Z_p3_nav_190",
+      "recording_sha256": "6cb5082293bd70c82e8b3d8dd2d5ae3ef72c04170d644699984f7984a0b124d5"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0435,
+      "waypoint_sim_time_s": [
+       21.1,
+       20.8,
+       20.8,
+       20.0
+      ],
+      "arrival_position_error_m": [
+       0.089,
+       0.141,
+       0.103,
+       0.121
+      ],
+      "recording": "build/course_walk/trial_01/bags/20261225T112904Z_p3_nav_191",
+      "recording_sha256": "8f9881b0d43c821a173f2cc10a23bf8955d645938f187c68e4e9aa017157eec8"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0418,
+      "waypoint_sim_time_s": [
+       21.0,
+       20.5,
+       20.2,
+       19.5
+      ],
+      "arrival_position_error_m": [
+       0.144,
+       0.138,
+       0.107,
+       0.101
+      ],
+      "recording": "build/course_walk/trial_02/bags/20261225T113054Z_p3_nav_192",
+      "recording_sha256": "02013f2180df3efd651a6b219e8d05df75308b47e3236129d142c08263953cb1"
+     }
+    ]
+   },
+   "carry_close_2kg": {
+    "campaign_tree": "build/campaigns/p4_fixed",
+    "completed": 2,
+    "averaged_velocity_rmse_xy_m_s": 0.0487,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "navigation_goal_failed",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0523,
+      "waypoint_sim_time_s": [
+       21.5,
+       86.5
+      ],
+      "arrival_position_error_m": [
+       0.11,
+       0.102
+      ],
+      "recording": "build/course_2kg/trial_00/bags/20261225T113241Z_p3_nav_195",
+      "recording_sha256": "e6e469b41c963510b788771d13318d2ee60fbf28a3fbd0da72320f5f5b988992"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0428,
+      "waypoint_sim_time_s": [
+       20.7,
+       20.5,
+       19.4,
+       19.2
+      ],
+      "arrival_position_error_m": [
+       0.154,
+       0.185,
+       0.123,
+       0.136
+      ],
+      "recording": "build/course_2kg/trial_01/bags/20261225T113457Z_p3_nav_196",
+      "recording_sha256": "a774d2da71919cbead8e6ead6e002793ff3eae8b71f4c890059f11bef434fad6"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.049,
+      "waypoint_sim_time_s": [
+       20.4,
+       72.1,
+       20.8,
+       23.1
+      ],
+      "arrival_position_error_m": [
+       0.148,
+       0.145,
+       0.169,
+       0.096
+      ],
+      "recording": "build/course_2kg/trial_02/bags/20261225T113653Z_p3_nav_197",
+      "recording_sha256": "339b7967bf924483848c0200b1c8aa9a45ec09b6aa7f9732ed3ca030c4c550ff"
+     }
+    ]
+   }
+  },
+  "shaper_only": {
+   "p3_walk": {
+    "campaign_tree": "build/campaigns/p4_stall_fix",
+    "completed": 3,
+    "averaged_velocity_rmse_xy_m_s": 0.0431,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0439,
+      "waypoint_sim_time_s": [
+       21.0,
+       20.8,
+       20.8,
+       20.5
+      ],
+      "arrival_position_error_m": [
+       0.101,
+       0.129,
+       0.062,
+       0.122
+      ],
+      "recording": "build/course_walk/trial_00/bags/20261225T122546Z_p3_nav_190",
+      "recording_sha256": "ffc1f08af781d0986150d17375cd2446fb23332eb7c6ef19090e6f120807038e"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0403,
+      "waypoint_sim_time_s": [
+       20.2,
+       20.5,
+       20.2,
+       19.8
+      ],
+      "arrival_position_error_m": [
+       0.136,
+       0.126,
+       0.054,
+       0.102
+      ],
+      "recording": "build/course_walk/trial_01/bags/20261225T122733Z_p3_nav_191",
+      "recording_sha256": "b053be73f897522f675298c36b490aa60dc2152023bcb49f23473a7634e74a38"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0447,
+      "waypoint_sim_time_s": [
+       20.5,
+       20.0,
+       20.5,
+       21.5
+      ],
+      "arrival_position_error_m": [
+       0.181,
+       0.169,
+       0.098,
+       0.139
+      ],
+      "recording": "build/course_walk/trial_02/bags/20261225T122921Z_p3_nav_192",
+      "recording_sha256": "10d0d447d6dc2e475012c7e3129853d62c6ab297aebb025aa4bd312393bb30a5"
+     }
+    ]
+   },
+   "carry_close_2kg": {
+    "campaign_tree": "build/campaigns/p4_stall_fix",
+    "completed": 5,
+    "averaged_velocity_rmse_xy_m_s": 0.0509,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0497,
+      "waypoint_sim_time_s": [
+       20.6,
+       22.0,
+       20.2,
+       22.5
+      ],
+      "arrival_position_error_m": [
+       0.095,
+       0.125,
+       0.158,
+       0.092
+      ],
+      "recording": "build/course_2kg/trial_00/bags/20261225T121429Z_p3_nav_195",
+      "recording_sha256": "67863e8d7c5ef7d8a642dc4ff345b40eb3bb23e6aad6ba963134317970cc530d"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.061,
+      "waypoint_sim_time_s": [
+       21.6,
+       22.3,
+       21.4,
+       23.0
+      ],
+      "arrival_position_error_m": [
+       0.105,
+       0.161,
+       0.054,
+       0.076
+      ],
+      "recording": "build/course_2kg/trial_01/bags/20261225T121619Z_p3_nav_196",
+      "recording_sha256": "df575c4765e1b499dde55b9fca4d67521e5bd9ecc0ea0259d328cb7054edb18b"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0497,
+      "waypoint_sim_time_s": [
+       21.2,
+       21.5,
+       20.7,
+       21.8
+      ],
+      "arrival_position_error_m": [
+       0.145,
+       0.084,
+       0.096,
+       0.179
+      ],
+      "recording": "build/course_2kg/trial_02/bags/20261225T121812Z_p3_nav_197",
+      "recording_sha256": "10535920ea1a5246dfc1dec6e08628cb85d8dc1327da5deeb7c07dd9cf862000"
+     },
+     {
+      "seed": 503,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0471,
+      "waypoint_sim_time_s": [
+       21.1,
+       20.8,
+       21.0,
+       20.8
+      ],
+      "arrival_position_error_m": [
+       0.156,
+       0.158,
+       0.104,
+       0.129
+      ],
+      "recording": "build/course_2kg/trial_03/bags/20261225T122020Z_p3_nav_198",
+      "recording_sha256": "d6e191e48eae2bab56b5807d8dacdd968c1b7dd6bc258c314cd896c242498972"
+     },
+     {
+      "seed": 504,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0445,
+      "waypoint_sim_time_s": [
+       21.5,
+       20.3,
+       19.9,
+       20.7
+      ],
+      "arrival_position_error_m": [
+       0.126,
+       0.163,
+       0.113,
+       0.131
+      ],
+      "recording": "build/course_2kg/trial_04/bags/20261225T122206Z_p3_nav_199",
+      "recording_sha256": "a7f7656378c95f5361848e28888c472b033913f5d81342f46da0337731f1ff0c"
+     },
+     {
+      "seed": 505,
+      "result": "false_arrival",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.051,
+      "waypoint_sim_time_s": [
+       21.1,
+       21.7,
+       20.2,
+       25.3
+      ],
+      "arrival_position_error_m": [
+       0.119,
+       0.094,
+       0.137,
+       0.275
+      ],
+      "recording": "build/course_2kg/trial_05/bags/20261225T122354Z_p3_nav_200",
+      "recording_sha256": "7d278265f83bca2ec6ec09200765ba823d1d56125ba17a3f91e5af42570a8fa7"
+     }
+    ]
+   }
+  },
+  "shaper_and_leg_odometry": {
+   "p3_walk": {
+    "campaign_tree": "build/campaigns/p4_stall_fix2",
+    "completed": 3,
+    "averaged_velocity_rmse_xy_m_s": 0.0412,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0424,
+      "waypoint_sim_time_s": [
+       21.4,
+       20.5,
+       20.7,
+       19.9
+      ],
+      "arrival_position_error_m": [
+       0.136,
+       0.111,
+       0.082,
+       0.117
+      ],
+      "recording": "build/course_walk/trial_00/bags/20261225T125031Z_p3_nav_190",
+      "recording_sha256": "24576a232c86964e7202f6841cd88bfb073fb0c2b6ad4da8a90c7475347f6228"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.04,
+      "waypoint_sim_time_s": [
+       20.6,
+       21.5,
+       19.8,
+       19.4
+      ],
+      "arrival_position_error_m": [
+       0.091,
+       0.126,
+       0.054,
+       0.114
+      ],
+      "recording": "build/course_walk/trial_01/bags/20261225T125232Z_p3_nav_191",
+      "recording_sha256": "decd0396e270018b8ea342c027a4cb3fff2a6f7455ba715f18e9ecefcb148402"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0413,
+      "waypoint_sim_time_s": [
+       20.9,
+       19.7,
+       20.1,
+       19.7
+      ],
+      "arrival_position_error_m": [
+       0.128,
+       0.089,
+       0.142,
+       0.087
+      ],
+      "recording": "build/course_walk/trial_02/bags/20261225T125433Z_p3_nav_192",
+      "recording_sha256": "dd4e4352a99694f7957d63a873bcae6c0a0f6c969499920f97fc74de5d30ef20"
+     }
+    ]
+   },
+   "carry_close_2kg": {
+    "campaign_tree": "build/campaigns/p4_stall_fix2",
+    "completed": 6,
+    "averaged_velocity_rmse_xy_m_s": 0.047,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0469,
+      "waypoint_sim_time_s": [
+       21.1,
+       20.0,
+       20.7,
+       21.6
+      ],
+      "arrival_position_error_m": [
+       0.1,
+       0.139,
+       0.086,
+       0.186
+      ],
+      "recording": "build/course_2kg/trial_00/bags/20261225T123903Z_p3_nav_195",
+      "recording_sha256": "a620bb0eb82ef75a132636c8e05913116ab23b19ebc8280b5dc17e506a44c503"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0526,
+      "waypoint_sim_time_s": [
+       21.0,
+       21.1,
+       19.7,
+       20.4
+      ],
+      "arrival_position_error_m": [
+       0.14,
+       0.143,
+       0.148,
+       0.155
+      ],
+      "recording": "build/course_2kg/trial_01/bags/20261225T124056Z_p3_nav_196",
+      "recording_sha256": "248522c584604837a36113a90c063731886b3adfad63559092e09d23941f0f44"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.047,
+      "waypoint_sim_time_s": [
+       21.6,
+       20.3,
+       20.5,
+       21.2
+      ],
+      "arrival_position_error_m": [
+       0.065,
+       0.149,
+       0.084,
+       0.124
+      ],
+      "recording": "build/course_2kg/trial_02/bags/20261225T124247Z_p3_nav_197",
+      "recording_sha256": "0c2d0beeaba27138d9a9b571810dc48e6cedd0566ba6646118eb3466f62b686e"
+     },
+     {
+      "seed": 503,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0435,
+      "waypoint_sim_time_s": [
+       20.5,
+       20.8,
+       20.5,
+       19.7
+      ],
+      "arrival_position_error_m": [
+       0.167,
+       0.148,
+       0.068,
+       0.148
+      ],
+      "recording": "build/course_2kg/trial_03/bags/20261225T124437Z_p3_nav_198",
+      "recording_sha256": "ea094f5f3e0f57eb4a9045ad05d3e6c105a977be13fd19251561e58fa2de3fe5"
+     },
+     {
+      "seed": 504,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0462,
+      "waypoint_sim_time_s": [
+       21.2,
+       21.4,
+       20.7,
+       20.8
+      ],
+      "arrival_position_error_m": [
+       0.143,
+       0.123,
+       0.102,
+       0.109
+      ],
+      "recording": "build/course_2kg/trial_04/bags/20261225T124631Z_p3_nav_199",
+      "recording_sha256": "7999f52bb7ffad1bcc4a22f6a7f245ad829753b9a01d8c776cbaf3a3b81a01f7"
+     },
+     {
+      "seed": 505,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0456,
+      "waypoint_sim_time_s": [
+       20.1,
+       20.8,
+       21.5,
+       19.5
+      ],
+      "arrival_position_error_m": [
+       0.129,
+       0.14,
+       0.156,
+       0.143
+      ],
+      "recording": "build/course_2kg/trial_05/bags/20261225T124837Z_p3_nav_200",
+      "recording_sha256": "cc028386e34f49e784fd35459dda4299db8bd40e4de017831ee6dad5fa84e9e8"
+     }
+    ]
+   },
+   "p3_walk_stations": {
+    "campaign_tree": "build/campaigns/p4_stall_fix2",
+    "completed": 3,
+    "averaged_velocity_rmse_xy_m_s": 0.0509,
+    "runs": [
+     {
+      "seed": 500,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0499,
+      "waypoint_sim_time_s": [
+       63.8
+      ],
+      "arrival_position_error_m": [
+       0.129,
+       0.083,
+       0.028
+      ],
+      "recording": "build/stations_walk/trial_00/bags/20261225T125632Z_p3_nav_185",
+      "recording_sha256": "175f9a88a5219f019582dc6c4c9e0475c0f3aacb0d85b051a3efd95d467b21f3"
+     },
+     {
+      "seed": 501,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0494,
+      "waypoint_sim_time_s": [
+       63.7
+      ],
+      "arrival_position_error_m": [
+       0.151,
+       0.04,
+       0.059
+      ],
+      "recording": "build/stations_walk/trial_01/bags/20261225T125813Z_p3_nav_186",
+      "recording_sha256": "b980973b463318fde719bddb6e38a5b5cfd8fd8638fb49a272177bd09c4fe379"
+     },
+     {
+      "seed": 502,
+      "result": "complete",
+      "falls": 0,
+      "averaged_velocity_rmse_xy_m_s": 0.0534,
+      "waypoint_sim_time_s": [
+       63.8
+      ],
+      "arrival_position_error_m": [
+       0.161,
+       0.146,
+       0.032
+      ],
+      "recording": "build/stations_walk/trial_02/bags/20261225T125954Z_p3_nav_187",
+      "recording_sha256": "1c974467faf02a3e01c879a7dd1746341c27a887dac3c610066ae4c4316ea289"
+     }
+    ]
+   }
+  }
+ },
+ "leg_odometry_replay": {
+  "both_feet_averaged": {
+   "forward": "100%",
+   "backward": "45-48%",
+   "sideways": "41-62%"
+  },
+  "standing_foot_only": {
+   "forward": "100%",
+   "backward": "100%",
+   "sideways": "100-103%"
+  }
+ }
+}

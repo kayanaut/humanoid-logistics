@@ -89,6 +89,8 @@ def launch_setup(context):
     scenario_file = None
     scenario_generated = False
     posture = 'stand'
+    # m, in front of a station (hl_gazebo config/p2_warehouse.yaml)
+    distances = {'viewing_distance': 0.5, 'checking_distance': 0.5, 'station_distance': 0.5}
     base_pose = [0.0, 0.0, 0.0]
     if cfg['world']:
         world = pathlib.Path(cfg['world'])
@@ -99,7 +101,9 @@ def launch_setup(context):
                                        lighting=cfg['lighting'])
         scenario_file = workdir / 'scenario.yaml'
         scenario_generated = True
-        posture = scenario.load_config(cfg['scenario'])[0].get('robot_posture', posture)
+        cell = scenario.load_config(cfg['scenario'])[0]
+        posture = cell.get('robot_posture', posture)
+        distances = {name: float(cell.get(name, value)) for name, value in distances.items()}
         base_pose = record.start_pose
     elif mode == 'dynamic':
         world_name = 'p3_flat.sdf' if flag(context, 'camera') or flag(context, 'lidar') else \
@@ -147,8 +151,13 @@ def launch_setup(context):
     overrides.write_text(yaml.safe_dump(extra))
 
     # The stiff P1 arm gains apply to both grasp modes unless arm_gains:=default.
+    # Arms that carry a box need the same stiffness: the default wrist gain would let it drop.
+    carrying = cfg['posture'] in ('carry', 'carry_close')
+    if float(cfg['payload_mass']) > 0.0 and not carrying:
+        raise RuntimeError('payload_mass needs a carry posture, which the box is placed for')
     gain_file = (str(share('hl_description') / 'config' / 'p1_gains.yaml')
-                 if flag(context, 'mission_stack') and cfg['arm_gains'] == 'p1' else '')
+                 if (flag(context, 'mission_stack') or carrying) and cfg['arm_gains'] == 'p1'
+                 else '')
     postures = yaml.safe_load(
         (share('hl_description') / 'config' / 'postures.yaml').read_text())
     pelvis_height = cfg['pelvis_height'] or repr(float(postures['pinned']['pelvis_height']))
@@ -166,6 +175,7 @@ def launch_setup(context):
         'pelvis_height': cfg['pelvis_height'],
         'base_pose': ' '.join(base_pose),
         'posture': cfg['posture'] or posture,
+        'payload_mass': cfg['payload_mass'], 'payload_hands': cfg['payload_hands'],
     }
     model = str(share('hl_description') / 'urdf' / 'g1.urdf.xacro')
     spawned_robot = xacro.process_file(
@@ -285,9 +295,12 @@ def launch_setup(context):
         gazebo, robot_state_publisher, spawn, bridge, tf, *controller_events,
     ]
     if mode != 'pinned':
+        gate_parameters = [{'use_sim_time': True}]
+        if mode == 'dynamic':
+            gate_parameters.append(str(share('hl_navigation') / 'config' / 'gate_walking.yaml'))
         actions.append(Node(
             package='hl_navigation', executable='cmd_vel_gate', output='screen',
-            parameters=[{'use_sim_time': True}]))
+            parameters=gate_parameters))
     if scenario_file:
         actions.append(Node(
             package='hl_gazebo', executable='scenario_publisher.py', output='screen',
@@ -313,6 +326,8 @@ def launch_setup(context):
                     'default_grasp_mode': cfg['grasp_mode'],
                     'gain_overrides': gain_file,
                     'lift_m': float(cfg['lift_m']),
+                    # A walking robot pulls the lifted box in; far ahead, it drifts forward.
+                    'carry_x_m': 0.24 if mode == 'dynamic' else 0.0,
                     'ik_seed': int(cfg['ik_seed']),
                     'ik_seed_pick_lift': int(cfg['ik_seed_pick_lift']),
                     'ik_seed_place_carry': int(cfg['ik_seed_place_carry']),
@@ -338,6 +353,7 @@ def launch_setup(context):
                     'use_sim_time': True,
                     'bt_xml': cfg['mission'],
                     'default_grasp_mode': cfg['grasp_mode'],
+                    **distances,
                     'groot_enabled': flag(context, 'groot2'),
                 }],
             ),
@@ -358,7 +374,10 @@ def launch_setup(context):
                 package='hl_locomotion_skills', executable='locomotion_server.py',
                 output='screen',
                 # The obstacle check reads the filtered LiDAR cloud of Nav2's launch.
-                parameters=[{'clearance_check': flag(context, 'navigation')}]))
+                parameters=[{'clearance_check': flag(context, 'navigation'),
+                             'walking': mode == 'dynamic',
+                             # A walking approach may back off and walk in again.
+                             'approach_timeout': 90.0 if mode == 'dynamic' else 30.0}]))
         actions.append(RegisterEventHandler(OnProcessExit(
             target_action=controllers[-1],
             on_exit=continue_after_success(stack))))
@@ -386,7 +405,7 @@ def launch_setup(context):
             config = scenario.load_config(cfg['scenario'])
             floor = floor_map.write(
                 workdir, config[0]['floor'], scenario.furniture(config, record),
-                scenario.floor_marks(config, record))
+                scenario.floor_marks(config, record), hollow=localization == 'amcl')
         elif cfg['navigation_map']:
             floor = pathlib.Path(cfg['navigation_map']).expanduser().resolve()
             if not floor.is_file():
@@ -402,6 +421,8 @@ def launch_setup(context):
                     'map': str(floor),
                     'localization': localization,
                     'cmd_vel_shaping': cfg['navigation_shaping'],
+                    'arms': 'holding' if carrying else 'home',
+                    'walking': 'true' if mode == 'dynamic' else 'false',
                     **({'params': cfg['navigation_params']} if cfg['navigation_params'] else {}),
                 }.items())]))))
     if scenario_generated and flag(context, 'media_camera'):
@@ -444,6 +465,12 @@ def generate_launch_description():
                                           '/hl/media_camera/image_raw (for GIFs and videos)'),
         DeclareLaunchArgument('posture', default_value='',
                               description="Spawn posture; empty: the scenario's or 'stand'"),
+        DeclareLaunchArgument('payload_mass', default_value='0.0',
+                              description='Mass of a box fixed in the hands [kg]; needs '
+                                          'posture:=carry or carry_close'),
+        DeclareLaunchArgument('payload_hands', default_value='both', choices=['both', 'right'],
+                              description='The wrists that carry this box; the grasp assist '
+                                          'holds a box by the right one only'),
         DeclareLaunchArgument('obstacles', default_value='0', choices=['0', '1', '2'],
                               description='Seeded obstacles in the way that are not on the map'),
         DeclareLaunchArgument('lighting', default_value='fixed', choices=['fixed', 'varied'],

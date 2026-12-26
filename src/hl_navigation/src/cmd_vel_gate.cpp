@@ -20,11 +20,13 @@
  *   /cmd_vel_nav       Nav2, after its collision monitor
  *
  * An E-stop closes the gate. While the robot holds a box, the gate lowers the speed limits and
- * tells Nav2, so that its plans stay within them.
+ * tells Nav2, so that its plans stay within them. The gate also brakes a walking robot that walks on
+ * after its command went to zero (stop_brake.hpp); `brake_speed` 0 switches this off.
  */
 
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <stdexcept>
@@ -32,11 +34,13 @@
 #include <vector>
 
 #include <geometry_msgs/msg/twist_stamped.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 #include <nav2_msgs/msg/speed_limit.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/bool.hpp>
 #include <std_msgs/msg/string.hpp>
 
+#include "hl_navigation/stop_brake.hpp"
 #include "hl_navigation/velocity_gate.hpp"
 
 using geometry_msgs::msg::TwistStamped;
@@ -51,7 +55,8 @@ public:
   : Node("hl_cmd_vel_gate"),
     gate_(SOURCES.size(), declare_parameter("timeout", 0.3)),
     free_(limits("max_velocity", {0.5, 0.2, 0.6})),
-    holding_(limits("max_velocity_holding", {0.3, 0.1, 0.4}))
+    holding_(limits("max_velocity_holding", {0.3, 0.1, 0.4})),
+    brake_(declare_parameter("brake_speed", 0.0), declare_parameter("brake_delay", 1.0))
   {
     gate_.limit(free_);
     const auto latched = rclcpp::QoS(1).transient_local().reliable();
@@ -70,8 +75,13 @@ public:
         gate_.lock(message.data);
         if (message.data) {
           stop();
+          brake_.release();
         }
       });
+    if (get_parameter("brake_speed").as_double() > 0.0) {
+      odometry_sub_ = create_subscription<nav_msgs::msg::Odometry>(
+        "/odom", 10, [this](const nav_msgs::msg::Odometry & odometry) {on_odometry(odometry);});
+    }
     arms_sub_ = create_subscription<std_msgs::msg::String>(
       "/hl/manipulation/arms", latched,
       [this](const std_msgs::msg::String & message) {
@@ -120,6 +130,10 @@ private:
     if (!velocity) {
       return;
     }
+    brake_.commanded(*velocity, now().seconds());
+    if (brake_.pushing()) {
+      return;       // the source asks the robot to stand, and the brake sees to it
+    }
     publish_source(SOURCES[source].name);
     auto output = command;
     output.twist.linear.x = velocity->x;
@@ -128,13 +142,44 @@ private:
     command_pub_->publish(output);
   }
 
+  void on_odometry(const nav_msgs::msg::Odometry & odometry)
+  {
+    const auto & point = odometry.pose.pose.position;
+    const auto & q = odometry.pose.pose.orientation;
+    const double yaw = std::atan2(
+      2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z));
+    const bool pushed = brake_.pushing();
+    const auto velocity = brake_.update({point.x, point.y, yaw}, now().seconds());
+    if (!velocity) {
+      return;
+    }
+    if (brake_.pushing() && !pushed) {
+      RCLCPP_WARN(
+        get_logger(), "HL_STOP_BRAKE the robot walks on: push x=%.2f y=%.2f m/s",
+        velocity->x, velocity->y);
+    }
+    publish(*velocity);
+    publish_source(brake_.pushing() ? "brake" : "none");
+  }
+
   void stop()
+  {
+    brake_.commanded({}, now().seconds());
+    if (!brake_.pushing()) {
+      publish({});
+      publish_source("none");
+    }
+  }
+
+  void publish(const Velocity & velocity)
   {
     TwistStamped command;
     command.header.stamp = now();
     command.header.frame_id = "base_footprint";
+    command.twist.linear.x = velocity.x;
+    command.twist.linear.y = velocity.y;
+    command.twist.angular.z = velocity.yaw;
     command_pub_->publish(command);
-    publish_source("none");
   }
 
   void publish_source(const std::string & name)
@@ -154,12 +199,14 @@ private:
   VelocityGate gate_;
   Velocity free_;
   Velocity holding_;
+  StopBrake brake_;
   std_msgs::msg::String source_;
   nav2_msgs::msg::SpeedLimit speed_limit_;
   rclcpp::Publisher<TwistStamped>::SharedPtr command_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr source_pub_;
   rclcpp::Publisher<nav2_msgs::msg::SpeedLimit>::SharedPtr speed_limit_pub_;
   std::vector<rclcpp::Subscription<TwistStamped>::SharedPtr> command_subs_;
+  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odometry_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr estop_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr arms_sub_;
   rclcpp::TimerBase::SharedPtr watch_;

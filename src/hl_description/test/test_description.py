@@ -259,6 +259,47 @@ def test_pinned_pelvis_height(model):
     assert clearance == pytest.approx(POSTURES['pinned']['foot_clearance'], abs=5e-4)
 
 
+@pytest.mark.parametrize('name', ['carry', 'carry_close'])
+def test_the_carried_box_sits_level_between_the_palms(model, name):
+    """carried_box in postures.yaml places the box for both carry postures."""
+    loaded = UrdfModel(expand(sim=False, payload_mass=2.0))
+    posture = POSTURES['postures'][name]
+    poses, _ = loaded.forward_kinematics({name: posture.get(name, 0.0) for name in ACTUATORS})
+    pads = []
+    for side in ('left', 'right'):
+        hand = f'{side}_rubber_hand'
+        pad = next(item for item in loaded.links[hand].collisions if item.kind == 'box')
+        pads.append((poses[hand] @ pad.origin)[:3, 3])
+    for side in ('left', 'right'):
+        pose = poses[f'carried_box_{side}']
+        assert np.linalg.norm(pose[:3, 3] - (pads[0] + pads[1]) / 2) < 0.015, side
+        assert np.abs(pose[:3, :3] - np.eye(3)).max() < 0.02, side
+        assert loaded.links[f'carried_box_{side}'].mass == pytest.approx(1.0)
+    assert loaded.total_mass == pytest.approx(model.total_mass + 2.0)
+
+
+def test_the_close_posture_brings_the_box_back():
+    loaded = UrdfModel(expand(sim=False, payload_mass=2.0))
+
+    def box_x(name):
+        posture = POSTURES['postures'][name]
+        poses, _ = loaded.forward_kinematics({j: posture.get(j, 0.0) for j in ACTUATORS})
+        return (poses['carried_box_left'][0, 3] + poses['carried_box_right'][0, 3]) / 2
+
+    assert box_x('carry') - box_x('carry_close') == pytest.approx(0.10, abs=0.01)
+
+
+def test_the_right_wrist_can_carry_the_whole_box(model):
+    loaded = UrdfModel(expand(sim=False, payload_mass=2.0, payload_hands='right'))
+    assert 'carried_box_left' not in loaded.links
+    assert loaded.links['carried_box_right'].mass == pytest.approx(2.0)
+    assert loaded.total_mass == pytest.approx(model.total_mass + 2.0)
+
+
+def test_no_box_without_a_payload_mass(model):
+    assert not [name for name in model.links if name.startswith('carried_box')]
+
+
 # --- Gazebo ------------------------------------------------------------------------------------
 
 @pytest.mark.skipif(shutil.which('gz') is None, reason='gz CLI not available')

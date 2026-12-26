@@ -31,6 +31,55 @@ postures:
     left_ankle_pitch_joint: -0.2
     right_ankle_pitch_joint: -0.2
 
+  # P4: the arms that carry a box while the legs walk. Arm angles are the median of the delivery
+  # mission while it walked with a box (G2 demo, seed 3); the legs are those of 'p3_walk'.
+  carry:
+    left_hip_pitch_joint: -0.1
+    right_hip_pitch_joint: -0.1
+    left_knee_joint: 0.3
+    right_knee_joint: 0.3
+    left_ankle_pitch_joint: -0.2
+    right_ankle_pitch_joint: -0.2
+    left_shoulder_pitch_joint: -0.374
+    left_shoulder_roll_joint: 0.894
+    left_shoulder_yaw_joint: -0.238
+    left_elbow_joint: -0.39
+    left_wrist_roll_joint: -1.175
+    left_wrist_pitch_joint: 0.583
+    left_wrist_yaw_joint: 0.736
+    right_shoulder_pitch_joint: -0.373
+    right_shoulder_roll_joint: -0.934
+    right_shoulder_yaw_joint: 0.236
+    right_elbow_joint: -0.296
+    right_wrist_roll_joint: 1.127
+    right_wrist_pitch_joint: 0.511
+    right_wrist_yaw_joint: -0.584
+
+  # P4 compensation (roadmap WP4.2): 'carry' with the palms 0.10 m closer to the torso, their
+  # orientation unchanged, so the box offsets below stay valid. With 2 kg the centre of mass is
+  # 33 mm ahead of the pelvis instead of 54 mm; without a box, walking has it at 28 mm.
+  carry_close:
+    left_hip_pitch_joint: -0.1
+    right_hip_pitch_joint: -0.1
+    left_knee_joint: 0.3
+    right_knee_joint: 0.3
+    left_ankle_pitch_joint: -0.2
+    right_ankle_pitch_joint: -0.2
+    left_shoulder_pitch_joint: 0.213
+    left_shoulder_roll_joint: 1.039
+    left_shoulder_yaw_joint: 0.042
+    left_elbow_joint: -0.932
+    left_wrist_roll_joint: -1.259
+    left_wrist_pitch_joint: 0.484
+    left_wrist_yaw_joint: 0.874
+    right_shoulder_pitch_joint: 0.261
+    right_shoulder_roll_joint: -1.091
+    right_shoulder_yaw_joint: -0.082
+    right_elbow_joint: -0.835
+    right_wrist_roll_joint: 1.218
+    right_wrist_pitch_joint: 0.392
+    right_wrist_yaw_joint: -0.712
+
   home:
     # Spawn and rest posture in the P1 cell (hl_gazebo config/p1_cell.yaml): 'stand' legs, the
     # forearms raised and turned outward. The hands rest beside the table at about
@@ -55,3 +104,17 @@ pinned:
   # contacts. test_description.py recomputes it from the URDF.
   pelvis_height: 0.7892
   foot_clearance: 0.005
+
+# The box of the xacro argument 'payload_mass', in the 'carry' posture. Each wrist carries half
+# of it, as a two-hand grasp would: one wrist alone saturates at 2 kg while walking. xyz and rpy
+# place each half at the box centre, midway between the palms and level with the pelvis.
+# test_description.py recomputes them.
+carried_box:
+  size: [0.20, 0.30, 0.20]          # m, depth, width, height (tote_300 in hl_gazebo boxes.yaml)
+  hands:
+    left:
+      xyz: [0.0913, -0.2033, 0.0170]     # m, in left_wrist_yaw_link
+      rpy: [-0.0253, -0.2313, -0.0780]   # rad
+    right:
+      xyz: [0.0883, 0.2039, 0.0164]      # m, in right_wrist_yaw_link
+      rpy: [0.0361, -0.2014, 0.0450]     # rad

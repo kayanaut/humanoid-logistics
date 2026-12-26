@@ -8,7 +8,9 @@ install(PROGRAMS scripts/arm_demo.py scripts/perf_baseline.py scripts/squeeze_sp
   scripts/parking_sweep.py scripts/navigation_report.py scripts/run_p3_pilot.py
   scripts/p3_command_sequence.py scripts/p3_monitor.py scripts/p3_replay_trace.py
   scripts/p3_course.py scripts/p3_tracking.py scripts/p3_profiles.py scripts/run_p3_sweep.py scripts/p3_navigation_trial.py
-  scripts/run_p3_navigation.py scripts/summarize_p3_g3.py scripts/p3_mujoco_reference.py
+  scripts/run_p3_navigation.py scripts/run_p3_payload_sweep.py scripts/summarize_p3_g3.py scripts/p3_mujoco_reference.py
+  scripts/p4_approach_trials.py scripts/p4_delivery_trial.py
+  scripts/p4_stop_trials.py
   DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
