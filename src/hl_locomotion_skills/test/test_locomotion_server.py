@@ -54,10 +54,14 @@ class Base(Node):
         self.obstacle = None     # (x, y) in the map; the LiDAR shows it as a small cluster
         self.cloud_on = True
         self.table_edge = True   # the LiDAR sees a table 0.14 m beyond the parked robot
+        self.table_x = 0.9       # where the estimated pose puts that edge
+        self.table_top = None    # m, the height under the box, if the detection tells it
+        self.station = None      # (x, y) of a measured slot
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
         self.odometry_pub = self.create_publisher(Odometry, '/odom', 1)
         self.objects_pub = self.create_publisher(Detection3DArray, '/hl/objects', 10)
+        self.stations_pub = self.create_publisher(Detection3DArray, '/hl/stations', 10)
         self.estop_pub = self.create_publisher(Bool, '/hl/safety/estop', latched)
         self.cloud_pub = self.create_publisher(
             PointCloud2, '/hl/navigation/points', qos_profile_sensor_data)
@@ -126,13 +130,19 @@ class Base(Node):
         self.base_transform.sendTransform(base)
         if self.cloud_on:
             self._publish_cloud(odometry.header)
-        if self.box is not None:
-            detections, detection = Detection3DArray(), Detection3D(id='box')
+        for publisher, name, place in ((self.objects_pub, 'box', self.box),
+                                       (self.stations_pub, 'truck_slot', self.station)):
+            if place is None:
+                continue
+            detections, detection = Detection3DArray(), Detection3D(id=name)
             self.stamp(detections.header)
             detections.header.frame_id = 'map'
-            detection.bbox.center.position.x, detection.bbox.center.position.y = self.box
+            detection.bbox.center.position.x, detection.bbox.center.position.y = place
+            if name == 'box' and self.table_top is not None:
+                detection.bbox.center.position.z = self.table_top + 0.1
+                detection.bbox.size.z = 0.2
             detections.detections.append(detection)
-            self.objects_pub.publish(detections)
+            publisher.publish(detections)
 
     def _publish_cloud(self, header):
         """Publish a far wall, and the obstacle as six points in the frame of the robot."""
@@ -141,7 +151,7 @@ class Base(Node):
             points += [self._in_base(self.obstacle[0] + 0.01 * i, self.obstacle[1], 0.5)
                        for i in range(6)]
         if self.table_edge:
-            points += [self._in_base(0.9, y / 10.0, 0.78) for y in range(-4, 5)]
+            points += [self._in_base(self.table_x, y / 10.0, 0.78) for y in range(-4, 5)]
         header = Header(stamp=header.stamp, frame_id='base_footprint')
         self.cloud_pub.publish(point_cloud2.create_cloud_xyz32(header, points))
 
@@ -238,6 +248,35 @@ def test_the_approach_follows_the_measured_box_and_steps_back(setup):
     result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
     assert result.success and result.distance == pytest.approx(0.4, abs=0.035)
     assert setup.base.pose[0] == pytest.approx(0.36, abs=0.04)
+
+
+def test_a_measured_slot_tells_where_the_furniture_stands(setup):
+    setup.base.localise()
+    setup.base.table_x = 0.75        # the estimated pose shows the furniture 0.15 m nearer
+    result = setup.result(setup.send(ApproachObject, approach(object_id='', x=0.85)))
+    assert not result.success and 'obstacle' in result.failure_reason
+
+    setup.base.station = (0.85, 0.0)    # the slot, measured 0.15 m nearer than the map has it
+    result = setup.result(setup.send(ApproachObject, approach(object_id='truck_slot')))
+    assert result.success, result.failure_reason
+    assert setup.base.pose[0] == pytest.approx(0.55, abs=0.01)
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.3)))
+    assert result.success, result.failure_reason
+
+
+def test_the_box_tells_how_high_its_table_is(setup):
+    setup.base.localise()
+    setup.base.table_x = 0.77        # the estimated pose shows the table 0.13 m nearer
+    setup.base.box = (0.95, 0.0)
+    result = setup.result(setup.send(ApproachObject, approach(x=0.95)))
+    assert not result.success and 'obstacle' in result.failure_reason
+
+    setup.base.table_top = 0.78      # the edge of the mock table is at this height
+    result = setup.result(setup.send(ApproachObject, approach(x=0.95)))
+    assert result.success, result.failure_reason
+    assert setup.base.pose[0] == pytest.approx(0.65, abs=0.01)
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.3)))
+    assert result.success, result.failure_reason
 
 
 def test_a_lost_box_ends_the_approach(setup):

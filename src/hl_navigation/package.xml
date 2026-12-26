@@ -19,6 +19,7 @@
   <depend>std_msgs</depend>
 
   <exec_depend>hl_common</exec_depend>
+  <exec_depend>hl_gazebo</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>nav2_amcl</exec_depend>
@@ -37,13 +38,13 @@
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>sensor_msgs_py</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
   <test_depend>hl_control</test_depend>
-  <test_depend>hl_gazebo</test_depend>
   <test_depend>hl_manipulation</test_depend>
   <test_depend>pinocchio</test_depend>
 

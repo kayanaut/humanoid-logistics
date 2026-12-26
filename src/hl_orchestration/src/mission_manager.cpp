@@ -56,7 +56,8 @@ public:
   using GoalHandle = rclcpp_action::ServerGoalHandle<Mission>;
 
   MissionManager()
-  : Node("hl_mission_manager"), detections_(std::make_shared<DetectionCache>(get_clock()))
+  : Node("hl_mission_manager"), detections_(std::make_shared<DetectionCache>(get_clock())),
+    stations_(std::make_shared<DetectionCache>(get_clock()))
   {
     declare_parameter("bt_xml", "stationary_mission");
     // The camera sees the box on the table from viewing_distance, and in the truck from
@@ -65,6 +66,9 @@ public:
     declare_parameter("viewing_distance", 0.5);
     declare_parameter("checking_distance", 0.5);
     declare_parameter("station_distance", 0.5);
+    // "map": the slot stands where the scenario says. "lidar": hl_navigation measures it on the
+    // truck walls, because a localization error would otherwise move it.
+    declare_parameter("slot_source", "map");
     declare_parameter("default_grasp_mode", "assisted");
     declare_parameter("groot_port", 1667);
     declare_parameter("groot_enabled", true);
@@ -80,6 +84,10 @@ public:
     if (checking_distance_ > station_distance_) {
       throw std::invalid_argument("checking_distance must not exceed station_distance");
     }
+    slot_source_ = get_parameter("slot_source").as_string();
+    if (slot_source_ != "map" && slot_source_ != "lidar") {
+      throw std::invalid_argument("slot_source must be map or lidar, not " + slot_source_);
+    }
     default_mode_ = get_parameter("default_grasp_mode").as_string();
     groot_port_ = static_cast<unsigned>(get_parameter("groot_port").as_int());
     groot_enabled_ = get_parameter("groot_enabled").as_bool();
@@ -91,6 +99,11 @@ public:
     detection_sub_ = create_subscription<vision_msgs::msg::Detection3DArray>(
       "/hl/objects", 10,
       [cache = detections_](const vision_msgs::msg::Detection3DArray::SharedPtr message) {
+        cache->update(message);
+      });
+    station_sub_ = create_subscription<vision_msgs::msg::Detection3DArray>(
+      "/hl/stations", 10,
+      [cache = stations_](const vision_msgs::msg::Detection3DArray::SharedPtr message) {
         cache->update(message);
       });
     scenario_sub_ = create_subscription<std_msgs::msg::String>(
@@ -367,9 +380,12 @@ private:
       size = scenario_size();
     }
     blackboard->set("object_size", size);
-    blackboard->set(
-      "target_pose",
-      request.target_pose.header.frame_id.empty() ? scenario_target() : request.target_pose);
+    const auto target =
+      request.target_pose.header.frame_id.empty() ? scenario_target() : request.target_pose;
+    blackboard->set("target_pose", target);
+    blackboard->set("station_cache", stations_);
+    blackboard->set("slot_object_id", std::string(slot_source_ == "lidar" ? "truck_slot" : ""));
+    blackboard->set("slot_pose", target);    // LocateSlot replaces it with the measured one
     return blackboard;
   }
 
@@ -475,7 +491,9 @@ private:
       factory.registerNodeType<SetPosture>("SetPosture");
       factory.registerNodeType<Wait>("Wait");
       factory.registerNodeType<IsHolding>("IsHolding");
+      factory.registerNodeType<HasBox>("HasBox");
       factory.registerNodeType<IsPlaced>("IsPlaced");
+      factory.registerNodeType<LocateSlot>("LocateSlot");
       factory.registerNodeType<Recover>("Recover");
       context->holding = [this]() {return holding_.load();};
       context->on_recovery = [this, &mission_id](const std::string & detail) {
@@ -558,6 +576,7 @@ private:
   double viewing_distance_{0.5};
   double checking_distance_{0.5};
   double station_distance_{0.5};
+  std::string slot_source_{"map"};
   std::string default_mode_;
   unsigned groot_port_{1667};
   bool groot_enabled_{true};
@@ -568,6 +587,7 @@ private:
   mutable std::mutex scenario_mutex_;
   YAML::Node scenario_;
   std::shared_ptr<DetectionCache> detections_;
+  std::shared_ptr<DetectionCache> stations_;
   std::mutex mission_mutex_;
   bool mission_active_{false};
   std::mutex thread_mutex_;
@@ -575,6 +595,7 @@ private:
   rclcpp::Publisher<hl_msgs::msg::MissionStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<hl_msgs::msg::MissionEvent>::SharedPtr event_pub_;
   rclcpp::Subscription<vision_msgs::msg::Detection3DArray>::SharedPtr detection_sub_;
+  rclcpp::Subscription<vision_msgs::msg::Detection3DArray>::SharedPtr station_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr scenario_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr estop_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr arms_sub_;

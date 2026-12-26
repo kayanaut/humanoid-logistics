@@ -354,6 +354,7 @@ def launch_setup(context):
                     'bt_xml': cfg['mission'],
                     'default_grasp_mode': cfg['grasp_mode'],
                     **distances,
+                    'slot_source': 'lidar' if localization == 'amcl' else 'map',
                     'groot_enabled': flag(context, 'groot2'),
                 }],
             ),
@@ -369,6 +370,12 @@ def launch_setup(context):
                 }],
             ),
         ]
+        if localization == 'amcl':
+            # AMCL places the robot too roughly to set a box down, so the slot is measured.
+            stack.append(Node(
+                package='hl_navigation', executable='station_fit.py', output='screen',
+                parameters=[{'use_sim_time': True, 'scene': cfg['scenario']}],
+            ))
         if mode != 'pinned':
             stack.append(Node(
                 package='hl_locomotion_skills', executable='locomotion_server.py',

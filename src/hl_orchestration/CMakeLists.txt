@@ -31,6 +31,11 @@ if(BUILD_TESTING)
   target_include_directories(test_recover PRIVATE src)
   target_compile_features(test_recover PUBLIC cxx_std_17)
   ament_target_dependencies(test_recover behaviortree_cpp rclcpp vision_msgs)
+  ament_add_gtest(test_locate_slot test/test_locate_slot.cpp)
+  target_include_directories(test_locate_slot PRIVATE src)
+  target_compile_features(test_locate_slot PUBLIC cxx_std_17)
+  ament_target_dependencies(test_locate_slot behaviortree_cpp geometry_msgs hl_msgs nav2_msgs
+    rclcpp rclcpp_action vision_msgs)
 
   # The real mission_manager against scripted mocks; no Gazebo, so it runs in CI.
   find_package(launch_testing_ament_cmake REQUIRED)

@@ -2,7 +2,7 @@
 
 Live and recorded observability (ADR-7): the Foxglove bridge, the Engineering and Stakeholder layouts, MCAP recording of trials, and a check that Foxglove receives what it needs.
 
-**Status:** implemented for P0, P1, P2 and P3, including the Stakeholder and Walking demos.
+**Status:** implemented for P0 to P4, including the Stakeholder and Walking demos.
 
 ## Foxglove connects to a local bridge
 
@@ -41,9 +41,13 @@ Four buttons in that layout let an operator act: **E-STOP**, **Reset E-stop**, *
 
 The P2 profile (`config/record_p2.yaml`) adds `/odom`, `/cmd_vel` and the states of the virtual joints to the P1 profile.
 
+The P4 profile (`config/record_p4.yaml`) adds the filtered LiDAR cloud and the true robot pose to the P2 profile. The fit of the truck is tested on such recordings.
+
 The demo profile (`config/record_demo.yaml`) adds the colour image, `/map` and the LiDAR cloud to the P2 profile. `scripts/demo.sh` records with it. The Stakeholder layout `layouts/stakeholder_v1.json` replays that recording: a 3D view, the camera image, the mission progress and steps, the KPI table and the events. It has no buttons, because a recording has no live services. `kpi_logger.py` publishes the KPI table once per second as the diagnostic status `Mission KPIs` on `/diagnostics`. The [demo runbook](../../docs/runbooks/demo.md) describes the replay.
 
 The P3 demo profile (`config/record_p3_demo.yaml`) adds the colour image, the plan and the footprint to the P3 profile. `scripts/demo.sh p3` records a walking station mission with it and the camera on. The Walking layout `layouts/walking_v1.json` replays that recording: a 3D view with the LiDAR cloud, the local costmap, the AMCL pose with its covariance and the plan, the head camera, the IMU rotation rates, the commanded and measured velocity, and the mission progress, steps and events. It has no buttons. The gate campaigns ran without the camera and use `record_p3.yaml`.
+
+The P4 demo profile (`config/record_p4_demo.yaml`) adds what the Walking layout shows to the P4 profile, and the measured truck slot. `scripts/demo.sh p4` records a walking delivery with it.
 
 The P3 profile records the policy inputs, targets, gains, timing, floating-base ground truth, IMU,
 joint states and HAL diagnostics. `hl_experiments/p3_monitor.py` writes per-sample velocity,

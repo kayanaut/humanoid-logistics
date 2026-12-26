@@ -20,9 +20,16 @@ themselves. The cloud has lost the robot and its box (hl_navigation/lidar_filter
 knows the table and the truck, and a point that lies on them is no obstacle. Every other point
 in the zone is something that nobody has surveyed.
 
+An estimated robot pose shifts the whole map against the furniture. Where a node measures a mark on
+a piece of furniture, such as the slot on the truck, points also count as furniture if they lie
+there once that shift is taken out (to_survey). A box that the robot walks up to shows how high its
+table is, so points at that height also count as furniture a little farther out (carries).
+
 All points are in base_footprint: x ahead, y left, z up from the floor [m]. The zone covers the
 body of the robot with a margin and grows by the distance that the robot still has to walk.
 """
+
+import math
 
 import numpy as np
 
@@ -31,31 +38,58 @@ BODY_BACK = -0.40     # m, behind the legs with a margin of 0.10 m
 BODY_SIDE = 0.52      # m, beyond the elbows (0.48 m) with a margin of 0.04 m
 SHIFT = 0.10          # m, most that the zone grows to the side: the last alignment is small
 DILATION = 1          # cells around the furniture of the map that still count as furniture
+SURFACE_CELLS = 3     # the same, for points at the height of a known surface
+SURFACE_BAND = 0.03   # m, above and below such a surface
 FLOOR = 0.10          # m, as in the collision monitor: lower returns are the floor
 CEILING = 1.5         # m
 MIN_POINTS = 4        # as in the collision monitor: fewer points are noise
+
+
+def grow(occupied, cells):
+    """Return the grid with its occupied cells grown by `cells` cells."""
+    for _ in range(cells):
+        padded = np.pad(occupied, 1)
+        occupied = (padded[1:-1, 1:-1] | padded[:-2, 1:-1] | padded[2:, 1:-1] |
+                    padded[1:-1, :-2] | padded[1:-1, 2:])
+    return occupied
 
 
 class StaticMap:
     """The furniture of the map, as a boolean grid that is slightly larger than the map itself."""
 
     def __init__(self, occupied, resolution, origin):
-        grown = occupied.copy()
-        for _ in range(DILATION):
-            padded = np.pad(grown, 1)
-            grown = (padded[1:-1, 1:-1] | padded[:-2, 1:-1] | padded[2:, 1:-1] |
-                     padded[1:-1, :-2] | padded[1:-1, 2:])
-        self.occupied, self.resolution, self.origin = grown, resolution, origin
+        self.occupied = grow(occupied, DILATION)
+        self.wide = grow(occupied, SURFACE_CELLS)
+        self.resolution, self.origin = resolution, origin
 
     def explains(self, xy):
         """Return a mask of the points (map frame) that lie on the furniture of the map."""
+        return self._marked(self.occupied, xy)
+
+    def carries(self, points, height):
+        """Return a mask of the points (map frame) on a surface of this height at the furniture."""
+        level = np.abs(points[:, 2] - height) <= SURFACE_BAND
+        return level & self._marked(self.wide, points[:, :2])
+
+    def _marked(self, grid, xy):
         column = np.floor((xy[:, 0] - self.origin[0]) / self.resolution).astype(int)
         row = np.floor((xy[:, 1] - self.origin[1]) / self.resolution).astype(int)
-        rows, columns = self.occupied.shape
+        rows, columns = grid.shape
         inside = (row >= 0) & (row < rows) & (column >= 0) & (column < columns)
         mask = np.zeros(len(xy), dtype=bool)
-        mask[inside] = self.occupied[row[inside], column[inside]]
+        mask[inside] = grid[row[inside], column[inside]]
         return mask
+
+
+def to_survey(xy, surveyed, measured):
+    """
+    Move points (map frame) by the offset between a mark as measured and as the map has it.
+
+    `surveyed` and `measured` are the pose (x, y, yaw) of one mark, such as the slot on the truck.
+    """
+    turn = surveyed[2] - measured[2]
+    c, s = math.cos(turn), math.sin(turn)
+    return (xy - np.asarray(measured[:2])) @ np.array([[c, s], [-s, c]]) + surveyed[:2]
 
 
 def zone(remaining):

@@ -32,13 +32,14 @@ Every odometry message triggers one control step, and all limits count in its ti
 the skills behave the same at any simulation speed.
 """
 
+from functools import partial
 import math
 import threading
 import time
 
 from geometry_msgs.msg import TwistStamped
 from hl_common.node_main import run
-from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap
+from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap, to_survey
 from hl_locomotion_skills.motion_laws import (
     Approach, in_frame, Retreat as RetreatLaw, STOPPED, WalkBack, WalkIn)
 from hl_msgs.action import ApproachObject, Retreat
@@ -60,6 +61,7 @@ STANDING_STEPS = 5           # consecutive odometry messages
 ODOMETRY_WAIT = 5.0          # s of wall time without /odom before a skill gives up
 LOCALISATION_WAIT = 10.0     # s of wall time for the map transform, which may follow the start-up
 BLOCKED_WAIT = 3.0           # s of simulated time that an obstacle may stand in the zone
+MEASURED_AGE = 10.0          # s, that a measured mark still says where its furniture stands
 CLOUD_TIMEOUT = 1.0          # s of simulated time after which the LiDAR cloud counts as lost
 BASE_FRAME = 'base_footprint'
 MOVING = 1e-3                # m/s or rad/s: a command above this moves the robot
@@ -104,6 +106,8 @@ class LocomotionServer(Node):
         self.odometry = None
         self.odometry_arrived = threading.Condition()
         self.objects = {}
+        self.surveyed = {}      # where the map has a mark that /hl/stations measures
+        self.surface = None     # m, the height under the box that the robot walked up to
         self.estop = False
         self.cloud = None   # (stamp [s], points in base_footprint [m]) of the latest LiDAR cloud
         self.static_map = None
@@ -114,8 +118,11 @@ class LocomotionServer(Node):
         self.command_pub = self.create_publisher(TwistStamped, '/hl/cmd_vel_skill', 1)
         self.create_subscription(Odometry, '/odom', self._on_odometry, 1,
                                  callback_group=self.callbacks)
-        self.create_subscription(Detection3DArray, '/hl/objects', self._on_objects, 10,
-                                 callback_group=self.callbacks)
+        # Boxes, and truck slots that hl_navigation/station_fit.py measured.
+        for topic, measured_slot in (('/hl/objects', False), ('/hl/stations', True)):
+            self.create_subscription(
+                Detection3DArray, topic, partial(self._on_objects, measured_slot=measured_slot),
+                10, callback_group=self.callbacks)
         self.create_subscription(
             OccupancyGrid, '/map', self._on_map,
             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -141,12 +148,16 @@ class LocomotionServer(Node):
             self.odometry = msg
             self.odometry_arrived.notify_all()
 
-    def _on_objects(self, msg):
+    def _on_objects(self, msg, measured_slot):
         if msg.header.frame_id != self.map_frame:
             return
         for detection in msg.detections:
-            point = detection.bbox.center.position
-            self.objects[detection.id] = (seconds(msg.header.stamp), (point.x, point.y))
+            center = detection.bbox.center
+            # A box may stand at any angle, but the robot faces a slot as the slot does.
+            self.objects[detection.id] = (
+                seconds(msg.header.stamp), (center.position.x, center.position.y),
+                yaw_of(center.orientation) if measured_slot else None,
+                None if measured_slot else center.position.z - detection.bbox.size.z / 2.0)
 
     def _on_estop(self, msg):
         self.estop = bool(msg.data)
@@ -177,8 +188,17 @@ class LocomotionServer(Node):
         points = points @ rotation_matrix(to_base.rotation).T + (offset.x, offset.y, offset.z)
         offset = base_in_map.translation
         in_map = points @ rotation_matrix(base_in_map.rotation).T + (offset.x, offset.y, offset.z)
-        unknown = ~self.static_map.explains(in_map[:, :2])
-        self.cloud = (seconds(cloud.header.stamp), points[unknown])
+        now = seconds(cloud.header.stamp)
+        explained = self.static_map.explains(in_map[:, :2])
+        for object_id, surveyed in list(self.surveyed.items()):
+            seen, place, yaw, _ = self.objects[object_id]
+            # The furniture stands where the LiDAR measured it, not where the estimate puts it.
+            if yaw is not None and now - seen <= MEASURED_AGE:
+                explained |= self.static_map.explains(
+                    to_survey(in_map[:, :2], surveyed, (*place, yaw)))
+        if self.surface is not None:    # the table, wherever the estimate puts it
+            explained |= self.static_map.carries(in_map, self.surface)
+        self.cloud = (now, points[~explained])
 
     def _obstacle(self, now, remaining):
         """Return a text that names the obstacle in the zone, or None when the zone is free."""
@@ -312,13 +332,23 @@ class LocomotionServer(Node):
             law = (WalkIn if self.walking else Approach)(request.heading, request.standoff)
             point = request.target_pose.pose.position
             state = {'target': (point.x, point.y), 'started': None}
+            # How the robot stands to the target pose of the goal, which may be a slot.
+            facing = yaw_of(request.target_pose.pose.orientation) - request.heading
+            self.surface = None
 
             def step(pose, now):
                 state['started'] = state['started'] or now
                 if request.object_id:
-                    seen, target = self.objects.get(request.object_id, (None, None))
+                    seen, target, slot_yaw, underside = self.objects.get(
+                        request.object_id, (None,) * 4)
                     if seen is not None and now - seen <= self.object_timeout:
                         state['target'] = target
+                        if slot_yaw is None:
+                            self.surface = underside
+                        else:    # the heading as the slot was measured
+                            law.heading = slot_yaw - facing
+                            self.surveyed[request.object_id] = (
+                                point.x, point.y, facing + request.heading)
                     elif now - max(seen or 0.0, state['started']) > self.object_timeout:
                         raise SkillError(f'{request.object_id} is out of sight')
                 if self.walking:

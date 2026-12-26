@@ -24,12 +24,18 @@ Behaviour-tree nodes and trees (BehaviorTree.CPP v4) and the mission manager.
 | `leave_table` | `Retreat` | `station_distance` back, with room to turn |
 | `walk_to_truck` | `NavigateToPose` | `station_distance` in front of the place station |
 | `approach_slot` | `ApproachObject` | pelvis 0.33 m from the slot |
+| `locate_slot` | `LocateSlot` | the slot that the next `Place` uses |
 | `place` | `Place` | box in its slot |
 | `leave_truck` | `Retreat` | `checking_distance` back, where the camera sees the slot |
+| `lower_arms` | `SetPosture` | arms at home and waist straight, so the camera faces the box |
+| `relocate_slot` | `LocateSlot` | the slot again, as the robot believes it after the walk |
 | `check_delivery` | `IsPlaced` | a new detection within 5 cm of the slot |
-| `lower_arms` | `SetPosture` | arms at home, the shape that Nav2 expects |
 | `clear_truck` | `Retreat` | on to `station_distance`, where Nav2 can plan again; nothing if both are equal |
 | `walk_to_start` | `NavigateToPose` | back at the start |
+
+The launch sets `slot_source: lidar` for AMCL. The approach then follows the slot that `station_fit.py` measures on the truck, and `LocateSlot` takes that pose. With `map`, the default, the slot is the one of the scenario.
+
+A robot that already holds the box after a failed pick skips the approach and only picks again.
 
 The stations, the slot and the box come from the scenario record. The node names are the steps in `/hl/mission/status`, and the progress counts them.
 
@@ -80,6 +86,6 @@ With `groot_enabled` (launch argument `groot2:=true`), a `Groot2Publisher` serve
 
 One case reads the tree over the Groot2 protocol.
 
-`test/test_deliver_box.py` covers the delivery in 28 cases: the order and the goals of all steps, every row of the recovery matrix with its limit, the safe abort, pause and resume, and the E-stop.
+`test/test_deliver_box.py` covers the delivery in 29 cases: the order and the goals of all steps, every row of the recovery matrix with its limit, the safe abort, pause and resume, and the E-stop.
 
 See [architecture.md §9](../../docs/architecture.md#9-mission-orchestration) and the [roadmap](../../docs/roadmap.md).

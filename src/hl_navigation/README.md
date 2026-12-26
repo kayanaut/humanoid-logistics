@@ -58,6 +58,21 @@ Leg odometry drifts without bound, so P3 corrects it against a map. With `locali
 
 The trial monitor composes `map → odom` with the odometry and reports the error against ground truth as `localization_*` metrics.
 
+## Near the truck, the LiDAR measures the slot
+
+AMCL places the robot a few centimetres wrong, and `Place` accepts 3 cm. With `localization:=amcl`, `station_fit.py` therefore measures the slot on the truck walls and publishes it on `/hl/stations` (`vision_msgs/Detection3DArray`, id `truck_slot`, in the `map` frame).
+
+| Part | Choice |
+|---|---|
+| Points | the filtered cloud between 0.90 and 1.50 m above the floor, where only the truck walls stand |
+| Fit | a 2D point-to-line fit to the wall faces of the scene (`hl_navigation/outline_fit.py`, free of ROS) |
+| Result | the slot of the scenario as the robot believes it, so the error of the localization drops out |
+| Trust | at least 40 points and 60% of them on a wall, 12 mm RMS or less, a correction within 0.3 m and 8° |
+
+The fit runs only within 2 m of the place station.
+
+On clouds of two recorded deliveries, we added pose errors of up to 15 cm and 5°. The fit recovered them within 0.2 cm. The simulated LiDAR has no noise, so a real sensor will do worse.
+
 ## The LiDAR sees the robot itself
 
 The LiDAR hangs upside down in the head. It sees the arms, and a held box hides the floor up to 3 m ahead. `lidar_filter.py` therefore removes the robot and its box from the cloud.

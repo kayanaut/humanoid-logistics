@@ -13,7 +13,10 @@
 # limitations under the License.
 """The zone of the locomotion skills: what it covers, and what it leaves to the furniture."""
 
-from hl_locomotion_skills.clearance import MIN_POINTS, nearest_obstacle, StaticMap, zone
+import math
+
+from hl_locomotion_skills.clearance import (MIN_POINTS, nearest_obstacle, StaticMap, to_survey,
+                                            zone)
 import numpy as np
 import pytest
 
@@ -36,6 +39,24 @@ def test_the_map_explains_the_points_on_its_furniture():
     furniture = StaticMap(occupied, 0.1, (0.0, 0.0))
     xy = np.array([[0.7, 0.7], [0.45, 0.7], [0.3, 0.7], [-1.0, 0.0], [5.0, 5.0]])
     assert list(furniture.explains(xy)) == [True, True, False, False, False]   # one cell more
+
+
+def test_a_measured_mark_takes_the_pose_error_out_of_the_furniture():
+    surveyed = (1.0, 2.0, math.pi / 2.0)
+    measured = (1.12, 1.92, math.pi / 2.0 + 0.05)    # what the estimated pose makes of the mark
+    points = np.array([(1.0, 2.0), (1.5, 2.0), (0.6, 2.9)])
+    cos, sin = math.cos(0.05), math.sin(0.05)
+    seen = (points - surveyed[:2]) @ np.array([[cos, sin], [-sin, cos]]) + measured[:2]
+    assert to_survey(seen, surveyed, measured) == pytest.approx(points)
+
+
+def test_a_known_surface_reaches_farther_but_only_at_its_height():
+    occupied = np.zeros((20, 20), dtype=bool)
+    occupied[5:10, 5:10] = True                       # cells x 0.5 to 1.0 m, y 0.5 to 1.0 m
+    furniture = StaticMap(occupied, 0.1, (0.0, 0.0))
+    points = np.array([[0.25, 0.7, 0.75], [0.25, 0.7, 0.5], [0.15, 0.7, 0.75]])
+    assert list(furniture.explains(points[:, :2])) == [False, False, False]
+    assert list(furniture.carries(points, 0.76)) == [True, False, False]     # three cells more
 
 
 def test_the_table_edge_ahead_blocks_when_the_map_does_not_explain_it():

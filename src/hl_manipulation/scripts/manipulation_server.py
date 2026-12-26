@@ -33,7 +33,8 @@ from hl_common.node_main import run
 from hl_gazebo import scenario as scenario_lib
 from hl_manipulation import robot_model
 from hl_manipulation.contact import PHYSICS_GRASP
-from hl_manipulation.geometry import pose_se3, transform_se3, yaw
+from hl_manipulation.geometry import (as_seen_by_robot, fill_pose, pose_se3, transform_se3,
+                                      yaw)
 from hl_manipulation.grasp_planner import GraspPlanError, GraspPlanner
 from hl_manipulation.kinematics import UPPER_BODY_JOINTS
 from hl_manipulation.motion import ArmMotion
@@ -97,6 +98,7 @@ class ManipulationServer(Node):
         self.joint_state_version = 0
         self.scenario = None
         self.box_pose = None
+        self.true_base = None   # pelvis pose from the simulator; only a walking robot has one
         self.assist_state = {}
         self.estop_engaged = False
         # The grasp that Pick measured and Place needs.
@@ -127,6 +129,7 @@ class ManipulationServer(Node):
                 (JointState, '/joint_states', self._on_joints, 10),
                 (String, '/hl/sim/scenario', self._on_scenario, latched),
                 (TFMessage, '/hl/sim/ground_truth/poses', self._on_poses, 10),
+                (TFMessage, '/hl/sim/ground_truth/robot_pose', self._on_robot_pose, 10),
                 (String, '/hl/grasp_assist/state', self._on_assist, latched),
                 (Bool, '/hl/safety/estop', self._on_estop, latched)):
             self.create_subscription(message, topic, callback, qos,
@@ -175,17 +178,30 @@ class ManipulationServer(Node):
     def _on_scenario(self, msg):
         self.scenario = scenario_lib.from_dict(yaml.safe_load(msg.data))
 
+    def _on_robot_pose(self, msg):
+        for transform in msg.transforms:
+            if transform.child_frame_id == 'g1':
+                self.true_base = transform_se3(transform.transform)
+
     def _on_poses(self, msg):
         box_name = self.scenario.box.name if self.scenario else 'box'
         for transform in msg.transforms:
             if transform.child_frame_id == box_name:
-                t = transform.transform
-                pose = Pose()
-                pose.position.x = t.translation.x
-                pose.position.y = t.translation.y
-                pose.position.z = t.translation.z
-                pose.orientation = t.rotation
-                self.box_pose = pose
+                box = transform_se3(transform.transform)
+                if self.true_base is not None:
+                    box = self._as_seen(box)
+                if box is not None:
+                    pose = Pose()
+                    fill_pose(pose, box)
+                    self.box_pose = pose
+
+    def _as_seen(self, box):
+        """Return the true box pose in the robot's map, or None while the robot has no pose."""
+        try:
+            believed = self.tf_buffer.lookup_transform(self.frame, 'pelvis', Time())
+        except TransformException:
+            return None
+        return as_seen_by_robot(transform_se3(believed.transform), self.true_base, box)
 
     def _on_assist(self, msg):
         if ':' in msg.data:

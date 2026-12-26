@@ -32,7 +32,7 @@ ament_python_install_package(${PROJECT_NAME})
 install(TARGETS cmd_vel_gate nav2_servers DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY maps DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/lidar_filter.py scripts/cmd_vel_shaper.py
+install(PROGRAMS scripts/lidar_filter.py scripts/cmd_vel_shaper.py scripts/station_fit.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
@@ -48,6 +48,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_cmd_vel_shaper test/test_cmd_vel_shaper.py)
   ament_add_pytest_test(test_navigation test/test_navigation.py)
+  ament_add_pytest_test(test_outline_fit test/test_outline_fit.py)
   ament_add_pytest_test(test_localization test/test_localization.py)
 endif()
 

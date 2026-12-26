@@ -101,6 +101,11 @@ class Mocks(Node):
         elif outcome == 'unverified':
             result.success = True
             handle.succeed()
+        elif outcome == 'grasped':      # fails after the grasp: the box stays in the hands
+            self.show_arms('holding')
+            time.sleep(0.2)
+            result.failure_reason = 'mock grasped'
+            handle.abort()
         elif outcome == 'abort':
             handle.abort()
         else:

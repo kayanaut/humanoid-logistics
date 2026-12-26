@@ -114,6 +114,85 @@ private:
   std::optional<SimDeadline> deadline_;
 };
 
+// Where the truck slot is now. With an empty object_id it is where the scenario says; otherwise
+// hl_navigation measures it on the truck walls, and only a fresh measurement counts.
+class LocateSlot final : public BT::StatefulActionNode, public Suspendable
+{
+public:
+  LocateSlot(const std::string & name, const BT::NodeConfig & config)
+  : BT::StatefulActionNode(name, config),
+    cache_(config.blackboard->get<std::shared_ptr<DetectionCache>>("station_cache")),
+    context_(config.blackboard->get<std::shared_ptr<MissionContext>>("mission_context")) {}
+
+  static BT::PortsList providedPorts()
+  {
+    return {BT::InputPort<std::string>("object_id", "", "empty: the slot of the scenario"),
+      BT::InputPort<geometry_msgs::msg::PoseStamped>("expected"),
+      BT::OutputPort<geometry_msgs::msg::PoseStamped>("pose")};
+  }
+
+  BT::NodeStatus onStart() override
+  {
+    context_->set_step(name());
+    suspend();
+    return check();
+  }
+
+  BT::NodeStatus onRunning() override {return check();}
+  void onHalted() override {}
+  void suspend() override
+  {
+    started_ = cache_->clock->now();
+    deadline_.reset();
+  }
+
+private:
+  static constexpr double LARGEST_SHIFT = 0.5;   // m, a measurement farther from the map is wrong
+
+  BT::NodeStatus check()
+  {
+    const auto expected = getInput<geometry_msgs::msg::PoseStamped>("expected");
+    if (!expected) {
+      context_->set_failure("INTERNAL", "LocateSlot node is missing its expected pose");
+      return BT::NodeStatus::FAILURE;
+    }
+    const auto object_id = getInput<std::string>("object_id").value_or("");
+    if (object_id.empty()) {
+      setOutput("pose", expected.value());
+      return BT::NodeStatus::SUCCESS;
+    }
+    if (!deadline_) {
+      deadline_.emplace(cache_->clock, 5s);
+    }
+    vision_msgs::msg::Detection3DArray array;
+    if (cache_->get_after(started_, array) && array.detections.front().id == object_id) {
+      geometry_msgs::msg::PoseStamped pose;
+      pose.header = array.header;
+      pose.pose = array.detections.front().bbox.center;
+      const auto & at = pose.pose.position;
+      const auto & map = expected->pose.position;
+      const double shift = std::hypot(at.x - map.x, at.y - map.y);
+      if (shift > LARGEST_SHIFT) {
+        context_->set_failure(
+          "PLACE", "the measured slot lies " + std::to_string(shift) + " m from the map");
+        return BT::NodeStatus::FAILURE;
+      }
+      setOutput("pose", pose);
+      return BT::NodeStatus::SUCCESS;
+    }
+    if (!deadline_->expired()) {
+      return BT::NodeStatus::RUNNING;
+    }
+    context_->set_failure("PLACE", "the truck was not located on the LiDAR");
+    return BT::NodeStatus::FAILURE;
+  }
+
+  std::shared_ptr<DetectionCache> cache_;
+  std::shared_ptr<MissionContext> context_;
+  std::optional<SimDeadline> deadline_;
+  rclcpp::Time started_;
+};
+
 template<typename ActionT>
 class RosActionNode : public BT::StatefulActionNode, public Suspendable
 {
@@ -681,6 +760,25 @@ public:
     }
     context_->set_failure("DROP", context_->step() + " failed: the robot lost the box");
     return BT::NodeStatus::FAILURE;
+  }
+
+private:
+  std::shared_ptr<MissionContext> context_;
+};
+
+// Is the box already in the hands? Unlike IsHolding, "no" is an answer here and not a failure.
+class HasBox final : public BT::ConditionNode
+{
+public:
+  HasBox(const std::string & name, const BT::NodeConfig & config)
+  : BT::ConditionNode(name, config),
+    context_(config.blackboard->get<std::shared_ptr<MissionContext>>("mission_context")) {}
+
+  static BT::PortsList providedPorts() {return {};}
+
+  BT::NodeStatus tick() override
+  {
+    return context_->holding() ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
   }
 
 private:

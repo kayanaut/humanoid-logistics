@@ -35,20 +35,30 @@
       <Fallback>
         <Recover name="take_box" retries="2" attempt="{take_attempt}">
           <Sequence>
-            <ApproachObject name="approach_box" object_id="{object_id}" pose="{object_pose}"
-                            heading="{pick_station_heading}" standoff="0.30"
-                            offsets="0.0;0.02;-0.01" attempt="{take_attempt}"/>
-            <DetectObject name="detect_parked" pose="{object_pose}" size="{object_size}"
-                          source="{object_source}" min_height="0.6"/>
+            <!-- A pick can fail after the grasp. The robot then keeps the box and only picks again;
+                 an approach would follow the box that it holds. -->
+            <Fallback>
+              <HasBox name="check_grip"/>
+              <Sequence>
+                <ApproachObject name="approach_box" object_id="{object_id}" pose="{object_pose}"
+                                heading="{pick_station_heading}" standoff="0.30"
+                                offsets="0.0;0.02;-0.01" attempt="{take_attempt}"/>
+                <DetectObject name="detect_parked" pose="{object_pose}" size="{object_size}"
+                              source="{object_source}" min_height="0.6"/>
+              </Sequence>
+            </Fallback>
             <Pick name="pick" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
             <Retreat name="leave_table" distance="{station_distance}"/>
             <IsHolding name="check_hold"/>
           </Sequence>
-          <Sequence>
-            <Retreat name="step_back_from_box" distance="0.2"/>
-            <DetectObject name="detect_again" pose="{object_pose}" size="{object_size}"
-                          source="{object_source}" min_height="0.6"/>
-          </Sequence>
+          <Fallback>
+            <HasBox name="keep_grip"/>
+            <Sequence>
+              <Retreat name="step_back_from_box" distance="0.2"/>
+              <DetectObject name="detect_again" pose="{object_pose}" size="{object_size}"
+                            source="{object_source}" min_height="0.6"/>
+            </Sequence>
+          </Fallback>
         </Recover>
         <ForceFailure>
           <Retreat name="give_up_at_table" distance="{station_distance}"/>
@@ -69,10 +79,12 @@
       <Fallback>
         <Recover name="put_box" retries="2" attempt="{put_attempt}">
           <Sequence>
-            <ApproachObject name="approach_slot" pose="{target_pose}"
+            <ApproachObject name="approach_slot" object_id="{slot_object_id}" pose="{target_pose}"
                             heading="{place_station_heading}" standoff="0.33"
                             offsets="0.0;0.02;-0.01" attempt="{put_attempt}"/>
-            <Place name="place" pose="{target_pose}" size="{object_size}" mode="{grasp_mode}"/>
+            <LocateSlot name="locate_slot" object_id="{slot_object_id}" expected="{target_pose}"
+                        pose="{slot_pose}"/>
+            <Place name="place" pose="{slot_pose}" size="{object_size}" mode="{grasp_mode}"/>
           </Sequence>
           <Sequence>
             <IsHolding name="check_box"/>
@@ -84,13 +96,17 @@
         </ForceFailure>
       </Fallback>
       <Retreat name="leave_truck" distance="{checking_distance}"/>
-      <IsPlaced name="check_delivery" pose="{target_pose}"/>
+      <!-- A pick may leave the waist turned, and then the camera looks past the box. -->
+      <SetPosture name="lower_arms" posture="home"/>
+      <!-- The robot has moved, and with it the map that it believes in. -->
+      <LocateSlot name="relocate_slot" object_id="{slot_object_id}" expected="{target_pose}"
+                  pose="{slot_pose}"/>
+      <IsPlaced name="check_delivery" pose="{slot_pose}"/>
     </Sequence>
   </BehaviorTree>
 
   <BehaviorTree ID="ReturnToStart">
     <Sequence>
-      <SetPosture name="lower_arms" posture="home"/>
       <Retreat name="clear_truck" distance="{remaining_distance}"/>
       <Recover name="go_to_start" retries="2">
         <NavigateToPose name="walk_to_start" goal="{start}"/>

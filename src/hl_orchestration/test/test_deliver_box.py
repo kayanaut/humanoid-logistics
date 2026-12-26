@@ -51,8 +51,8 @@ SCENARIO = (
 BOX_ON_TABLE = (2.31, 0.1, 0.85)
 ALWAYS = range(100)
 STEPS = ['walk_to_table', 'detect_object', 'approach_box', 'detect_parked', 'pick', 'leave_table',
-         'walk_to_truck', 'approach_slot', 'place', 'leave_truck', 'check_delivery', 'lower_arms',
-         'clear_truck', 'walk_to_start']
+         'walk_to_truck', 'approach_slot', 'locate_slot', 'place', 'leave_truck', 'relocate_slot',
+         'check_delivery', 'clear_truck', 'walk_to_start']
 
 
 @pytest.mark.launch_test
@@ -299,6 +299,16 @@ class TestDeliverBox(MissionTestCase):
             result = self.run_mission('no_pick', pick=3 * (outcome,))
             self.assert_failed(result, code, f'mock {outcome}')
             self.assertEqual((self.mocks.pick_calls, self.mocks.place_calls), (3, 0))
+
+    def test_10b_a_held_box_is_not_approached_again(self):
+        result = self.run_mission('held', pick=('grasped', 'ok'))
+        self.assertTrue(result.success, result.failure_reason)
+        self.assertEqual(self.mocks.pick_calls, 2)
+        # One approach to the box and one to the slot, and no step back before the second pick.
+        self.assertEqual([name for name, _ in self.mocks.calls],
+                         ['walk', 'approach', 'retreat', 'walk', 'approach', 'retreat',
+                          'posture', 'retreat', 'walk'])
+        self.assertEqual(len(self.event_details('RECOVERY')), 1)
 
     def test_11_a_box_dropped_on_the_table_is_picked_again(self):
         def drop(name, index):

@@ -66,6 +66,16 @@ def transform_se3(transform):
     return pin.SE3(quat_matrix(transform.rotation), np.array([t.x, t.y, t.z], float))
 
 
+def as_seen_by_robot(believed_base, true_base, true_pose):
+    """
+    Express a pose from simulator truth in the map as the robot believes it.
+
+    The pose keeps its place relative to the robot, as if an exact sensor on the robot measured it.
+    An error of the localization then moves the box together with every goal of the robot.
+    """
+    return believed_base * true_base.inverse() * true_pose
+
+
 def fill_pose(dst, transform):
     """Write a transform into a Pose message."""
     dst.position.x, dst.position.y, dst.position.z = map(float, transform.translation)

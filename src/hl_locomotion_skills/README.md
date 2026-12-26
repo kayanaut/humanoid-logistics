@@ -25,18 +25,26 @@ The retreat walks straight back and stops 2 cm early. The [approach report](../.
 
 The zone covers the body of the robot, 0.52 m to each side and 0.40 m behind it, and it grows by the distance that the robot still has to walk (`hl_locomotion_skills/clearance.py`). The server reads the LiDAR cloud without the robot and its box (`/hl/navigation/points`). It drops every point that lies on the furniture of `/map`. Four or more points of anything else stop the robot.
 
+**A measured slot also tells where the truck stands.** A pose error shifts the map against the furniture: in our runs, 10–12 cm made the truck look like an obstacle. With a slot from `/hl/stations` of the last 10 s, the server therefore also accepts furniture where that measurement puts it.
+
+**A box tells how high its table is.** The same error made the table top look like an obstacle. During approach and retreat, points within 3 cm of the box underside count as furniture up to 15 cm from the table.
+
 - **The robot waits 3 s of simulation time.** It goes on when the zone clears. After 3 s, the skill fails and the mission recovers or ends with `APPROACH`.
 - **A blind robot stands still.** A cloud older than 1 s, or a missing map, counts as an obstacle.
 - **The check follows the navigation launch.** `sim.launch.py` sets `clearance_check` only with `navigation:=true`, because the cloud comes from that launch.
 
 ## The approach follows the measured box
 
-With an `object_id`, the approach updates its target with every detection on `/hl/objects`. It fails when the box stays out of sight for 2 s. Without an `object_id`, it parks at the given pose, as it does in front of the truck.
+With an `object_id`, the approach updates its target with every detection on `/hl/objects` or `/hl/stations`. It fails when the object stays out of sight for 2 s. Without an `object_id`, the approach parks at the given pose.
+
+A measured slot also turns the heading, because `station_fit.py` reports how the slot is turned in the map.
 
 The result reports the remaining distance, side and heading errors. In the first deliveries the robot parked within 5 mm, and the pick accepts 30 mm too far or 15 mm too close ([parking tolerance](../../docs/performance/p2_parking_tolerance.md)).
 
 ## Tests
 
-`test/test_motion_laws.py` drives the velocity laws in `hl_locomotion_skills/motion_laws.py` without ROS. `test/test_clearance.py` covers the zone and the map filter. `test/test_locomotion_server.py` runs the server against a simulated base: a late map transform, a lost box, an E-stop, a cancel, a refused second goal, an obstacle that appears and leaves, one that stays, furniture that the map does not know, a lost LiDAR and a missing map.
+`test/test_motion_laws.py` drives the velocity laws in `hl_locomotion_skills/motion_laws.py` without ROS. `test/test_clearance.py` covers the zone, the map filter, the offset of a measured slot and the height of a table. `test/test_locomotion_server.py` runs the server against a simulated base.
+
+Its cases are a late map transform, a lost box, an E-stop, a cancel and a refused second goal. Others add an obstacle that comes and goes, one that stays, and a slot or table beside its mapped place. The last ones cover furniture that the map lacks, a lost LiDAR and a missing map.
 
 See [architecture.md §9](../../docs/architecture.md#9-mission-orchestration) and the [roadmap](../../docs/roadmap.md).

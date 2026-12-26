@@ -57,7 +57,7 @@ def test_profile_and_command():
     assert '/clock' not in topics
 
 
-@pytest.mark.parametrize('name', ['record_p0', 'record_p1'])
+@pytest.mark.parametrize('name', ['record_p0', 'record_p1', 'record_p4'])
 def test_profiles_ask_for_messages_sent_before_the_recorder_connected(name):
     """Seen on 2026-12-16: a recording without /robot_description, which is sent only once."""
     profile = record_trial.load_profile(PACKAGE / 'config' / f'{name}.yaml')
@@ -242,7 +242,8 @@ def test_the_stakeholder_layout_replays_from_the_demo_profile():
                ) <= set(demo['topics'])
 
 
-def test_the_walking_layout_replays_from_the_p3_demo_profile():
+@pytest.mark.parametrize('phase', ['p3', 'p4'])
+def test_the_walking_layout_replays_from_the_demo_profiles(phase):
     """A walking replay shows camera, LiDAR, costmap, AMCL pose and gait, but no service."""
     layout = json.loads((PACKAGE / 'layouts' / 'walking_v1.json').read_text())
     assert sorted(panels(layout['layout'])) == sorted(layout['configById'])
@@ -254,9 +255,9 @@ def test_the_walking_layout_replays_from_the_p3_demo_profile():
               if 'path' in config}
     assert {'/head_camera/color/image_raw', '/lidar/points', '/amcl_pose', '/imu/data',
             '/cmd_vel', '/odom', '/local_costmap/costmap', '/map'} <= shown
-    demo = yaml.safe_load((PACKAGE / 'config' / 'record_p3_demo.yaml').read_text())
+    demo = yaml.safe_load((PACKAGE / 'config' / f'record_{phase}_demo.yaml').read_text())
     assert shown <= set(demo['topics']), shown - set(demo['topics'])
-    assert set(yaml.safe_load((PACKAGE / 'config' / 'record_p3.yaml').read_text())['topics']
+    assert set(yaml.safe_load((PACKAGE / 'config' / f'record_{phase}.yaml').read_text())['topics']
                ) <= set(demo['topics'])
     overrides = yaml.safe_load((PACKAGE / 'config' / demo['qos_overrides']).read_text())
     assert overrides['/map']['durability'] == 'transient_local'
