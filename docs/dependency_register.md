@@ -108,7 +108,7 @@ The root `LICENSE` holds the Apache-2.0 text, and every `package.xml` declares A
 | Licenses read from the license texts | Done, 2026-12-07 |
 | Vendored files match their manifest | Checked by `test_description.py` on every CI run |
 | Excluded dependencies | `isri-aist/g1_description` |
-| Image versions recorded | `docker/versions.lock`, 1,695 packages; updated 2026-12-21 for `onnxruntime_vendor` |
+| Image versions recorded | `docker/versions.lock`, 1,695 packages; updated 2026-12-21 for `onnxruntime_vendor`, 2026-12-25 for six Ubuntu patch versions from CI |
 | Every `package.xml` dependency has a row | Done, 2026-12-07: nine rows added for ROS 2 core, `pluginlib`, `tf2_ros`, `control_msgs`, three Gazebo vendor packages and `git` |
 | Listed versions match `docker/versions.lock` | Done, 2026-12-07: all rows match |
 | Navigation, mission, perception, Pillow, OpenCV and Matplotlib rows | Added or extended 2026-12-16, with versions from `docker/versions.lock` |
