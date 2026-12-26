@@ -13,15 +13,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Publish the pelvis attitude from IMU data without simulator ground truth."""
+"""Publish the pelvis attitude and height from IMU and joint data, without ground truth."""
 
 import math
 
 from geometry_msgs.msg import TransformStamped
+from hl_state_estimation.leg_kinematics import parse_chain, parse_contacts, pelvis_height
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Imu
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile
+from sensor_msgs.msg import Imu, JointState
+from std_msgs.msg import String
 from tf2_ros import TransformBroadcaster
 
 
@@ -29,11 +31,38 @@ class PelvisTransform(Node):
 
     def __init__(self):
         super().__init__('p3_pelvis_transform')
+        # Used until the robot description and the joint states arrive.
         self.pelvis_height = self.declare_parameter('pelvis_height', 0.7892).value
+        self.feet = None
+        self.joint_positions = {}
         self.imu_orientation = None
         self.imu_stamp = None
         self.broadcaster = TransformBroadcaster(self)
         self.create_subscription(Imu, '/imu/data', self.on_imu, qos_profile_sensor_data)
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(String, '/robot_description', self.on_description, latched)
+        self.create_subscription(JointState, '/joint_states', self.on_joints,
+                                 qos_profile_sensor_data)
+
+    def on_description(self, message):
+        try:
+            self.feet = [(parse_chain(message.data, f'{side}_ankle_roll_link'),
+                          parse_contacts(message.data, f'{side}_ankle_roll_link'))
+                         for side in ('left', 'right')]
+        except (ValueError, SyntaxError) as error:
+            self.get_logger().error(f'cannot build the feet, keeping a fixed height: {error}')
+
+    def on_joints(self, message):
+        self.joint_positions = dict(zip(message.name, message.position))
+
+    def current_height(self):
+        if self.feet is None:
+            return self.pelvis_height
+        try:
+            height = pelvis_height(self.feet, self.joint_positions, self.imu_orientation)
+        except KeyError:
+            return self.pelvis_height
+        return height if math.isfinite(height) else self.pelvis_height
 
     def on_imu(self, message):
         q = message.orientation
@@ -62,7 +91,7 @@ class PelvisTransform(Node):
         transform.header.stamp = self.imu_stamp
         transform.header.frame_id = 'base_footprint'
         transform.child_frame_id = 'pelvis'
-        transform.transform.translation.z = self.pelvis_height
+        transform.transform.translation.z = self.current_height()
         transform.transform.rotation.x = relative[0]
         transform.transform.rotation.y = relative[1]
         transform.transform.rotation.z = relative[2]

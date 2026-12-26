@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Estimate planar base velocity from the lowest, slow-moving G1 foot."""
+"""Estimate planar base velocity from the one G1 foot that stands."""
 
 # The node computes both foot positions from /joint_states with the kinematics of
 # /robot_description. It does not look the feet up in TF: those lookups raced
@@ -24,7 +24,8 @@
 import math
 
 from hl_state_estimation.leg_kinematics import (
-    chain_position, parse_chain, planar_twist_covariance, stance_velocity, world_to_body_xy)
+    chain_position, parse_chain, planar_twist_covariance, rotate, stance_velocity,
+    standing_foot, world_to_body_xy)
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
@@ -100,20 +101,14 @@ class LegOdometry(Node):
         if not velocities:
             return
 
-        lowest = min(point[2] for point in feet.values())
-        height_difference = self.get_parameter('stance_height_difference_m').value
-        max_vertical_speed = self.get_parameter('max_foot_vertical_speed_m_s').value
-        candidates = [
-            side for side, point in feet.items()
-            if side in velocities and point[2] <= lowest + height_difference
-            and abs(velocities[side][2]) <= max_vertical_speed
-        ]
-        if not candidates:
+        side = standing_foot(
+            {foot: rotate(self.orientation, point)[2] for foot, point in feet.items()},
+            velocities, self.get_parameter('stance_height_difference_m').value,
+            self.get_parameter('max_foot_vertical_speed_m_s').value)
+        if side is None:
             return
 
-        samples = [world_to_body_xy(velocities[side], self.orientation) for side in candidates]
-        vx = sum(sample[0] for sample in samples) / len(samples)
-        vy = sum(sample[1] for sample in samples) / len(samples)
+        vx, vy = world_to_body_xy(velocities[side], self.orientation)
         if not math.isfinite(vx) or not math.isfinite(vy):
             return
 

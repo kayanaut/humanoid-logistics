@@ -73,6 +73,11 @@ def parse_chain(urdf, tip, root='pelvis'):
 
 def chain_position(chain, positions):
     """Position of the chain tip in the root frame; positions maps joint name to angle."""
+    return chain_pose(chain, positions)[0]
+
+
+def chain_pose(chain, positions):
+    """Position and rotation of the chain tip in the root frame."""
     rotation = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
     point = (0.0, 0.0, 0.0)
     for name, joint_type, xyz, origin_rotation, axis in chain:
@@ -83,7 +88,40 @@ def chain_position(chain, positions):
             rotation = _matmul(rotation, axis_angle_matrix(axis, positions[name]))
         elif joint_type != 'fixed':
             raise ValueError(f'unsupported joint type {joint_type} in leg chain')
-    return point
+    return point, rotation
+
+
+def parse_contacts(urdf, link):
+    """Return the collision spheres of a link as (centre, radius) tuples in the link frame."""
+    contacts = []
+    for element in ElementTree.fromstring(urdf).findall(f"link[@name='{link}']/collision"):
+        sphere = element.find('geometry/sphere')
+        if sphere is None:
+            continue
+        origin = element.find('origin')
+        xyz = origin.get('xyz', '0 0 0') if origin is not None else '0 0 0'
+        contacts.append((tuple(float(v) for v in xyz.split()), float(sphere.get('radius'))))
+    if not contacts:
+        raise ValueError(f'no contact spheres on {link}')
+    return contacts
+
+
+def pelvis_height(feet, positions, orientation):
+    """
+    Height of the pelvis above the floor [m], from the lowest contact sphere of any foot.
+
+    feet holds one (chain, contacts) pair per foot. orientation is the pelvis attitude as a
+    (x, y, z, w) quaternion; its yaw does not change the result. The lowest sphere is assumed to
+    touch a flat floor, so the value is too small while the robot hangs or jumps.
+    """
+    lowest = math.inf
+    for chain, contacts in feet:
+        point, rotation = chain_pose(chain, positions)
+        for centre, radius in contacts:
+            offset = _matvec(rotation, centre)
+            sphere = (point[0] + offset[0], point[1] + offset[1], point[2] + offset[2])
+            lowest = min(lowest, rotate(orientation, sphere)[2] - radius)
+    return -lowest
 
 
 def rotate(q, vector):
@@ -108,6 +146,23 @@ def stance_velocity(previous, current, dt, angular_velocity):
     return (-derivative[0] - (wy * pz - wz * py),
             -derivative[1] - (wz * px - wx * pz),
             -derivative[2] - (wx * py - wy * px))
+
+
+def standing_foot(heights, velocities, max_height_difference, max_vertical_speed):
+    """
+    Side of the one foot that carries the robot, or None.
+
+    heights are the ankle heights in the world [m]; velocities are the pelvis velocities that
+    each foot would give. A foot counts if it is within max_height_difference of the lowest one
+    and moves vertically no faster than max_vertical_speed; the lowest of those wins. Only one
+    foot may count: a swinging foot close to the floor moves forward, and averaging it with the
+    standing foot cancelled half of every sideways and backward step.
+    """
+    lowest = min(heights.values())
+    candidates = [side for side, height in heights.items()
+                  if side in velocities and height <= lowest + max_height_difference
+                  and abs(velocities[side][2]) <= max_vertical_speed]
+    return min(candidates, key=heights.get) if candidates else None
 
 
 def world_to_body_xy(velocity_pelvis, orientation):

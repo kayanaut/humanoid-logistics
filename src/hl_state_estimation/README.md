@@ -10,12 +10,14 @@ cut the drift from 0.43–0.75 m to 0.12–0.36 m RMS; see below.
 ## The floating-base EKF measures drift against Gazebo ground truth
 
 `launch/dynamic_tf.launch.py state_estimator:=ekf` starts the estimator and a separate
-`/hl/p3/ground_truth/odom` publisher. `scripts/p3_leg_odometry.py` identifies the lowest ankle
-with low vertical speed and estimates base velocity from its motion relative to the pelvis.
-It computes both ankles from `/joint_states` with the kinematics of `/robot_description`, at
+`/hl/p3/ground_truth/odom` publisher. `scripts/p3_leg_odometry.py` identifies the one standing
+foot and estimates base velocity from its motion relative to the pelvis. That foot is the lower
+ankle in the world, unless it moves vertically. It computes both ankles from `/joint_states` with the kinematics of `/robot_description`, at
 125 Hz. `config/p3_ekf.yaml` fuses that velocity with IMU yaw and yaw rate.
-In EKF mode, `scripts/p3_pelvis_tf.py` derives pelvis roll and pitch from the IMU and yaw from
-`/odom`; it does not read ground-truth pose. The monitor uses ground truth for fall-height,
+In EKF mode, `scripts/p3_pelvis_tf.py` publishes pelvis roll and pitch from the IMU. It takes the
+height from the joint angles: the depth of the lowest foot contact sphere below the pelvis. On the
+recorded seeds 407 and 408, the height error against ground truth was 2 mm RMSE and 5 mm at most.
+A fixed 0.789 m was off by 55 mm RMSE. The node does not read the ground-truth pose. The monitor uses ground truth for fall-height,
 foot-clearance, and estimator-error measurements. Those corrections stay outside the estimator.
 
 The stance detector uses kinematic proxies because the G1 model has no foot-force sensor. Treat
@@ -49,6 +51,20 @@ it: on the 20 m course of seed 42, the map pose stayed within 0.088 m of ground 
 Two online Gazebo routes on seed 42 confirmed the replay. The monitor measured a position RMSE
 of 0.087 m and 0.107 m, against 0.726 m in the recorded run. Velocity RMSE fell from 0.275 m/s
 to 0.063 m/s and 0.049 m/s, and the EKF published at 50 Hz with 3 ms stamp lag.
+
+## A swinging foot cancelled half of every sideways and backward step
+
+The first detector averaged both feet when they were within 3.5 cm in height. A low swinging foot moves forward, so it cancelled part of the standing foot's reading. Since 2026-12-25, only one foot counts, judged by its height in the world.
+
+A replay of 18 recordings, with and without a 2 kg box, compared both rules against ground truth:
+
+| Direction | Distance counted, both feet | Distance counted, one foot |
+|---|---:|---:|
+| Forward | 100% | 100% |
+| Backward | 45–48% | 100% |
+| Sideways | 41–62% | 100–103% |
+
+The routes of seeds 42–44 above mostly walk forward, which hid the fault.
 
 ## In the planar mode, the virtual joints give the odometry
 
