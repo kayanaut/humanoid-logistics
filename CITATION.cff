@@ -3,14 +3,15 @@ message: "If you use this software, please cite it with these metadata."
 title: "Humanoid Logistics Simulation"
 abstract: >-
   A ROS 2 Jazzy and Gazebo Harmonic simulation of a Unitree G1 humanoid
-  that delivers boxes on a planar base and walks a warehouse hall with a
-  pre-trained learned policy. Every result links to a gate report with
-  seeded, hashed evidence.
+  that walks to a table, picks up a box and delivers it to a truck. A
+  pre-trained learned policy moves the legs, and a simulated attachment
+  holds the box. Every result links to a gate report with seeded, hashed
+  evidence.
 type: software
 authors:
   - alias: kayanaut
-version: 3.0.0
-date-released: "2026-12-23"
+version: 4.0.0
+date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/kayanaut/humanoid-logistics"
 keywords:
