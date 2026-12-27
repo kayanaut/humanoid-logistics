@@ -44,8 +44,8 @@ The lean recordings retain perception outputs and ground truth. They omit raw se
 
 A separate native Gazebo stop experiment did not resolve shutdown hangs. Two of four trials still required forced stops, and one other trial timed out during attachment. The runner retains its original signal handling for Gazebo.
 
-Use the [frozen settings](evidence/p1/snapshot.json) and [campaign procedure](../performance/p1_campaign_speedup.md) to reproduce the measurements. The original source archive, logs, MCAPs and action outputs remain under `build/p1_work/g1a/` on the measurement host. The CSV paths are relative to the repository root.
+Use the [frozen settings](evidence/p1/snapshot.json) and [campaign procedure](../performance/p1_campaign_speedup.md) to reproduce the measurements. The original source archive, logs and action outputs remain under `build/p1_work/g1a/` on the measurement host. The CSV paths are relative to the repository root.
 
-The CSV and JSON files are in git, and they carry a SHA-256 hash of every recording. The MCAP recordings are not published. Rerunning the procedure regenerates them with the same seeds, but not with the same bytes.
+The CSV and JSON files are in git, and they carry a SHA-256 hash of every recording. The 53 MCAP recordings of the campaign and its repeats are public in the [tuning recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-tuning-recordings). Rerunning the procedure regenerates them with the same seeds, but not with the same bytes.
 
-The [verified KPI report](evidence/p1/verified.json) includes the retry history and the independent recording audit. Check each local recording against its SHA-256 digest in the [verified CSV](evidence/p1/verified.csv). Slurm allocation, rendering and queue-inclusive throughput remain unverified.
+The [verified KPI report](evidence/p1/verified.json) includes the retry history and the independent recording audit. Check each downloaded recording against its SHA-256 digest in the [verified CSV](evidence/p1/verified.csv). Slurm allocation, rendering and queue-inclusive throughput remain unverified.

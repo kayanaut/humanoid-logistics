@@ -77,7 +77,7 @@ scripts/dev.sh sim-run "/usr/local/bin/hl-entrypoint python3 src/hl_experiments/
   --posture carry_close --mass 0.5 --mass 1 --mass 1.5 --mass 2 --output build/payload_close"
 ```
 
-[p4_payload.json](p4_payload.json) holds every run of the sweeps, the step test and the course checks, with a SHA-256 hash of each recording. It includes the runs before each fix. The recordings stay on the measurement host.
+[p4_payload.json](p4_payload.json) holds every run of the sweeps, the step test and the course checks, with a SHA-256 hash of each recording. It includes the runs before each fix. The recordings are public in the [tuning recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-tuning-recordings).
 
 ## Limits
 

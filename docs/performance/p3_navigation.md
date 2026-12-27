@@ -4,7 +4,7 @@ On seeds 200–219 the course campaign completed 20 of 20 trials, with an averag
 The station campaign on seeds 400–419 completed 19 of 20 missions (95%), so every Gate 3 check passes.
 The unaveraged RMSE stays above 0.1 m/s, at 0.111 m/s on the course and 0.117 m/s in the station mission.
 
-Paths under `data/` name raw results that stay on the measurement host; the repository does not publish them.
+Paths under `data/` name raw results on the measurement host, and the repository does not publish them. The [tuning recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-tuning-recordings) holds the recordings of the `amcl_*` runs. The other cited recordings hold local file paths, so they stay local.
 
 The [Gate 3 report](../gates/G3_report.md) holds the gate verdict and its limits.
 This page records how the P3 navigation stack got there, newest result first.

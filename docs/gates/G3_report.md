@@ -133,7 +133,7 @@ python3 src/hl_experiments/scripts/summarize_p3_g3.py --course-campaign build/g3
 
 The course campaign took 39 min and the station campaign 32 min, one trial at a time. The MCAP paths in the CSV files are relative to the copied trees `build/campaigns/p3_g3/` and `build/campaigns/p3_g3b/` on the measurement host.
 
-The CSV and JSON files above are in git, and they carry a SHA-256 hash of every recording. The 60 MCAP recordings of the three gate campaigns are public in the [gate recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings); the 40 recordings of the repeat are not. Rerunning the commands regenerates the recordings with the same seeds, but not with the same bytes.
+The CSV and JSON files above are in git, and they carry a SHA-256 hash of every recording. The 100 MCAP recordings, 60 from the three gate campaigns and 40 from the repeat, are public in the [gate recordings dataset](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings). Rerunning the commands regenerates the recordings with the same seeds, but not with the same bytes.
 
 The dataset keeps the file name of each recording, so a CSV row leads to its file.
 
