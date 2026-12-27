@@ -346,8 +346,10 @@ sequenceDiagram
             </Sequence>
           </Fallback>
           <Pick name="pick"/>                           <!-- verifies is_holding -->
-          <Retreat name="leave_table"/>
-          <IsHolding name="check_hold"/>
+          <ReactiveSequence>                            <!-- watches the box on every tick -->
+            <IsHolding name="check_hold"/>
+            <Retreat name="leave_table"/>
+          </ReactiveSequence>
         </Sequence>
         <Fallback>
           <HasBox name="keep_grip"/>
@@ -371,7 +373,10 @@ sequenceDiagram
       </ReactiveSequence>
       <Recover name="put_box" retries="2">
         <Sequence>
-          <ApproachObject name="approach_slot" standoff="0.33" offsets="0.0;0.02;-0.01"/>
+          <ReactiveSequence>
+            <IsHolding name="watch_approach"/>
+            <ApproachObject name="approach_slot" standoff="0.33" offsets="0.0;0.02;-0.01"/>
+          </ReactiveSequence>
           <LocateSlot name="locate_slot"/>
           <Place name="place"/>
         </Sequence>
@@ -442,8 +447,8 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | Obstacle in the last metre | LiDAR points in the zone around the robot, not on the furniture of the map | The skill stops the robot and waits 3 s; if the zone stays occupied, it fails, the mission retries the step (≤ 2) and then ends safely with the robot standing still | `APPROACH` |
 | No IK or no plan | planner, before the arms move | Step back and approach with another distance (≤ 2) | `PLAN` |
 | Grasp failed | `is_holding` after a 20 mm lift | Put the box down, step back, detect and pick again (≤ 2); a box that stays in the hands is only picked again | `GRASP` |
-| Box dropped at the table | `IsHolding` after the retreat | Step back, detect and pick again (≤ 2); a box on the floor is not picked up | `DROP` |
-| Box dropped on the way | `IsHolding` on every tick | None: the robot stops at once | `DROP` |
+| Box dropped at the table | `IsHolding` on every tick of the retreat | Step back, detect and pick again (≤ 2); a box on the floor is not picked up | `DROP` |
+| Box dropped on the way | `IsHolding` on every tick of the walk and the approach | None: the robot stops at once | `DROP` |
 | Place failed | `is_placed`, or no plan | Raise the box, step back and approach with another distance (≤ 2) | `PLACE` or `PLAN` |
 | Box beside its slot | `IsPlaced`, 5 cm | None | `MISPLACED` |
 | Camera lost | detector heartbeat, 1.5 s | The supervisor reports it; the next detection follows the first row | `NO_OBJECT` |
@@ -451,7 +456,7 @@ Every recovery is bounded. When its attempts end, the mission first goes into a 
 | Odometry lost | heartbeat, 1.5 s | Stop lock: the base brakes, the arms freeze and the mission pauses; it continues after a reset and a resume | Only when the operator cancels |
 | Operator E-stop | `/hl/safety/set_estop` | As above | Only when the operator cancels |
 
-`IsHolding` reads what the manipulation skill last reported, not where the box is. A grip that fails after the pick therefore goes unnoticed, as in the physics-only run of [Gate 4](gates/G4_report.md) ([hazard H27](safety/hazard_log.md)).
+`IsHolding` reads what the manipulation skill last reported. In a physics grasp, the skill reports the box lost when the palms close 10 mm below their gap at the grasp for 0.3 s. It reads that gap from the joint angles; the [Gate 4](gates/G4_report.md) run had no such check ([hazard H27](safety/hazard_log.md)).
 | Mission manager lost | heartbeat, 1.5 s | Stop lock: the base brakes and the arms freeze | The mission is lost; the operator restarts the stack |
 | Fall (walking) | pelvis height or tilt, in the test monitor `p3_monitor.py` | E-stop lock; the runner ends the trial and resets the simulation. A T1 freeze is planned for P4 | The trial ends |
 

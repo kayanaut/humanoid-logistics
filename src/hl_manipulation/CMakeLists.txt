@@ -21,6 +21,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_moveit_executor test/test_moveit_executor.py TIMEOUT 60)
   ament_add_pytest_test(test_cell_clearance test/test_cell_clearance.py TIMEOUT 600)
   ament_add_pytest_test(test_contact_parameters test/test_contact_parameters.py TIMEOUT 300)
+  ament_add_pytest_test(test_grip_monitor test/test_grip_monitor.py TIMEOUT 60)
   # move_group on the saved robot model, without Gazebo: runs in CI.
   find_package(launch_testing_ament_cmake REQUIRED)
   add_launch_test(test/test_pilz_squeeze.py

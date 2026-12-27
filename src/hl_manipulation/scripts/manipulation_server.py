@@ -36,6 +36,7 @@ from hl_manipulation.contact import PHYSICS_GRASP
 from hl_manipulation.geometry import (as_seen_by_robot, fill_pose, pose_se3, transform_se3,
                                       yaw)
 from hl_manipulation.grasp_planner import GraspPlanError, GraspPlanner
+from hl_manipulation.grip_monitor import GripMonitor, palm_gap
 from hl_manipulation.kinematics import UPPER_BODY_JOINTS
 from hl_manipulation.motion import ArmMotion
 from hl_manipulation.moveit_executor import MovePlanError
@@ -46,7 +47,7 @@ from hl_manipulation.waiting import wait_for
 from hl_msgs.action import Pick, Place, SetPosture
 import numpy as np
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup, ReentrantCallbackGroup
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
@@ -104,11 +105,14 @@ class ManipulationServer(Node):
         # The grasp that Pick measured and Place needs.
         self.box_in_palm = None
         self.attached_box = None
-        self.holding = False     # physics grasp; the assist reports its own state
+        self.grip = None         # watches a physics grasp; the assist reports its own state
         self.arms = None
         self._busy = False
 
         self.callbacks = ReentrantCallbackGroup()
+        # Its own kinematics: the joint callback runs beside the skills, which use the planner's.
+        self.grip_kin = robot_model.upper_body_kinematics()
+        joint_callbacks = MutuallyExclusiveCallbackGroup()
         self.tf_buffer = Buffer(node=self)
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.planner = GraspPlanner(
@@ -125,8 +129,9 @@ class ManipulationServer(Node):
 
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
+        self.create_subscription(JointState, '/joint_states', self._on_joints, 10,
+                                 callback_group=joint_callbacks)
         for message, topic, callback, qos in (
-                (JointState, '/joint_states', self._on_joints, 10),
                 (String, '/hl/sim/scenario', self._on_scenario, latched),
                 (TFMessage, '/hl/sim/ground_truth/poses', self._on_poses, 10),
                 (TFMessage, '/hl/sim/ground_truth/robot_pose', self._on_robot_pose, 10),
@@ -174,6 +179,12 @@ class ManipulationServer(Node):
         self.joint_state_version += 1
         if self.arms is None:
             self.report_arms()
+        grip = self.grip
+        if grip is not None:
+            stamp = msg.header.stamp.sec + 1e-9 * msg.header.stamp.nanosec
+            if grip.lost(palm_gap(self.grip_kin, self.joints), stamp):
+                self.get_logger().warning('the palms closed: the box left the hands')
+                self.let_box_go()
 
     def _on_scenario(self, msg):
         self.scenario = scenario_lib.from_dict(yaml.safe_load(msg.data))
@@ -212,12 +223,21 @@ class ManipulationServer(Node):
     def _on_estop(self, msg):
         self.estop_engaged = bool(msg.data)
 
+    def hold_box(self):
+        """Start to watch a physics grasp: the palms hold the box now."""
+        self.grip = GripMonitor(palm_gap(self.planner.kin, self.joints))
+        self.report_arms()
+
+    def let_box_go(self):
+        self.grip = None
+        self.report_arms()
+
     def report_arms(self):
         """Tell Nav2 and the velocity gate what the robot carries and how far it reaches."""
         if self.joints is None:
             return
         home = robot_model.posture('home')
-        if self.holding or 'attached' in self.assist_state.values():
+        if self.grip is not None or 'attached' in self.assist_state.values():
             arms = 'holding'
         elif not self._busy and all(abs(self.joints[name] - home.get(name, 0.0)) < AT_HOME
                                     for name in UPPER_BODY_JOINTS):

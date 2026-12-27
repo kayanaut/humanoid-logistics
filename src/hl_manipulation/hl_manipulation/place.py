@@ -167,5 +167,7 @@ class PlaceSkill:
         q = self.motion.ik(
             palm_targets(target, size, standoff=0.03, contact_offset=contact_offset), q,
             use_waist=True, stage='place_release')
+        if self.node.grip is not None:
+            self.node.grip.opening = True    # a closing gap no longer means a lost box
         await self.motion.stage(handle, Place, 'release', 0.78, q, mode='physics')
-        self.node.holding = False
+        self.node.let_box_go()

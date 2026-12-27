@@ -329,6 +329,24 @@ class TestDeliverBox(MissionTestCase):
         self.assertEqual(self.mocks.place_calls, 0)
         self.assertEqual(self.mocks.calls[-1][0], 'posture')
 
+    def test_12b_a_box_dropped_on_the_way_from_the_table_stops_the_step_back(self):
+        def drop(name, index):
+            if (name, index) == ('retreat', 0):
+                self.mocks.show_arms('reaching')
+        result = self.run_mission('dropped_leaving', on_call=drop, hang=[('retreat', 0)],
+                                  pick=('ok', 'ok'))
+        self.assertTrue(result.success, result.failure_reason)
+        self.assertEqual((self.mocks.cancels, self.mocks.pick_calls), (1, 2))
+
+    def test_12c_a_box_dropped_while_parking_at_the_truck_stops_the_robot(self):
+        def drop(name, index):
+            if (name, index) == ('approach', 1):
+                self.mocks.show_arms('reaching')
+                self.mocks.box = (0.4, 2.0, 0.1)
+        result = self.run_mission('dropped_parking', on_call=drop, hang=[('approach', 1)])
+        self.assert_failed(result, 'DROP', 'approach_slot failed: the robot lost the box')
+        self.assertEqual((self.mocks.cancels, self.mocks.place_calls), (1, 0))
+
     def test_13_a_box_on_the_floor_is_not_picked_again(self):
         def drop(name, index):
             if (name, index) == ('retreat', 0):

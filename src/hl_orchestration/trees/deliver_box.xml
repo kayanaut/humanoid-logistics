@@ -48,8 +48,11 @@
               </Sequence>
             </Fallback>
             <Pick name="pick" pose="{object_pose}" size="{object_size}" mode="{grasp_mode}"/>
-            <Retreat name="leave_table" distance="{station_distance}"/>
-            <IsHolding name="check_hold"/>
+            <!-- A box that drops on the way stops the step, and every step that carries it. -->
+            <ReactiveSequence>
+              <IsHolding name="check_hold"/>
+              <Retreat name="leave_table" distance="{station_distance}"/>
+            </ReactiveSequence>
           </Sequence>
           <Fallback>
             <HasBox name="keep_grip"/>
@@ -79,9 +82,12 @@
       <Fallback>
         <Recover name="put_box" retries="2" attempt="{put_attempt}">
           <Sequence>
-            <ApproachObject name="approach_slot" object_id="{slot_object_id}" pose="{target_pose}"
-                            heading="{place_station_heading}" standoff="0.33"
-                            offsets="0.0;0.02;-0.01" attempt="{put_attempt}"/>
+            <ReactiveSequence>
+              <IsHolding name="watch_approach"/>
+              <ApproachObject name="approach_slot" object_id="{slot_object_id}"
+                              pose="{target_pose}" heading="{place_station_heading}"
+                              standoff="0.33" offsets="0.0;0.02;-0.01" attempt="{put_attempt}"/>
+            </ReactiveSequence>
             <LocateSlot name="locate_slot" object_id="{slot_object_id}" expected="{target_pose}"
                         pose="{slot_pose}"/>
             <Place name="place" pose="{slot_pose}" size="{object_size}" mode="{grasp_mode}"/>

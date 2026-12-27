@@ -76,10 +76,10 @@ class PickSkill:
         try:
             await self._lift(handle, mode, record, size, base, supports)
         except SKILL_ERRORS:
+            node.let_box_go()
             await self._let_go(handle, record, size, base, mode)
             raise
         self._log_held(mode, box_world, self.grasp_height)
-        node.holding = mode == 'physics'
         result.is_holding = True
         fill_pose(result.grasp_pose.pose, box_world)
         result.grasp_pose.header.frame_id = node.frame
@@ -134,10 +134,12 @@ class PickSkill:
             center=lifted.translation, squeezing=(mode == 'physics'),
             attached_object=attached_box,
             allowed_obstacle_links=(ASSIST_TOUCH_LINKS if attached_box else ()))
+        if mode == 'physics':
+            node.hold_box()
         self.motion.feedback(handle, Pick, 'verify_hold', 0.85,
                              'checking that the box stays lifted for two seconds')
         verify_holding(node, self.grasp_height, timeout=20.0, lost=lambda: (
-            mode == 'assisted' and not assist.in_state(node, 'attached')))
+            not assist.in_state(node, 'attached') if mode == 'assisted' else node.grip is None))
         if mode == 'assisted' and settings['carry_x_m'] > 0.0:
             await self._tuck(handle, record, size, base, attached_box)
 
