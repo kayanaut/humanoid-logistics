@@ -41,7 +41,7 @@ from geometry_msgs.msg import TwistStamped
 from hl_common.node_main import run
 from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap, to_survey
 from hl_locomotion_skills.motion_laws import (
-    Approach, in_frame, Retreat as RetreatLaw, Stall, STOPPED, WalkBack, WalkIn)
+    AIM_AT_SLOT, Approach, in_frame, Retreat as RetreatLaw, Stall, STOPPED, WalkBack, WalkIn)
 from hl_msgs.action import ApproachObject, Retreat
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
@@ -351,6 +351,7 @@ class LocomotionServer(Node):
                             self.surface = underside
                         else:    # the heading as the slot was measured
                             law.heading = slot_yaw - facing
+                            law.aim = AIM_AT_SLOT    # the planar law ignores it
                             self.surveyed[request.object_id] = (
                                 point.x, point.y, facing + request.heading)
                     elif now - max(seen or 0.0, state['started']) > self.object_timeout:

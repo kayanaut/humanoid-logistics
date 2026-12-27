@@ -1,0 +1,485 @@
+{
+  "speed_m_s": 0.2,
+  "rate_hz": 20.0,
+  "gate_timeout_s": 0.3,
+  "heartbeat_timeout_s": 1.5,
+  "rows": [
+    {
+      "transport": "dds",
+      "condition": "no impairment",
+      "netem": "",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 1.3,
+          "p99": 2.3,
+          "max": 2.7
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 52.5,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 52.0
+      },
+      "estop": {
+        "pressed": 38,
+        "arrived": 38,
+        "stop_ms": {
+          "median": 2.0,
+          "max": 3.5
+        },
+        "walked_on_m_max": 0.001
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "25 ms",
+      "netem": "delay 25ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 26.8,
+          "p99": 28.7,
+          "max": 30.4
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 54.2,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 54.3
+      },
+      "estop": {
+        "pressed": 36,
+        "arrived": 36,
+        "stop_ms": {
+          "median": 27.6,
+          "max": 30.3
+        },
+        "walked_on_m_max": 0.006
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "50 ms",
+      "netem": "delay 50ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 51.6,
+          "p99": 52.8,
+          "max": 53.9
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 52.3,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 53.6
+      },
+      "estop": {
+        "pressed": 35,
+        "arrived": 35,
+        "stop_ms": {
+          "median": 52.2,
+          "max": 53.5
+        },
+        "walked_on_m_max": 0.011
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "100 ms",
+      "netem": "delay 100ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 101.5,
+          "p99": 103.0,
+          "max": 104.1
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 53.6,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 54.2
+      },
+      "estop": {
+        "pressed": 32,
+        "arrived": 32,
+        "stop_ms": {
+          "median": 102.1,
+          "max": 103.6
+        },
+        "walked_on_m_max": 0.021
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "200 ms",
+      "netem": "delay 200ms",
+      "drive": {
+        "sent": 1201,
+        "delivered": 1201,
+        "delay_ms": {
+          "median": 201.5,
+          "p99": 202.7,
+          "max": 203.9
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 53.3,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 53.3
+      },
+      "estop": {
+        "pressed": 28,
+        "arrived": 28,
+        "stop_ms": {
+          "median": 202.0,
+          "max": 203.6
+        },
+        "walked_on_m_max": 0.041
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "50 ms, 30 ms jitter",
+      "netem": "delay 50ms 30ms distribution normal",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1060,
+        "delay_ms": {
+          "median": 48.3,
+          "p99": 107.8,
+          "max": 119.4
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 160.6,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 178.7
+      },
+      "estop": {
+        "pressed": 36,
+        "arrived": 36,
+        "stop_ms": {
+          "median": 49.8,
+          "max": 107.5
+        },
+        "walked_on_m_max": 0.022
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "25 ms, 1% loss",
+      "netem": "delay 25ms loss 1%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1183,
+        "delay_ms": {
+          "median": 26.8,
+          "p99": 28.2,
+          "max": 28.7
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 102.0,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 549.4
+      },
+      "estop": {
+        "pressed": 35,
+        "arrived": 35,
+        "stop_ms": {
+          "median": 27.6,
+          "max": 1587.8
+        },
+        "walked_on_m_max": 0.318
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "25 ms, 5% loss",
+      "netem": "delay 25ms loss 5%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1138,
+        "delay_ms": {
+          "median": 26.6,
+          "p99": 28.1,
+          "max": 29.2
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 151.5,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 600.2
+      },
+      "estop": {
+        "pressed": 34,
+        "arrived": 34,
+        "stop_ms": {
+          "median": 27.6,
+          "max": 288.6
+        },
+        "walked_on_m_max": 0.058
+      }
+    },
+    {
+      "transport": "dds",
+      "condition": "25 ms, 10% loss",
+      "netem": "delay 25ms loss 10%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1093,
+        "delay_ms": {
+          "median": 26.4,
+          "p99": 27.6,
+          "max": 28.2
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 150.4,
+        "false_estops": [],
+        "longest_heartbeat_gap_ms": 595.5
+      },
+      "estop": {
+        "pressed": 25,
+        "arrived": 25,
+        "stop_ms": {
+          "median": 27.1,
+          "max": 4689.4
+        },
+        "walked_on_m_max": 0.938
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "no impairment",
+      "netem": "",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 2.1,
+          "p99": 2.9,
+          "max": 3.8
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 52.6,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 38,
+        "arrived": 38,
+        "stop_ms": {
+          "median": 2.2,
+          "max": 3.3
+        },
+        "walked_on_m_max": 0.001
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "25 ms",
+      "netem": "delay 25ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 26.8,
+          "p99": 28.1,
+          "max": 28.3
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 52.5,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 36,
+        "arrived": 36,
+        "stop_ms": {
+          "median": 27.3,
+          "max": 28.0
+        },
+        "walked_on_m_max": 0.006
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "50 ms",
+      "netem": "delay 50ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 52.4,
+          "p99": 53.4,
+          "max": 53.7
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 51.9,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 35,
+        "arrived": 35,
+        "stop_ms": {
+          "median": 52.8,
+          "max": 53.8
+        },
+        "walked_on_m_max": 0.011
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "100 ms",
+      "netem": "delay 100ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 102.5,
+          "p99": 103.1,
+          "max": 103.9
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 52.0,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 32,
+        "arrived": 32,
+        "stop_ms": {
+          "median": 102.9,
+          "max": 103.6
+        },
+        "walked_on_m_max": 0.021
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "200 ms",
+      "netem": "delay 200ms",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1200,
+        "delay_ms": {
+          "median": 202.5,
+          "p99": 203.2,
+          "max": 203.6
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 51.8,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 28,
+        "arrived": 28,
+        "stop_ms": {
+          "median": 202.7,
+          "max": 203.3
+        },
+        "walked_on_m_max": 0.041
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "50 ms, 30 ms jitter",
+      "netem": "delay 50ms 30ms distribution normal",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1054,
+        "delay_ms": {
+          "median": 51.0,
+          "p99": 108.2,
+          "max": 153.0
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 196.0,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 35,
+        "arrived": 35,
+        "stop_ms": {
+          "median": 72.7,
+          "max": 158.7
+        },
+        "walked_on_m_max": 0.032
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "25 ms, 1% loss",
+      "netem": "delay 25ms loss 1%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1188,
+        "delay_ms": {
+          "median": 27.3,
+          "p99": 28.3,
+          "max": 78.4
+        },
+        "gate_stops": 0,
+        "longest_command_gap_ms": 151.9,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 36,
+        "arrived": 36,
+        "stop_ms": {
+          "median": 28.0,
+          "max": 78.1
+        },
+        "walked_on_m_max": 0.016
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "25 ms, 5% loss",
+      "netem": "delay 25ms loss 5%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 1054,
+        "delay_ms": {
+          "median": 27.4,
+          "p99": 77.8,
+          "max": 960.1
+        },
+        "gate_stops": 4,
+        "longest_command_gap_ms": 1081.9,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 36,
+        "arrived": 36,
+        "stop_ms": {
+          "median": 28.0,
+          "max": 128.3
+        },
+        "walked_on_m_max": 0.026
+      }
+    },
+    {
+      "transport": "websocket",
+      "condition": "25 ms, 10% loss",
+      "netem": "delay 25ms loss 10%",
+      "drive": {
+        "sent": 1200,
+        "delivered": 883,
+        "delay_ms": {
+          "median": 27.5,
+          "p99": 216.2,
+          "max": 390.9
+        },
+        "gate_stops": 17,
+        "longest_command_gap_ms": 779.2,
+        "false_estops": []
+      },
+      "estop": {
+        "pressed": 34,
+        "arrived": 34,
+        "stop_ms": {
+          "median": 28.3,
+          "max": 596.9
+        },
+        "walked_on_m_max": 0.119
+      }
+    }
+  ]
+}

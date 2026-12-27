@@ -102,7 +102,7 @@ def judge(seed, report):
     return record
 
 
-def summarize(records, trials):
+def summarize(records, trials, picked=False):
     """Return the campaign figures; a trial without a record has not run yet."""
     delivered = sum(record['success'] for record in records)
     codes = {}
@@ -123,7 +123,9 @@ def summarize(records, trials):
         'falls': falls, 'walked_m': round(walked, 1),
         'falls_per_100_m': round(100.0 * falls / walked, 3) if walked else None,
         'median_duration_s': times[len(times) // 2] if times else None,
-        'g4_pass': len(records) == trials and delivered >= math.ceil(GATE * trials),
+        # Seeds picked on purpose say nothing about the success rate, so they decide no gate.
+        'g4_pass': None if picked else (
+            len(records) == trials and delivered >= math.ceil(GATE * trials)),
     }
 
 
@@ -177,6 +179,8 @@ def main(argv=None):
     parser.add_argument('--output', type=pathlib.Path, required=True)
     parser.add_argument('--trials', type=int, default=50)
     parser.add_argument('--seed', type=int, default=800, help='the first seed')
+    parser.add_argument('--seeds', type=int, nargs='+',
+                        help='run these seeds instead of --seed and --trials')
     parser.add_argument('--parallel', type=int, default=2, help='simulators at once')
     parser.add_argument('--scenario', default='p4_warehouse')
     parser.add_argument('--localization', choices=('amcl', 'none'), default='amcl')
@@ -189,13 +193,18 @@ def main(argv=None):
     parser.add_argument('--timeout-wall', type=float, default=2400.0, help='s, of one trial')
     args = parser.parse_args(argv)
     args.output = args.output.resolve()
+    if args.seeds:
+        if len(set(args.seeds)) != len(args.seeds):
+            parser.error('--seeds names a seed twice')
+        args.seed, args.trials = args.seeds[0], len(args.seeds)
     if not args.nav_params:
         args.nav_params = str(pathlib.Path(
             get_package_share_directory('hl_navigation')) / 'config' / 'nav2_p3.yaml')
     args.output.mkdir(parents=True, exist_ok=True)
 
     config = {name: str(value) if isinstance(value, pathlib.Path) else value
-              for name, value in vars(args).items() if name != 'parallel'}
+              for name, value in vars(args).items()
+              if name != 'parallel' and value is not None}
     previous = read_json(args.output / 'config.json')
     if previous is not None and previous != config:
         parser.error(f'{args.output} holds a campaign with other settings')
@@ -217,13 +226,15 @@ def main(argv=None):
 
     records = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
-        for record in pool.map(work, range(args.seed, args.seed + args.trials)):
+        seeds = args.seeds or range(args.seed, args.seed + args.trials)
+        for record in pool.map(work, seeds):
             records.append(record)
             (args.output / 'summary.json').write_text(json.dumps(
-                {**summarize(records, args.trials), 'records': records}, indent=2) + '\n')
-    figures = summarize(records, args.trials)
+                {**summarize(records, args.trials, bool(args.seeds)), 'records': records},
+                indent=2) + '\n')
+    figures = summarize(records, args.trials, bool(args.seeds))
     print('P4_CAMPAIGN_DONE ' + json.dumps(figures), flush=True)
-    return 0 if figures['g4_pass'] else 1
+    return 0 if figures['g4_pass'] or args.seeds else 1
 
 
 if __name__ == '__main__':

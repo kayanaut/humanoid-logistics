@@ -168,6 +168,7 @@ SHORTEST_WALK = 0.3        # m before the goal; shorter walks coast further and 
 SHORTEST_BACK = 0.15       # m; a shorter back-off only leans the pelvis and undoes itself
 MAXIMUM_SLOPE = 0.25       # side error per distance that one walk still corrects
 AIM = -0.01                # m, where a walk should end: the middle of the window
+AIM_AT_SLOT = -0.03        # m, at the truck: past the pose, the pelvis meets a low deck
 MAXIMUM_COAST = 0.15       # m, the largest coast that a walk is believed to have had
 LOOKAHEAD = 0.25           # m, for steering back to the line through the goal
 STEERING = 2.0             # rad/s per rad of heading error while walking
@@ -203,6 +204,7 @@ class WalkIn:
         self.walks = 0
         self.back_to = -RUN_UP   # m, where a back-off ends
         self.coast = gait.coast
+        self.aim = AIM
         self.stopped = None      # m, where the last walk command ended, until the robot stands
 
     def parking_pose(self, target):
@@ -245,7 +247,7 @@ class WalkIn:
                         clamp(-STEERING * turn, MAXIMUM_STEER)), False
             return self._stop()
         # Walk towards the line through the goal, then along it.
-        if along >= AIM - self.coast:
+        if along >= self.aim - self.coast:
             self.stopped = along
             return self._stop()
         error = wrap(math.atan2(-side, LOOKAHEAD) - turn)

@@ -25,6 +25,7 @@ import threading
 import time
 
 from geometry_msgs.msg import TransformStamped, TwistStamped
+from hl_locomotion_skills.motion_laws import AIM, AIM_AT_SLOT
 from hl_msgs.action import ApproachObject, Retreat
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
@@ -265,6 +266,26 @@ def test_a_measured_slot_tells_where_the_furniture_stands(setup):
     assert result.success, result.failure_reason
 
 
+def test_a_walking_robot_aims_shorter_only_at_a_measured_slot(setup):
+    laws = []
+
+    class Recorded(setup.module.WalkIn):
+        def __init__(self, *args):
+            super().__init__(*args)
+            laws.append(self)
+
+    setup.module.WalkIn = Recorded
+    setup.server.walking = True
+    setup.base.localise()
+    for object_id, aim in (('', AIM), ('truck_slot', AIM_AT_SLOT)):
+        setup.base.station = (0.85, 0.0) if object_id else None
+        handle = setup.send(ApproachObject, approach(object_id=object_id, x=0.85))
+        assert wait(lambda: laws and laws[-1].aim == aim), object_id
+        handle.cancel_goal_async()
+        assert not setup.result(handle).success
+        laws.clear()
+
+
 def test_the_box_tells_how_high_its_table_is(setup):
     setup.base.localise()
     setup.base.table_x = 0.77        # the estimated pose shows the table 0.13 m nearer
@@ -345,8 +366,8 @@ def test_an_obstacle_beside_the_robot_stops_the_approach(setup):
 
 
 def test_a_lost_lidar_ends_the_motion(setup):
+    setup.base.cloud_on = False     # first: one cloud from before would still count for 1 s
     setup.base.localise()
-    setup.base.cloud_on = False
     result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
     assert not result.success and 'no LiDAR cloud' in result.failure_reason
     assert setup.base.pose[0] > -0.05

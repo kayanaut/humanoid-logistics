@@ -31,6 +31,7 @@ Every document in this folder appears below once, sorted by the reader's goal. N
 | [Gate evidence](gates/evidence/) | The CSV and JSON files behind each report, with SHA-256 hashes of the recordings |
 | [Gate recordings](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings) | The 323 MCAP recordings behind Gates 2 to 4, for replay in Foxglove |
 | [Tuning recordings](https://huggingface.co/datasets/kayanaut/humanoid-logistics-tuning-recordings) | 524 MCAP recordings from development runs, failures included, and those behind Gate 1 |
+| [Feasibility report](feasibility_report.md) | What would a real G1 need, and which limits stay? |
 | [Hazard log](safety/hazard_log.md) | Which hazards are controlled, with which evidence, and which stay open |
 | [Release notes](releases/) | What each tag, from v0.1.0 to v4.0.0, delivered |
 | [Faults along the way](errors_challenges_along_the_way.md) | Which faults we met, what caused them and how we fixed them |
@@ -44,6 +45,7 @@ The performance reports record the measurements between gates, in phase order:
 | P2 | [First delivery](performance/p2_first_delivery.md) · [Baseline](performance/p2_baseline.md) · [Navigation](performance/p2_navigation.md) · [Parking tolerance](performance/p2_parking_tolerance.md) · [Recovery](performance/p2_recovery.md) |
 | P3 | [Pilot](performance/p3_pilot.md) · [Velocity envelope](performance/p3_velocity_envelope.md) · [Contact alignment](performance/p3_alignment.md) · [Transfer decision](performance/p3_transfer_decision.md) · [Navigation](performance/p3_navigation.md) |
 | P4 | [Payload](performance/p4_payload.md) · [Approach](performance/p4_approach.md) · [Stopping](performance/p4_stopping.md) · [Delivery](performance/p4_delivery.md) |
+| P5 | [Network](performance/p5_network.md) |
 
 ## Contribute: four documents set the rules
 

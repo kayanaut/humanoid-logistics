@@ -1,0 +1,110 @@
+{
+  "base_commit": null,
+  "source_sha256": null,
+  "campaign": "build/lowdeck20",
+  "config": {
+    "output": "build/lowdeck20",
+    "trials": 20,
+    "seed": 1051,
+    "seeds": [
+      1051,
+      1058,
+      1060,
+      1064,
+      1065,
+      1068,
+      1070,
+      1073,
+      1076,
+      1077,
+      1095,
+      1097,
+      1099,
+      1102,
+      1105,
+      1113,
+      1115,
+      1117,
+      1120,
+      1121
+    ],
+    "scenario": "p4_warehouse",
+    "localization": "amcl",
+    "state_estimator": "ekf",
+    "nav_params": "install/hl_navigation/share/hl_navigation/config/nav2_p3.yaml",
+    "record_profile": "p4",
+    "grasp_mode": "assisted",
+    "domain_id": 80,
+    "timeout_wall": 2400.0
+  },
+  "g4_pass": null,
+  "figures": {
+    "trials": 20,
+    "delivered": 20,
+    "success_rate": 1.0,
+    "success_rate_95": [
+      0.839,
+      1.0
+    ],
+    "failures_by_code": {},
+    "carried": 20,
+    "lost_while_carrying": 0,
+    "loss_rate_95": [
+      0.0,
+      0.161
+    ],
+    "falls": 0,
+    "walked_m": 294.7,
+    "falls_per_100_m": 0.0,
+    "falls_per_100_m_95_upper": 1.018,
+    "duration_s": {
+      "median": 126.5,
+      "min": 94.0,
+      "max": 228.9
+    },
+    "step_groups_median_s": {
+      "approaches": 45.9,
+      "walks": 39.1,
+      "pick_and_place": 17.4
+    },
+    "placed_m": {
+      "median": 0.0047,
+      "min": 0.001,
+      "max": 0.0158
+    },
+    "amcl_error_at_pick_cm": {
+      "median": 7.8,
+      "min": 5.3,
+      "max": 12.6
+    },
+    "box_mass_kg": {
+      "median": 0.76,
+      "min": 0.532,
+      "max": 0.997
+    },
+    "recoveries": 0,
+    "seeds_with_recovery": [],
+    "seeds_with_nav2_second_start": [
+      1102
+    ]
+  },
+  "planar_baseline": {
+    "evidence": "docs/gates/evidence/p2/g2_delivery.csv",
+    "conditions": "planar base with an exact pose, two unknown obstacles per hall, assisted grasp (docs/gates/G2_report.md)",
+    "trials": 50,
+    "delivered": 50,
+    "dropped": 0,
+    "falls": 0,
+    "falls_note": "the planar base is held by virtual joints and cannot fall",
+    "median_duration_s": 88.8,
+    "step_groups_median_s": {
+      "approaches": 7.8,
+      "walks": 53.2,
+      "pick_and_place": 18.4
+    },
+    "box_mass_kg": [
+      0.523,
+      1.987
+    ]
+  }
+}

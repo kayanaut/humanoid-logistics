@@ -92,3 +92,20 @@ def test_no_seed_runs_twice(tmp_path, monkeypatch):
     (tmp_path / 'seed_501' / 'started').write_text('')
     record = campaign.run_trial(args, 501, 0)
     assert record['failure_code'] == 'INTERRUPTED' and not record['success']
+
+
+def test_picked_seeds_run_once_each_and_decide_no_gate(tmp_path, monkeypatch):
+    ran = []
+
+    def trial(args, seed, slot):
+        ran.append(seed)
+        return campaign.judge(seed, report(False, code='NAV'))
+
+    monkeypatch.setattr(campaign, 'run_trial', trial)
+    arguments = ['--output', str(tmp_path), '--nav-params', 'nav.yaml', '--parallel', '1',
+                 '--seeds']
+    assert campaign.main(arguments + ['7', '3']) == 0
+    summary = json.loads((tmp_path / 'summary.json').read_text())
+    assert ran == [7, 3] and summary['trials'] == 2 and summary['g4_pass'] is None
+    with pytest.raises(SystemExit):
+        campaign.main(arguments + ['7', '7'])

@@ -22,7 +22,8 @@ from collections import deque
 import math
 
 from hl_locomotion_skills.motion_laws import (
-    Approach, Gait, in_frame, Limits, Retreat, slow_down, Stall, WalkBack, WalkIn, Window, wrap)
+    AIM_AT_SLOT, Approach, Gait, in_frame, Limits, Retreat, slow_down, Stall, WalkBack, WalkIn,
+    Window, wrap)
 import pytest
 
 DT = 0.01                            # s, the odometry period
@@ -156,9 +157,10 @@ class Walker:
                      y + DT * (forward * math.sin(yaw) + side * math.cos(yaw)), yaw + DT * turn)
 
 
-def park(start, coast=0.05):
+def park(start, coast=0.05, aim=None):
     """Run WalkIn to a parking pose at the origin; return the law, the robot and whether done."""
     law = WalkIn(0.0, 0.3)
+    law.aim = law.aim if aim is None else aim
     robot = Walker(*start, coast=coast)
     for tick in range(int(90.0 / DT)):
         command, done = law.step(robot.pose, (0.3, 0.0), tick * DT)
@@ -191,6 +193,14 @@ def test_three_walks_at_most_park_whatever_the_robot_coasts(coast):
     law, robot, done = park((-0.6, 0.0, 0.0), coast)
     assert done and law.walks <= 3, (law.walks, law.coast, robot.pose)
     assert -Window().short <= robot.pose[0] <= Window().past
+
+
+def test_at_the_truck_a_walk_ends_shorter_than_in_the_middle_of_the_window():
+    _, middle, _ = park((-0.6, 0.0, 0.0))
+    law, short, done = park((-0.6, 0.0, 0.0), aim=AIM_AT_SLOT)
+    assert done and law.walks == 1
+    assert short.pose[0] == pytest.approx(AIM_AT_SLOT, abs=0.008)
+    assert middle.pose[0] - short.pose[0] == pytest.approx(0.02, abs=0.008)
 
 
 def test_a_heading_error_at_the_goal_takes_a_new_run_up():

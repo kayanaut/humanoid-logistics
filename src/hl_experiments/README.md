@@ -41,6 +41,14 @@ Each row records the mission time in simulation time (`mission_sim_s`) and wall 
 
 `scripts/campaign_tree.sh NAME` copies the working tree to `build/campaigns/NAME` and builds it there. The original tree stays free for edits while a campaign runs.
 
+## The network study impairs the link between two containers
+
+`scripts/p5_network_study.py run` starts an operator container and a robot container on a private network, and impairs that link with `tc netem`. The robot side runs the real velocity gate, safety supervisor and Foxglove bridge, with a stub for the controllers. It needs no GPU and no simulator, and the [network report](../../docs/performance/p5_network.md) gives the results.
+
+```bash
+python3 src/hl_experiments/scripts/p5_network_study.py run --output build/netstudy
+```
+
 ## The arm demo moves the pinned robot
 
 The pelvis is welded and freeze controllers hold every joint, so the robot does not move by itself. `arm_demo.py` gives the upper body to `upper_body_trajectory_controller` in one STRICT switch. The controller then plays a 9.5 s motion: spread the arms, wave with the right hand, and return to the start pose.

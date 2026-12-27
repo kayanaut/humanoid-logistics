@@ -54,6 +54,8 @@ The moving base knew its exact pose, avoided two unknown obstacles per hall and 
 
 Evidence per trial: [moving base](docs/gates/evidence/p2/g2_delivery.csv) · [walking](docs/gates/evidence/p4/g4_delivery.csv)
 
+Recordings for Foxglove on Hugging Face: [Gates 2 to 4](https://huggingface.co/datasets/kayanaut/humanoid-logistics-gate-recordings) · [development runs and Gate 1](https://huggingface.co/datasets/kayanaut/humanoid-logistics-tuning-recordings)
+
 ## Limitations
 
 | Limit   | Measured or known                                                                      |

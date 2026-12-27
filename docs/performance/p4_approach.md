@@ -2,7 +2,7 @@
 
 The walking robot can now park by itself: in 9 of 10 trials without a box, and 8 of 10 with 2 kg. That is not yet reliable enough for [Gate 4](../roadmap.md#p4-walking-while-carrying-xl-1525-pw-research), because the coast after a walk varies too much. A pick and a place need one approach each, so these rates alone would leave about 72% of missions.
 
-**Update, 2026-12-27.** [Three fixes](#after-three-fixes-no-approach-timed-out-but-four-robots-got-stuck) removed the approach timeouts of Gate 4, but four of 50 new deliveries got stuck at the truck.
+**Update, 2026-12-27.** [Three fixes](#after-three-fixes-no-approach-timed-out-but-four-robots-got-stuck) removed the approach timeouts of Gate 4, but four of 50 new deliveries got stuck at the truck. With a [shorter aim at the truck](#with-a-2-cm-shorter-aim-20-of-20-deliveries-over-low-decks-succeeded), 20 of 20 deliveries over low decks succeeded.
 
 ## The law walks in, stops early and retries with a new run-up
 
@@ -116,7 +116,7 @@ Seeds 1000–1049 ran with the three fixes. No robot fell or lost its box in 763
 | Approaches that hit the time limit | 10 | 0 |
 | Approaches that took over 90 s | 10 | 6 |
 
-**The four stuck robots walked 5 to 10 cm past the parking pose, over a deck lower than 0.775 m.** The other seven trials with such a deck walked no further than the pose and delivered. The pelvis stands at 0.73 m, so the likely cause is that the deck edge catches at the hips; no contact sensor confirms it.
+**The four stuck robots walked 5 to 9 cm past the parking pose, over a deck lower than 0.775 m.** The other seven trials with such a deck parked at or short of the pose and delivered. On the way, some had walked up to 6 cm past it. The pelvis stands at 0.73 m, so the likely cause is that the deck edge catches at the hips; no contact sensor confirms it.
 
 The stall check fired in these four trials and in no other. The mission then tried to step back twice, and each time the robot stayed. Whether a longer push would have freed it is not known.
 
@@ -136,3 +136,20 @@ We tried to shrink the spread by changing how a walk ends, with 25 stops per end
 None of them helps enough to change the law, and 25 stops cannot tell 60% from 64%. A limit of 90 s allowed about seven walks, and 180 s allows about fourteen.
 
 [p4_approach_fixes.csv](p4_approach_fixes.csv) holds one row per delivery with the hash of its recording, and [p4_approach_fixes.json](p4_approach_fixes.json) the figures. [p4_approach_endings.json](p4_approach_endings.json) holds every stop. The recordings are not published.
+
+## With a 2 cm shorter aim, 20 of 20 deliveries over low decks succeeded
+
+At the truck, a walk now aims 3 cm short of the parking pose instead of 1 cm. We ran 20 deliveries on unused seeds, each with a deck lower than 0.775 m. All 20 delivered, with no recovery, fall or stall.
+
+| Deliveries over a deck lower than 0.775 m | Aim 1 cm short, seeds 1000–1049 | Aim 3 cm short, 20 new seeds |
+|---|---:|---:|
+| Trials | 11 | 20 |
+| Stuck at the truck | 4 | 0 |
+| Furthest point past the parking pose during the approach, median | 4.8 cm | 3.0 cm |
+| Robots that walked 5 cm or more past it | 5 | 6 |
+
+**The aim moved the walks back by about 2 cm, but the robot still walks past the pose.** Six robots walked 5 cm or more past it, one of them 11.6 cm, and none got stuck. So distance alone does not decide the stick, and its cause stays unconfirmed.
+
+**These 20 runs give no overall success rate.** We picked the seeds for their low decks, so Gate 4's 48 of 50 remains the measured rate. A difference as large as 4 of 11 against 0 of 20 has about a 1 in 100 chance without a cause.
+
+[p4_approach_lowdeck.csv](p4_approach_lowdeck.csv) holds one row per delivery with the hash of its recording, and [p4_approach_lowdeck.json](p4_approach_lowdeck.json) the seeds and figures. The distances come from the simulator's true pose. The recordings are not published.
