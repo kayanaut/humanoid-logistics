@@ -383,8 +383,10 @@ def launch_setup(context):
                 # The obstacle check reads the filtered LiDAR cloud of Nav2's launch.
                 parameters=[{'clearance_check': flag(context, 'navigation'),
                              'walking': mode == 'dynamic',
-                             # A walking approach may back off and walk in again.
-                             'approach_timeout': 90.0 if mode == 'dynamic' else 30.0}]))
+                             # A walking approach may back off and walk in again, and each walk
+                             # ends inside the window only about one time in three at the slot.
+                             # A robot that is stuck fails after 3 s, so the limit can be long.
+                             'approach_timeout': 180.0 if mode == 'dynamic' else 30.0}]))
         actions.append(RegisterEventHandler(OnProcessExit(
             target_action=controllers[-1],
             on_exit=continue_after_success(stack))))

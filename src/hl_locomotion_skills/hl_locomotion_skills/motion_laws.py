@@ -165,6 +165,7 @@ class Window:
 
 RUN_UP = 0.5               # m of straight walk before the goal, to correct the side error
 SHORTEST_WALK = 0.3        # m before the goal; shorter walks coast further and less evenly
+SHORTEST_BACK = 0.15       # m; a shorter back-off only leans the pelvis and undoes itself
 MAXIMUM_SLOPE = 0.25       # side error per distance that one walk still corrects
 AIM = -0.01                # m, where a walk should end: the middle of the window
 MAXIMUM_COAST = 0.15       # m, the largest coast that a walk is believed to have had
@@ -174,6 +175,8 @@ SIDE_GAIN = 1.0            # m/s of side step per m of side error while walking
 MAXIMUM_STEER = 0.3        # rad/s
 MAXIMUM_SIDE = 0.1         # m/s
 TURN_FIRST = math.radians(15)      # a larger heading error is turned on the spot
+STALL_TIME = 3.0           # s of walking
+STALL_DISTANCE = 0.05      # m; a walking robot covers this in well under STALL_TIME
 
 
 def clamp(value, limit):
@@ -198,6 +201,7 @@ class WalkIn:
         self.phase = 'stand'
         self.since = None
         self.walks = 0
+        self.back_to = -RUN_UP   # m, where a back-off ends
         self.coast = gait.coast
         self.stopped = None      # m, where the last walk command ended, until the robot stands
 
@@ -211,7 +215,7 @@ class WalkIn:
     def remaining(self, pose, target):
         """Return (ahead, left) of where the current motion leads, seen from the robot."""
         ahead, left, _ = self.parking_error(pose, target)
-        return (ahead - RUN_UP, left) if self.phase == 'back' else (ahead, left)
+        return (ahead + self.back_to, left) if self.phase == 'back' else (ahead, left)
 
     def step(self, pose, target, now):
         """Return (body velocity, done); `now` is the time [s] of the pose."""
@@ -234,8 +238,9 @@ class WalkIn:
                 self.walks += 1
             else:
                 self.phase = 'back'
+                self.back_to = min(-RUN_UP, along - SHORTEST_BACK)
         if self.phase == 'back':
-            if along > -RUN_UP:
+            if along > self.back_to:
                 return (-gait.speed, clamp(-SIDE_GAIN * side, MAXIMUM_SIDE),
                         clamp(-STEERING * turn, MAXIMUM_STEER)), False
             return self._stop()
@@ -252,6 +257,26 @@ class WalkIn:
     def _stop(self):
         self.phase, self.since = 'stand', None
         return STOPPED, False
+
+
+class Stall:
+    """Tell when a walking robot stays in place although it is told to walk."""
+
+    def __init__(self, time=STALL_TIME, distance=STALL_DISTANCE):
+        self.time = time
+        self.distance = distance
+        self.since = self.start = None
+        self.ahead = 0.0         # the direction of the walk that is being watched
+
+    def update(self, pose, velocity, now):
+        """Return True when the robot has not left its place for `time` seconds of walking."""
+        ahead = math.copysign(1.0, velocity[0]) if velocity[0] else 0.0
+        if not ahead:            # it stands or turns on the spot, so it may stay
+            self.ahead = 0.0
+            return False
+        if ahead != self.ahead or math.dist(pose[:2], self.start) > self.distance:
+            self.since, self.start, self.ahead = now, pose[:2], ahead
+        return now - self.since > self.time
 
 
 class WalkBack:

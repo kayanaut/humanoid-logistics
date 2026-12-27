@@ -22,7 +22,7 @@ from collections import deque
 import math
 
 from hl_locomotion_skills.motion_laws import (
-    Approach, Gait, in_frame, Limits, Retreat, slow_down, WalkBack, WalkIn, Window, wrap)
+    Approach, Gait, in_frame, Limits, Retreat, slow_down, Stall, WalkBack, WalkIn, Window, wrap)
 import pytest
 
 DT = 0.01                            # s, the odometry period
@@ -214,3 +214,32 @@ def test_a_walking_retreat_stops_at_its_distance_and_stays_stopped():
     assert done
     assert law.walked(robot.pose) == pytest.approx(0.5, abs=0.04)
     assert law.step((robot.pose[0] + 0.05, 0.0, 0.0)) == ((0.0, 0.0, 0.0), True)
+
+
+def test_a_back_off_is_a_real_walk_and_not_a_lean():
+    # 3 mm short of the run-up and too far to the side for one walk: the lean alone used to end it.
+    law = WalkIn(0.0, 0.3)
+    start = (-0.497, 0.13, 0.0)
+    for tick in range(int(3.0 / DT)):
+        command, _ = law.step(start, (0.3, 0.0), tick * DT)
+    assert command[0] == -Gait().speed
+    leaned = (-0.502, 0.13, 0.0)     # past the run-up, but by the lean alone
+    assert law.step(leaned, (0.3, 0.0), 3.0)[0][0] == -Gait().speed
+    assert law.step((-0.66, 0.02, 0.0), (0.3, 0.0), 4.0)[0] == (0.0, 0.0, 0.0)
+
+
+@pytest.mark.parametrize('speed', [0.2, -0.2])
+def test_a_walk_that_does_not_move_the_robot_is_a_stall(speed):
+    stall = Stall(time=3.0, distance=0.05)
+    command = (speed, 0.0, 0.0)
+    stalled = [stall.update((1.0, 2.0, 0.0), command, tick * DT) for tick in range(int(5.0 / DT))]
+    assert stalled.index(True) * DT == pytest.approx(3.0, abs=2 * DT)
+
+
+def test_walking_standing_or_turning_is_no_stall():
+    stall = Stall(time=3.0, distance=0.05)
+    assert not any(stall.update((0.1 * tick * DT, 0.0, 0.0), (0.2, 0.0, 0.0), tick * DT)
+                   for tick in range(int(10.0 / DT)))
+    for command in ((0.0, 0.0, 0.0), (0.0, 0.0, 0.2)):
+        assert not any(stall.update((1.0, 0.0, 0.0), command, 10.0 + tick * DT)
+                       for tick in range(int(10.0 / DT)))

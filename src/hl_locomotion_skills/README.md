@@ -17,7 +17,10 @@ The skills next to the furniture: step up to a box or a slot, and step back. The
 
 ## A walking robot stops early instead of creeping
 
-The walking policy ignores small commands, so `sim.launch.py` sets `walking:=true` in dynamic mode. The approach then commands 0.2 m/s or nothing, and ends each walk before the goal. A miss gets a new run-up, within 90 s.
+The walking policy ignores small commands, so `sim.launch.py` sets `walking:=true` in dynamic mode. The approach then commands 0.2 m/s or nothing, and ends each walk before the goal. A miss gets a new run-up, within 180 s.
+
+- **A new run-up walks at least 15 cm.** A shorter back-off only leans the pelvis, and the lean swings back.
+- **A robot that walks on the spot fails.** After 3 s of walk commands without 5 cm of movement, the skill ends with `stalled`, and the mission recovers.
 
 The retreat walks straight back and stops 2 cm early. The [approach report](../../docs/performance/p4_approach.md) gives the trial results and limits.
 

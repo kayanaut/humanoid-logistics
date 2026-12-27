@@ -2,6 +2,8 @@
 
 The walking robot can now park by itself: in 9 of 10 trials without a box, and 8 of 10 with 2 kg. That is not yet reliable enough for [Gate 4](../roadmap.md#p4-walking-while-carrying-xl-1525-pw-research), because the coast after a walk varies too much. A pick and a place need one approach each, so these rates alone would leave about 72% of missions.
 
+**Update, 2026-12-27.** [Three fixes](#after-three-fixes-no-approach-timed-out-but-four-robots-got-stuck) removed the approach timeouts of Gate 4, but four of 50 new deliveries got stuck at the truck.
+
 ## The law walks in, stops early and retries with a new run-up
 
 The walking policy ignores small commands, so the law commands 0.2 m/s or nothing. It walks toward the goal, steers out side and heading errors, and stops early by the expected coast. When the robot has stood for 2 s, the law accepts the pose or tries again.
@@ -90,3 +92,47 @@ A walking pick now pulls the lifted box back to 0.24 m ahead of the pelvis. All 
 - **Box held from the start.** The robot never lifted it.
 
 [p4_approach.json](p4_approach.json) holds the sweep counts, every pulse, every trial and the hash of each recording.
+
+## After three fixes no approach timed out, but four robots got stuck
+
+At [Gate 4](../gates/G4_report.md#ten-approaches-ran-into-their-time-limit-in-three-ways), ten walking approaches ran into their 90 s limit. Each of the three causes now has its own fix.
+
+| Cause at Gate 4 | Timeouts | Fix |
+|---|---:|---|
+| A pelvis lean ended the back-off, and the lean swung back | 4 | A back-off walks at least 15 cm |
+| Walk after walk ended outside the window | 5 | The limit is 180 s instead of 90 s |
+| The box caught on the truck deck, and the robot walked on the spot | 1 | The skill fails after 3 s without 5 cm of movement |
+
+### 50 deliveries on new seeds delivered 43
+
+Seeds 1000–1049 ran with the three fixes. No robot fell or lost its box in 763.8 m of walking.
+
+| Outcome of 50 trials | Gate 4, seeds 800–849 | With the fixes, seeds 1000–1049 |
+|---|---:|---:|
+| Delivered | 48 | 43 |
+| Failed: stuck at the truck | 0 | 4 |
+| Failed: MoveIt planning or the truck fit, both fed by localisation | 1 | 3 |
+| Failed: the approach looped on a lean | 1 | 0 |
+| Approaches that hit the time limit | 10 | 0 |
+| Approaches that took over 90 s | 10 | 6 |
+
+**The four stuck robots walked 5 to 10 cm past the parking pose, over a deck lower than 0.775 m.** The other seven trials with such a deck walked no further than the pose and delivered. The pelvis stands at 0.73 m, so the likely cause is that the deck edge catches at the hips; no contact sensor confirms it.
+
+The stall check fired in these four trials and in no other. The mission then tried to step back twice, and each time the robot stayed. Whether a longer push would have freed it is not known.
+
+### No tested ending steadies the stop, so the limit is longer
+
+At the truck, only about one walk in three ends inside the window. The coast spread by 5 cm over the 273 walks of the Gate 4 runs, while the window is 6 cm long. One coast does not predict the next (correlation 0.00), so the law cannot learn the spread away.
+
+We tried to shrink the spread by changing how a walk ends, with 25 stops per ending and a 1.0 kg box.
+
+| End of the walk | Spread of the travel (standard deviation) | Stops inside the best 6 cm window |
+|---|---:|---:|
+| Zero command, as the law does | 4.3 cm | 60% |
+| 1.0 s at 0.1 m/s first | 5.2 cm | 44% |
+| 0.4 s backward first | 5.6 cm | 48% |
+| 0.8 s backward first | 3.4 cm | 64% |
+
+None of them helps enough to change the law, and 25 stops cannot tell 60% from 64%. A limit of 90 s allowed about seven walks, and 180 s allows about fourteen.
+
+[p4_approach_fixes.csv](p4_approach_fixes.csv) holds one row per delivery with the hash of its recording, and [p4_approach_fixes.json](p4_approach_fixes.json) the figures. [p4_approach_endings.json](p4_approach_endings.json) holds every stop. The recordings are not published.

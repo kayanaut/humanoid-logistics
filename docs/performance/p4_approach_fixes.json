@@ -1,0 +1,99 @@
+{
+  "base_commit": null,
+  "source_sha256": null,
+  "campaign": "build/approach50",
+  "config": {
+    "output": "build/approach50",
+    "trials": 50,
+    "seed": 1000,
+    "scenario": "p4_warehouse",
+    "localization": "amcl",
+    "state_estimator": "ekf",
+    "nav_params": "install/hl_navigation/share/hl_navigation/config/nav2_p3.yaml",
+    "record_profile": "p4",
+    "grasp_mode": "assisted",
+    "domain_id": 80,
+    "timeout_wall": 2400.0
+  },
+  "g4_pass": true,
+  "figures": {
+    "trials": 50,
+    "delivered": 43,
+    "success_rate": 0.86,
+    "success_rate_95": [
+      0.738,
+      0.93
+    ],
+    "failures_by_code": {
+      "APPROACH": 6,
+      "PLAN": 1
+    },
+    "carried": 50,
+    "lost_while_carrying": 0,
+    "loss_rate_95": [
+      0.0,
+      0.071
+    ],
+    "falls": 0,
+    "walked_m": 763.8,
+    "falls_per_100_m": 0.0,
+    "falls_per_100_m_95_upper": 0.393,
+    "duration_s": {
+      "median": 127.0,
+      "min": 94.6,
+      "max": 251.8
+    },
+    "step_groups_median_s": {
+      "approaches": 44.5,
+      "walks": 39.6,
+      "pick_and_place": 17.9
+    },
+    "placed_m": {
+      "median": 0.005,
+      "min": 0.001,
+      "max": 0.02
+    },
+    "amcl_error_at_pick_cm": {
+      "median": 8.8,
+      "min": 5.2,
+      "max": 13.9
+    },
+    "box_mass_kg": {
+      "median": 0.757,
+      "min": 0.501,
+      "max": 0.997
+    },
+    "recoveries": 15,
+    "seeds_with_recovery": [
+      1001,
+      1012,
+      1015,
+      1019,
+      1021,
+      1036,
+      1040
+    ],
+    "seeds_with_nav2_second_start": [
+      1029
+    ]
+  },
+  "planar_baseline": {
+    "evidence": "docs/gates/evidence/p2/g2_delivery.csv",
+    "conditions": "planar base with an exact pose, two unknown obstacles per hall, assisted grasp (docs/gates/G2_report.md)",
+    "trials": 50,
+    "delivered": 50,
+    "dropped": 0,
+    "falls": 0,
+    "falls_note": "the planar base is held by virtual joints and cannot fall",
+    "median_duration_s": 88.8,
+    "step_groups_median_s": {
+      "approaches": 7.8,
+      "walks": 53.2,
+      "pick_and_place": 18.4
+    },
+    "box_mass_kg": [
+      0.523,
+      1.987
+    ]
+  }
+}

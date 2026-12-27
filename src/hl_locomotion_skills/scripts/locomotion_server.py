@@ -41,7 +41,7 @@ from geometry_msgs.msg import TwistStamped
 from hl_common.node_main import run
 from hl_locomotion_skills.clearance import nearest_obstacle, StaticMap, to_survey
 from hl_locomotion_skills.motion_laws import (
-    Approach, in_frame, Retreat as RetreatLaw, STOPPED, WalkBack, WalkIn)
+    Approach, in_frame, Retreat as RetreatLaw, Stall, STOPPED, WalkBack, WalkIn)
 from hl_msgs.action import ApproachObject, Retreat
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
@@ -261,6 +261,7 @@ class LocomotionServer(Node):
         """
         odometry = self._next_odometry()
         started, standing, blocked_since = seconds(odometry.header.stamp), 0, None
+        stall = Stall() if self.walking else None    # a planar base is moved, so it cannot stall
         try:
             while True:
                 now = seconds(odometry.header.stamp)
@@ -281,6 +282,9 @@ class LocomotionServer(Node):
                     velocity, done = STOPPED, False
                 else:
                     blocked_since = None
+                # A walking robot that presses against furniture steps on the spot.
+                if stall and stall.update(pose, velocity, now):
+                    raise SkillError(f'stalled: walked on the spot for {stall.time:.0f} s')
                 self._command(odometry.header.stamp, velocity)
                 twist = odometry.twist.twist
                 slow = (math.hypot(twist.linear.x, twist.linear.y) < STANDING[0] and

@@ -57,6 +57,7 @@ class Base(Node):
         self.table_x = 0.9       # where the estimated pose puts that edge
         self.table_top = None    # m, the height under the box, if the detection tells it
         self.station = None      # (x, y) of a measured slot
+        self.stuck = False       # the robot steps on the spot, as against furniture
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
         self.odometry_pub = self.create_publisher(Odometry, '/odom', 1)
@@ -107,7 +108,7 @@ class Base(Node):
 
     def _step(self):
         self.time += STEP
-        x, y, yaw = self.velocity
+        x, y, yaw = (0.0, 0.0, 0.0) if self.stuck else self.velocity
         cos, sin = math.cos(self.pose[2]), math.sin(self.pose[2])
         self.pose[0] += (cos * x - sin * y) * STEP
         self.pose[1] += (sin * x + cos * y) * STEP
@@ -363,3 +364,12 @@ def test_a_missing_map_ends_the_motion(setup):
     setup.base.transforms.sendTransform(setup.base.base_localisation_only())
     result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
     assert not result.success and 'no map' in result.failure_reason
+
+
+def test_a_walking_robot_that_does_not_move_ends_the_skill(setup):
+    setup.base.localise()
+    setup.server.walking = True
+    setup.base.stuck = True
+    result = setup.result(setup.send(Retreat, Retreat.Goal(distance=0.4)))
+    assert not result.success and 'stalled' in result.failure_reason
+    assert wait(lambda: setup.base.velocity == (0.0, 0.0, 0.0))
